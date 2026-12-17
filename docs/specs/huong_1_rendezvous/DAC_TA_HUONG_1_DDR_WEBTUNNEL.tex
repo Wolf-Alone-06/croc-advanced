@@ -1,0 +1,1652 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ==============================================================================
+% GÓI ĐỊNH DẠNG NGÔN NGỮ VÀ PHÔNG CHỮ TIẾNG VIỆT
+% ==============================================================================
+\usepackage[utf8]{vietnam}
+\AtBeginDocument{
+  \renewcommand{\contentsname}{\texorpdfstring{Mục Lục}{Muc Luc}}
+  \renewcommand{\listtablename}{\texorpdfstring{Danh Sách Bảng}{Danh Sach Bang}}
+  \renewcommand{\listfigurename}{\texorpdfstring{Danh Sách Hình Vẽ}{Danh Sach Hinh Ve}}
+  \def\textasciigrave{\char96\relax}
+  \def\textquotesingle{\char39\relax}
+}
+\usepackage{mathptmx}
+\usepackage[a4paper,top=25mm,bottom=25mm,left=30mm,right=20mm,headheight=15pt]{geometry}
+
+% ==============================================================================
+% GÓI TOÁN HỌC VÀ KÝ HIỆU
+% ==============================================================================
+\usepackage{amsmath,amssymb,amsfonts}
+
+% ==============================================================================
+% GÓI GIÃN DÒNG VÀ ĐỊNH DẠNG ĐOẠN VĂN
+% ==============================================================================
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{6pt}
+
+% ==============================================================================
+% GÓI BẢNG BIỂU VÀ ĐỒ HỌA
+% ==============================================================================
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{microtype}
+\usepackage{caption}
+\captionsetup[table]{font=small,labelfont=bf,skip=6pt}
+\captionsetup[figure]{font=small,labelfont=bf,skip=6pt}
+\hbadness=10000
+\hfuzz=2pt
+\emergencystretch=2em
+\tolerance=2000
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{Z}[1]{>{\raggedright\arraybackslash\bfseries\color{primaryblue}}p{#1}}
+
+\setlength{\tabcolsep}{5.2pt}
+\renewcommand{\arraystretch}{1.18}
+
+% ==============================================================================
+% GÓI MÃ NGUỒN VÀ HỘP VĂN BẢN
+% ==============================================================================
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% ==============================================================================
+% GÓI ĐỒ HỌA VECTOR TIKZ
+% ==============================================================================
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,calc,fit,backgrounds}
+
+% ==============================================================================
+% BẢNG MÀU CHUẨN
+% ==============================================================================
+\definecolor{primaryblue}{RGB}{16, 44, 87}
+\definecolor{accentblue}{RGB}{41, 128, 185}
+\definecolor{lightbg}{RGB}{245, 247, 250}
+\definecolor{softgreen}{RGB}{39, 174, 96}
+\definecolor{softred}{RGB}{192, 57, 43}
+\definecolor{softamber}{RGB}{211, 84, 0}
+\definecolor{darkslate}{RGB}{44, 62, 80}
+\definecolor{codebg}{RGB}{248, 249, 250}
+
+\newtcolorbox{codebox}[2][]{
+    enhanced,
+    colback=codebg,
+    colframe=primaryblue,
+    arc=2mm,
+    boxrule=0.8pt,
+    title={\small\textbf{#2}},
+    coltitle=white,
+    attach boxed title to top left={yshift=-2mm,xshift=4mm},
+    boxed title style={colback=primaryblue,arc=1mm,boxrule=0pt},
+    breakable,
+    left=3mm,right=3mm,top=3mm,bottom=3mm,
+    #1
+}
+
+\newtcolorbox{infobox}[2][]{
+    enhanced,
+    colback=blue!3!white,
+    colframe=primaryblue!80!black,
+    arc=2mm,
+    boxrule=0.8pt,
+    title={\small\textbf{#2}},
+    coltitle=white,
+    attach boxed title to top left={yshift=-2mm,xshift=4mm},
+    boxed title style={colback=primaryblue!80!black,arc=1mm,boxrule=0pt},
+    breakable,
+    left=3mm,right=3mm,top=3mm,bottom=3mm,
+    #1
+}
+
+% ==============================================================================
+% GÓI LIÊN KẾT VÀ TIÊU ĐỀ MỤC
+% ==============================================================================
+\usepackage[colorlinks=true,linkcolor=primaryblue,citecolor=accentblue,urlcolor=accentblue]{hyperref}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{primaryblue}\centering}
+  {\MakeUppercase{\chaptertitlename}\ \thechapter}{10pt}{\huge\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{primaryblue}}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{accentblue}}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{6pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{darkslate}}{\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% ==============================================================================
+% HEADER & FOOTER
+% ==============================================================================
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}Đặc Tả Kỹ Thuật — Giải Pháp DDR-WebTunnel}
+\fancyhead[R]{\small\color{gray}Dự án CROC\_ADVANCED}
+\fancyfoot[C]{\small\bfseries\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% TRANG BÌA
+% ------------------------------------------------------------------------------
+\hypersetup{pageanchor=false}\begin{titlepage}
+    \begin{center}
+        \setstretch{1.15}
+        {\large\textbf{BỘ GIÁO DỤC VÀ ĐÀO TẠO — ĐẠI HỌC QUỐC GIA HÀ NỘI}}\\[4pt]
+        {\large\textbf{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}}\\[4pt]
+        {\textbf{KHOA CÔNG NGHỆ THÔNG TIN — FIT}}\\[14pt]
+
+        \rule{\textwidth}{1.5pt}\\[14pt]
+
+        {\large\textbf{BẢN ĐẶC TẢ THIẾT KẾ KỸ THUẬT (DESIGN SPECIFICATION)}}\\[8pt]
+        {\LARGE\textbf{\color{primaryblue}GIẢI PHÁP KÊNH BÁO HIỆU ĐIỂM HẸN PHI TẬP TRUNG (DDR) VÀ ĐƯỜNG HẦM NGỤY TRANG KHÁNG DÒ QUÉT (WEBTUNNEL) CHO CROC\_ADVANCED}}\\[14pt]
+
+        \resizebox{0.96\textwidth}{!}{%
+        \begin{tikzpicture}
+            \draw[primaryblue, line width=1.4pt, rounded corners=3mm, fill=lightbg] (0,0) rectangle (15.2, 4.3);
+            \node[font=\bfseries\footnotesize, text=primaryblue] at (7.6, 3.75) {ĐÓNG GÓP TRUNG TÂM: GIẢI PHÁP DDR-WEBTUNNEL TRÊN CỔNG 443};
+            \node[rectangle, rounded corners=2mm, fill=softamber!15, draw=softamber, line width=0.9pt, text=darkslate, font=\bfseries\scriptsize, align=center, text width=4.1cm, minimum height=2.2cm] (p1) at (2.45, 1.65) {Trụ cột (i): Điểm hẹn DDR\\(\texttt{pkg/ddr})\\[3pt]\normalfont\scriptsize Diceware + Argon2id\\Keyed Mask, DNS \& KV};
+            \node[rectangle, rounded corners=2mm, fill=accentblue!15, draw=accentblue, line width=0.9pt, text=darkslate, font=\bfseries\scriptsize, align=center, text width=4.1cm, minimum height=2.2cm] (p2) at (7.6, 1.65) {Trụ cột (ii): Đường hầm\\(\texttt{pkg/rendezvous})\\[3pt]\normalfont\scriptsize NGINX thật + WSS RFC 6455\\HMAC Token \& SPKI Pin};
+            \node[rectangle, rounded corners=2mm, fill=softgreen!15, draw=softgreen!80!black, line width=0.9pt, text=darkslate, font=\bfseries\scriptsize, align=center, text width=4.1cm, minimum height=2.2cm] (p3) at (12.75, 1.65) {Khung Kiểm chứng\\\& Bảo đảm An ninh\\[3pt]\normalfont\scriptsize Ma trận SEC-01..SEC-08\\4 Test Vectors \& Nghiệm thu};
+            \draw[-{Stealth[length=2.2mm]}, line width=1pt, primaryblue] (p1.east) -- (p2.west);
+            \draw[-{Stealth[length=2.2mm]}, line width=1pt, primaryblue] (p2.east) -- (p3.west);
+        \end{tikzpicture}%
+        }\\[14pt]
+
+        \vfill
+        {\renewcommand{\arraystretch}{1.12}\small
+        \begin{tabular}{L{3.9cm} L{10.5cm}}
+            \textbf{Dự án mẹ:} & Hệ thống Truyền Dữ liệu Nhóm Bảo mật \texttt{CROC\_ADVANCED} \\
+            \textbf{Đối tượng đặc tả:} & Giải pháp DDR-WebTunnel — Kênh Báo hiệu Đám mây \& Đường hầm Cổng 443 \\
+            \textbf{Mô hình triển khai:} & Hạ tầng tự vận hành / Tổ chức quản trị (\textit{Self-Hosted / Organization-Managed}) \\
+            \textbf{Phạm vi kỹ thuật:} & Giao thức, Wire Format, FSM, hợp đồng Go API, bảng mã lỗi, cấu hình vận hành và bộ kiểm chuẩn nghiệm thu \\
+            \textbf{Chuẩn tham chiếu:} & RFC 1035, 2136, 2308, 4648, 6455, 6891, 8945, 9106, NIST SP 800-38D \\
+            \textbf{Trạng thái tài liệu:} & Đặc tả Thiết kế Chuẩn (Spec-First Blueprint cho giai đoạn cài đặt Go) \\
+            \textbf{Đơn vị:} & Khoa Công nghệ Thông tin — Trường Đại học Công nghệ (UET)
+        \end{tabular}}
+
+        \vfill
+        \rule{\textwidth}{1pt}\\[8pt]
+        {\large\textbf{Hà Nội, Năm 2026}}
+    \end{center}
+\end{titlepage}\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+
+% ------------------------------------------------------------------------------
+% TÓM TẮT VÀ TUYÊN BỐ ĐÓNG GÓP
+% ------------------------------------------------------------------------------
+\chapter*{Tóm Tắt Đặc Tả và Đóng Góp Cốt Lõi}
+\addcontentsline{toc}{chapter}{Tóm Tắt Đặc Tả và Đóng Góp Cốt Lõi}
+
+Tài liệu này là bản đặc tả thiết kế kỹ thuật duy nhất cho \textbf{Giải pháp DDR-WebTunnel} trong hệ thống truyền tệp nhóm bảo mật \texttt{CROC\_ADVANCED}, được biên soạn theo phương pháp luận \textbf{Đặc tả trước -- Triển khai sau (Spec-First Engineering)}. Mọi định dạng gói tin nhị phân (Wire Format), cơ chế mật mã, máy trạng thái hữu hạn (Finite State Machine -- FSM), hợp đồng giao diện lập trình ứng dụng (Application Programming Interface -- API) bằng ngôn ngữ Go, bảng mã lỗi chuẩn, quy ước cấu hình vận hành và bộ vector kiểm thử chuẩn (Standard Test Vectors) trong tài liệu này đóng vai trò là bản thiết kế gốc duy nhất làm căn cứ triển khai mã nguồn và nghiệm thu kiểm thử.
+
+\begin{infobox}{Tuyên Bố Đóng Góp Trung Tâm và Mô Hình Triển Khai}
+\textbf{Đóng góp trung tâm:} Thiết kế \textbf{Giải pháp DDR-WebTunnel} — kiến trúc kênh báo hiệu điểm hẹn phi tập trung kết hợp đường hầm ngụy trang kháng dò quét vận hành trên cổng chuẩn HTTPS 443 cho \texttt{CROC\_ADVANCED}, thay thế hoàn toàn pha bắt tay phụ thuộc máy chủ chuyển tiếp cố định cổng 9009 dễ bị phong tỏa và thăm dò chủ động của \texttt{schollz/croc}.
+
+Giải pháp được xây dựng trên \textbf{hai trụ cột kỹ thuật bổ trợ trực tiếp cho nhau} và đi kèm \textbf{một khung kiểm chứng an ninh có hệ thống}:
+\begin{enumerate}
+    \item \textbf{Trụ cột (i) -- Phân giải điểm hẹn trên hạ tầng đám mây phổ dụng (\texttt{pkg/ddr}):} Cơ chế hòm thư chết (Dead Drop Resolver -- DDR) vận hành song song trên hai hạ tầng (DNS Anycast TXT theo RFC 1035/2136/8945 và Cloudflare Workers KV), kết hợp phân tách bí mật kênh (\texttt{RoutingToken} dạng 4--5 từ Diceware gõ tay được tách biệt với \texttt{PassSecret}), mã hóa xác thực Argon2id (64 MiB) + AES-256-GCM ràng buộc \texttt{AAD}, mặt nạ XOR dẫn xuất có khóa (\texttt{Keyed SaltXOR}) đạt tính không thể phân biệt bản mã dưới tấn công chọn bản rõ (IND-CPA), lớp lọc \texttt{HMAC\_Outer} chống từ chối dịch vụ tiền Argon2id, phân mảnh chuẩn ASCII (1--7 mảnh) và phòng thủ mục tiêu di động theo chu kỳ thời gian (Time-Slotted MTD).
+    \item \textbf{Trụ cột (ii) -- Vận chuyển ngụy trang kháng dò quét (\texttt{pkg/rendezvous}):} Kiến trúc đường hầm WebTunnel đặt phía sau máy chủ web thực (NGINX / OpenSSL chuẩn) trên cổng 443 với cơ chế \texttt{proxy\_intercept\_errors} phát sinh trang lỗi 404 chính chủ, đóng gói khung WebSocket nhị phân chuẩn RFC 6455 (\texttt{WebSocketBinaryConn} trên nền \texttt{bufferedConn}), xác thực tiêu đề \texttt{X-Croc-Token} (HMAC-SHA256 ràng buộc đường dẫn bí mật, phiên bản, mã phiên, mốc 30 giây và Nonce 16 byte), bộ đệm chống phát lại vòng 7 ngăn đóng an toàn (Fail-Closed Bounded Nonce Cache), ghim khóa công khai TLS theo từng trạm Relay (Per-Relay SPKI Pinning) và phân phối trạm chuyển tiếp ngẫu nhiên có trọng số chống liệt kê.
+    \item \textbf{Khung kiểm chứng an ninh và nghiệm thu định lượng:} Chuẩn hóa yêu cầu phi chức năng (ngân sách kích thước, độ trễ, RAM), ma trận 8 yêu cầu kiểm soát đối kháng (\texttt{SEC-01} đến \texttt{SEC-08}) ghi chéo mô hình STRIDE, ma trận truy vết đầu cuối, 4 Vector Kiểm thử Chuẩn (Vectors 1, 2, 3a, 3b) đối chiếu khứ hồi từng byte cùng kế hoạch kiểm thử đơn vị (\texttt{go test -race -cover} $> 85\%$) và đo đạc thực nghiệm.
+\end{enumerate}
+
+\textbf{Mô hình triển khai (Deployment Model):} Giải pháp hướng tới mô hình \textbf{tự vận hành hoặc tổ chức quản trị (Self-Hosted / Organization-Managed Relay \& DDR)}. Quản trị viên tổ chức hoặc nhóm người dùng tự quản lý vùng DNS (cấp khóa TSIG cho RFC 2136 và cấu hình \texttt{SOA MINIMUM} $\le 5$ giây), tên miền tùy chỉnh Cloudflare Workers (cấp \texttt{AuthToken}) và cụm máy chủ Relay WebTunnel (cấp $K_{\text{webtunnel}}$ và \texttt{SecretPath} qua tệp cấu hình riêng). Nhờ phân tách mật mã, ngay cả khi hạ tầng lưu trữ và Relay bị ghi nhật ký toàn bộ, các thực thể này vẫn hoàn toàn \textit{Zero-Knowledge} đối với \texttt{PassSecret} và nội dung tệp tin truyền tải.
+\end{infobox}
+
+Các tầng chức năng phía sau trong hệ sinh thái \texttt{CROC\_ADVANCED} (thỏa thuận khóa nhóm G-PAKE, lưới chuyển tiếp đa trạm \texttt{pkg/relay\_mesh}, bầy đàn ngang hàng \texttt{pkg/p2p\_swarm} và truyền luồng \texttt{pkg/streaming}) chỉ được trình bày ở mức ranh giới giao tiếp đầu vào/đầu ra nhằm giữ bản đặc tả tập trung trọn vẹn vào tầng báo hiệu và vượt kiểm duyệt.
+
+\newpage
+
+% ------------------------------------------------------------------------------
+% DANH MỤC TỪ VIẾT TẮT
+% ------------------------------------------------------------------------------
+\chapter*{Danh Mục Từ Viết Tắt và Thuật Ngữ}
+\addcontentsline{toc}{chapter}{Danh Mục Từ Viết Tắt và Thuật Ngữ}
+
+\begin{longtable}{L{2.5cm} L{5.4cm} L{6.8cm}}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Từ viết tắt} & \textbf{\color{primaryblue}Thuật ngữ Tiếng Anh Đầy đủ} & \textbf{\color{primaryblue}Giải thích Thuật ngữ Tiếng Việt} \\
+\midrule
+\endhead
+\textbf{AAD} & Additional Authenticated Data & Dữ liệu xác thực bổ sung trong mã hóa AEAD \\
+\textbf{AEAD} & Authenticated Encryption with Associated Data & Mã hóa xác thực kèm dữ liệu bổ sung \\
+\textbf{AES-GCM} & AES Galois/Counter Mode (NIST SP 800-38D) & Thuật toán mã hóa khối xác thực chế độ đếm \\
+\textbf{ALPN} & Application-Layer Protocol Negotiation & Phần mở rộng TLS thương lượng giao thức tầng ứng dụng \\
+\textbf{CSPRNG} & Cryptographically Secure PRNG & Bộ sinh số giả ngẫu nhiên an toàn mật mã \\
+\textbf{DDR} & Dead Drop Resolver & Cơ chế phân giải điểm hẹn bí mật phi tập trung \\
+\textbf{DoH} & DNS over HTTPS (RFC 8484) & Phân giải tên miền DNS qua kênh HTTPS mã hóa \\
+\textbf{DPI} & Deep Packet Inspection & Kiểm tra gói tin sâu ở tầng mạng \\
+\textbf{E2EE} & End-to-End Encryption & Mã hóa đầu cuối -- đầu cuối \\
+\textbf{ECH} & Encrypted Client Hello & Tiện ích mã hóa tiêu đề TLS ClientHello / SNI \\
+\textbf{EDNS0} & Extension Mechanisms for DNS (RFC 6891) & Cơ chế mở rộng kích thước gói UDP DNS lên 4096B \\
+\textbf{FaaS} & Function-as-a-Service & Nền tảng hàm đám mây không máy chủ \\
+\textbf{FSM} & Finite State Machine & Máy trạng thái hữu hạn \\
+\textbf{G-PAKE} & Group Password-Authenticated Key Exchange & Thỏa thuận khóa nhóm xác thực bằng mật khẩu \\
+\textbf{HMAC} & Hash-based Message Authentication Code & Mã xác thực thông điệp dựa trên hàm băm \\
+\textbf{IND-CPA} & Indistinguishability under Chosen-Plaintext Attack & Tính không thể phân biệt bản mã dưới tấn công chọn bản rõ \\
+\textbf{MTD} & Moving Target Defense & Phòng thủ mục tiêu di động theo chu kỳ thời gian \\
+\textbf{NAT} & Network Address Translation & Biên dịch địa chỉ mạng \\
+\textbf{NFR} & Non-Functional Requirement & Yêu cầu phi chức năng về hiệu năng và tài nguyên \\
+\textbf{NGFW} & Next-Generation Firewall & Tường lửa thế hệ mới có lọc cổng và ứng dụng \\
+\textbf{OOM} & Out-Of-Memory & Lỗi cạn kiệt bộ nhớ RAM do tràn cấp phát \\
+\textbf{P2P} & Peer-to-Peer & Mạng ngang hàng phân tán \\
+\textbf{PAKE} & Password-Authenticated Key Exchange & Thỏa thuận khóa xác thực bằng mật khẩu \\
+\textbf{RRset} & DNS Resource Record Set & Tập bản ghi tài nguyên DNS cùng tên và loại \\
+\textbf{SNI} & Server Name Indication & Trường chỉ thị tên miền đích trong TLS ClientHello \\
+\textbf{SPAKE2} & Simple PAKE, Version 2 & Giao thức PAKE trên đường cong Elliptic của \texttt{croc} \\
+\textbf{SPKI} & Subject Public Key Info & Cấu trúc khóa công khai dùng cho ghim chứng chỉ TLS \\
+\textbf{STUN} & Session Traversal Utilities for NAT & Giao thức thăm dò địa chỉ công khai qua thiết bị NAT \\
+\textbf{SWG} & Secure Web Gateway & Cổng kiểm soát lưu lượng web doanh nghiệp \\
+\textbf{TSIG} & Transaction Signature (RFC 8945) & Chữ ký HMAC xác thực thông điệp cập nhật động DNS \\
+\textbf{TTL} & Time To Live & Thời gian sống hiệu lực của bản ghi lưu đệm \\
+\textbf{WSS} & WebSocket Secure (RFC 6455 over TLS) & Kênh WebSocket bảo mật trên nền TLS cổng 443 \\
+\textbf{Zeroize} & Cryptographic Memory Zeroization & Ghi đè byte \texttt{0x00} xóa vật liệu khóa khỏi RAM \\
+\bottomrule
+\end{longtable}
+
+\newpage
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+\pagenumbering{arabic}
+
+% ==============================================================================
+% CHƯƠNG 1: BỐI CẢNH -- TỔNG QUAN VỀ CROC VÀ CÁC ĐIỂM YẾU CỐT LÕI
+% ==============================================================================
+\chapter{BỐI CẢNH: TỔNG QUAN VỀ CROC VÀ CÁC ĐIỂM YẾU CỐT LÕI}
+
+\section{Tổng quan giao thức và cơ chế hoạt động của \texttt{schollz/croc}}
+Công cụ truyền tệp mã nguồn mở \texttt{schollz/croc} (viết bằng ngôn ngữ Go) cho phép truyền dữ liệu giữa hai máy tính nằm sau các lớp biên dịch địa chỉ mạng (Network Address Translation -- NAT) mà không đòi hỏi cấu hình IP công khai, mở cổng router hay sử dụng dịch vụ lưu trữ tệp trung gian. Hệ thống vận hành theo mô hình ba thực thể gồm \textbf{Máy gửi (Sender)}, \textbf{Máy chủ chuyển tiếp (Relay Server)} và \textbf{Máy nhận (Receiver)}, được phân tách rõ thành hai mặt phẳng chức năng:
+
+\begin{itemize}
+    \item \textbf{Mặt phẳng Điều khiển và Báo hiệu (Control / Signaling Plane):} Người gửi chạy lệnh \texttt{croc send <tệp>}, sinh cụm mật khẩu ngắn thân thiện với con người (Code phrase, ví dụ \texttt{7-lemon-rocket-car}, gồm mã phòng Room ID và các từ mnemonic) và mở kết nối TCP trực tiếp tới máy chủ Relay công khai mặc định trên cổng \texttt{9009}. Sau khi đăng ký phòng bằng bản tin JSON, hai phía tiến hành thỏa thuận khóa xác thực bằng mật khẩu (Password-Authenticated Key Exchange -- PAKE) dựa trên thuật toán \textbf{SPAKE2} trên đường cong Elliptic NIST P-256 (\texttt{secp256r1}) để dẫn xuất khóa phiên chung mà Relay không thể giải mã hay đứng giữa giả mạo (MitM). Tiếp theo, hai phía trao đổi ứng viên địa chỉ mạng (IP/Port thu thập qua mạng LAN hoặc STUN) nhằm chuẩn bị thiết lập kênh dữ liệu.
+    \item \textbf{Mặt phẳng Dữ liệu (Data Plane):} Khi bắt tay PAKE thành công, hai máy khách ưu tiên thiết lập kết nối ngang hàng trực tiếp (P2P TCP) thông qua kỹ thuật đục lỗ NAT TCP đồng thời (Simultaneous TCP Hole Punching). Nếu gặp NAT đối xứng (Symmetric NAT) hoặc tường lửa chặn kết nối chiều vào, lưu lượng tự động chuyển sang cơ chế bắc cầu nhị phân qua chính máy chủ Relay (Relay Fallback). Dữ liệu tệp được chia thành các khối từ 64 KB đến 1 MB, nén thời gian thực bằng Snappy, mã hóa xác thực đầu cuối (End-to-End Encryption -- E2EE) bằng AES-256-GCM và truyền song song qua 4--16 kênh TCP để tối ưu thông lượng.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    >=Stealth,
+    header/.style={rectangle, rounded corners=2pt, text=white, font=\sffamily\scriptsize\bfseries, align=center, inner sep=4pt},
+    body/.style={rectangle, rounded corners=2pt, line width=0.9pt, fill=white, font=\sffamily\scriptsize, align=left, inner sep=5pt},
+    arr/.style={-{Stealth[length=2.2mm]}, line width=1pt},
+    badge/.style={draw=gray!45, fill=white, rounded corners=2pt, inner sep=2.5pt, font=\sffamily\scriptsize, align=center}
+]
+    \node[header, fill=softamber!90!black, text width=9.6cm] (hr) at (0, 3.6) {MÁY CHỦ CHUYỂN TIẾP CÔNG KHAI (RELAY SERVER -- TCP CỔNG 9009)};
+    \node[body, draw=softamber!90!black, below=0pt of hr, text width=9.6cm] (br) {
+        $\bullet$ Địa chỉ IP/miền cố định; quản lý phòng ghép cặp tạm thời theo \texttt{Room ID}.\\
+        $\bullet$ Chuyển tiếp bản tin đăng ký phòng JSON, điểm che giấu SPAKE2 và ứng viên NAT.\\
+        $\bullet$ Đóng vai trò cầu nối socket TCP dự phòng khi đục lỗ NAT thất bại.
+    };
+
+    \node[header, fill=primaryblue, text width=5.5cm] (hs) at (-4.6, -0.7) {MÁY GỬI (SENDER)};
+    \node[body, draw=primaryblue, below=0pt of hs, text width=5.5cm] (bs) {
+        $\bullet$ Sinh \texttt{CodePhrase} (Room ID + Passcode)\\
+        $\bullet$ Kết nối TCP tới \texttt{Relay:9009}\\
+        $\bullet$ Bắt tay SPAKE2 (NIST P-256)\\
+        $\bullet$ Phân khối + Snappy + AES-256-GCM
+    };
+
+    \node[header, fill=softgreen!80!black, text width=5.5cm] (hv) at (4.6, -0.7) {MÁY NHẬN (RECEIVER)};
+    \node[body, draw=softgreen!80!black, below=0pt of hv, text width=5.5cm] (bv) {
+        $\bullet$ Nhập \texttt{CodePhrase} từ người gửi\\
+        $\bullet$ Kết nối TCP tới \texttt{Relay:9009}\\
+        $\bullet$ Bắt tay SPAKE2 dẫn xuất khóa phiên\\
+        $\bullet$ Giải mã AES-256-GCM + SHA-256
+    };
+
+    \node[rectangle, rounded corners=2mm, draw=softred, fill=softred!8, text=softred!90!black, font=\sffamily\scriptsize\bfseries, align=center, inner sep=4pt] (dpi) at (0, 0.95) {Điểm nghẽn kiểm duyệt (NGFW / DPI / Active Probing)\\Chặn cổng 9009, lọc chữ ký rõ \& quét IP Relay};
+
+    \draw[arr, accentblue, dashed] (hs.north) -- node[badge, midway, left=3pt] {Control Plane\\TCP 9009 (Rõ)} (br.south -| hs.north);
+    \draw[arr, accentblue, dashed] (hv.north) -- node[badge, midway, right=3pt] {Control Plane\\TCP 9009 (Rõ)} (br.south -| hv.north);
+    \draw[arr, softgreen!80!black, line width=1.3pt, <->] (bs.east) -- (bv.west) node[badge, midway, above=3pt] {\textbf{Data Plane (E2EE)}\\P2P TCP / Relay Fallback};
+\end{tikzpicture}%
+}
+\caption{Kiến trúc vận hành của \texttt{schollz/croc} nguyên bản và điểm nghẽn tại kênh báo hiệu cổng TCP 9009}
+\label{fig:croc_original_arch}
+\end{figure}
+
+Mặc dù cơ chế mã hóa đầu cuối bằng SPAKE2 + AES-256-GCM của \texttt{croc} bảo vệ tốt tính bí mật nội dung tệp trước Relay trung gian, toàn bộ pha khởi tạo phiên lại phụ thuộc tuyệt đối vào kênh báo hiệu mở rõ trên cổng TCP \texttt{9009} như minh họa ở Hình~\ref{fig:croc_original_arch}.
+
+\section{Các điểm yếu cấu trúc của \texttt{croc} trong mạng hạn chế và đối kháng}
+Khi vận hành trong môi trường mạng doanh nghiệp áp dụng chính sách lọc lưu lượng nghiêm ngặt (Egress Filtering), cổng web an toàn (Secure Web Gateway -- SWG) hoặc hạ tầng kiểm duyệt mạng trang bị kiểm tra gói tin sâu (Deep Packet Inspection -- DPI), kênh báo hiệu nguyên bản của \texttt{schollz/croc} bộc lộ bốn điểm yếu cấu trúc định danh từ \texttt{W-01} đến \texttt{W-04}:
+
+\begin{enumerate}
+    \item \textbf{\texttt{W-01} -- Phụ thuộc địa chỉ IP và cổng TCP \texttt{9009} cố định:} Máy khách mặc định kết nối tới địa chỉ Relay công khai qua cổng TCP \texttt{9009}. Các tường lửa thế hệ mới (Next-Generation Firewall -- NGFW) chỉ cho phép lưu lượng web tiêu chuẩn (\texttt{80}/\texttt{443}) sẽ chặn kết nối ngay từ gói \texttt{TCP SYN} đầu tiên; đồng thời việc đưa IP máy chủ Relay vào danh sách đen sẽ làm tê liệt toàn bộ dịch vụ báo hiệu.
+    \item \textbf{\texttt{W-02} -- Chữ ký giao thức văn bản rõ dễ bị DPI nhận diện:} Các bản tin khởi tạo phòng và trao đổi tham số ban đầu mang cấu trúc chuỗi đặc trưng trên kết nối TCP không ngụy trang TLS/HTTP chuẩn. Bộ lọc DPI hoặc hệ thống phát hiện xâm nhập (IDPS) dễ dàng nhận diện chữ ký giao thức và tiêm gói \texttt{TCP RST} ngắt phiên ngay trước khi bắt tay PAKE hoàn tất.
+    \item \textbf{\texttt{W-03} -- Lộ diện trước thăm dò chủ động (Active Probing):} Theo phân tích thực nghiệm về proxy kháng thăm dò \cite{httpt2020}, máy quét chủ động của đối thủ có thể gửi yêu cầu HTTP/TLS biến dị tới máy chủ nghi vấn. Khi tiến trình chuyển tiếp tự lắng nghe trực tiếp hoặc phản hồi khác biệt với máy chủ web thương mại (dấu vân tay TLS, mã trạng thái, trang lỗi, hành vi đóng kết nối), máy chủ nhanh chóng bị gắn nhãn proxy và bị phong tỏa.
+    \item \textbf{\texttt{W-04} -- Thiếu cơ chế chống liệt kê tài nguyên chuyển tiếp (Relay Enumeration):} Việc cố định tọa độ điểm hẹn hoặc ghép cặp tất định theo tải dễ làm lộ danh sách máy chủ chuyển tiếp trước các lượt truy vấn lặp lại. Nghiên cứu thực nghiệm trên hệ thống vượt kiểm duyệt Snowflake \cite{snowflake_usenix24,snowflake_enum26} cho thấy cơ chế ghép cặp theo tải (load-aware matching) khiến nhóm trạm dung lượng cao ổn định bị liệt kê sớm và bị chặn hàng loạt.
+\end{enumerate}
+
+\section{Lý do lựa chọn chủ đề và định vị trong \texttt{CROC\_ADVANCED}}
+Hệ sinh thái nâng cấp \texttt{CROC\_ADVANCED} được cấu trúc xoay quanh bốn bài toán cốt lõi gồm: (1) kênh báo hiệu khởi tạo và vượt kiểm duyệt (\texttt{pkg/ddr}, \texttt{pkg/rendezvous}); (2) thỏa thuận khóa nhóm $1\text{-to-}N$ (\texttt{pkg/crypto\_gpake}); (3) lưới chuyển tiếp đa trạm chịu lỗi (\texttt{pkg/relay\_mesh}); và (4) phân phối khối ngang hàng bầy đàn kèm xác thực toàn vẹn luồng (\texttt{pkg/p2p\_swarm}, \texttt{pkg/streaming}). Bản đặc tả này tập trung chuyên sâu vào \textbf{bài toán (1) -- Kênh báo hiệu khởi tạo và vận chuyển vượt kiểm duyệt} vì ba lý do sau:
+
+\begin{enumerate}
+    \item \textbf{Tính tiên quyết ở bước nhảy đầu tiên (First-Hop Dependency):} Theo vòng đời vận hành của \texttt{croc}, mọi pha phía sau (thỏa thuận khóa nhóm, điều phối đa trạm Relay và đục lỗ NAT truyền tệp bầy đàn) đều không thể khởi chạy nếu hai bên không thể thiết lập kênh báo hiệu ban đầu. Trong môi trường mạng hạn chế, bốn điểm yếu \texttt{W-01} đến \texttt{W-04} tại cổng \texttt{9009} chặn đứng phiên truyền ngay trước khi tầng mật mã phiên được kích hoạt.
+    \item \textbf{Tách biệt gọn bề mặt rủi ro thực chiến:} Các tầng mật mã và truyền khối phía sau chủ yếu xử lý bài toán toán học và hiệu năng song song trên kênh đã mở; ngược lại, tầng báo hiệu phải đối diện trực tiếp với bộ lọc tường lửa, máy quét thăm dò chủ động, hạ tầng đám mây không đáng tin cậy và giới hạn trải nghiệm nhập cụm mật khẩu ngắn của người dùng.
+    \item \textbf{Tính độc lập và khả năng kiểm chứng theo hợp đồng rõ ràng:} Bài toán báo hiệu có biên giao tiếp đầu ra tường minh (trả về tham số định danh phiên, danh sách trạm chuyển tiếp đã ghim chứng chỉ và kết nối song công sạch), cho phép thiết kế, mô phỏng đối kháng và kiểm chứng hoàn chỉnh theo chuẩn \textit{Spec-First} trước khi ghép nối với các mô-đun còn lại của \texttt{CROC\_ADVANCED}.
+\end{enumerate}
+
+% ==============================================================================
+% CHƯƠNG 2: MÔ HÌNH ĐE DỌA VÀ KIẾN TRÚC TỔNG THỂ GIẢI PHÁP
+% ==============================================================================
+\chapter{MÔ HÌNH ĐE DỌA VÀ KIẾN TRÚC TỔNG THỂ GIẢI PHÁP}
+
+\section{Mô hình đe dọa (STRIDE) và ranh giới tin cậy}
+\textbf{Ranh giới tin cậy triển khai:} Giải pháp DDR-WebTunnel vận hành theo mô hình \textbf{Self-Hosted / Organization-Managed}. Quản trị viên tổ chức hoặc nhóm người dùng tự vận hành vùng DNS hỗ trợ cập nhật động (cấp khóa TSIG), tên miền tùy chỉnh Cloudflare Workers (cấp \texttt{AuthToken}) và cụm máy chủ Relay WebTunnel (cấp $K_{\text{webtunnel}}$ và \texttt{SecretPath} thông qua tệp cấu hình riêng, tuyệt đối không biên dịch nhúng cứng bí mật vào tệp thực thi công khai). Trong ranh giới này, toàn bộ hạ tầng lưu trữ DDR và trạm chuyển tiếp Relay đều duy trì tính chất \textit{Zero-Knowledge} đối với mật khẩu phiên \texttt{PassSecret} và nội dung tệp tin truyền tải.
+
+Hệ thống phải chống chịu trước ba lớp đối thủ:
+\begin{itemize}
+    \item \textbf{Đối thủ mạng trên đường truyền (In-Path DPI / NGFW / SWG):} Quan sát, trì hoãn, sửa đổi hoặc chặn lưu lượng qua ranh giới mạng; chặn mọi cổng ngoài \texttt{443}; lọc theo SNI văn bản rõ và kiểm tra mẫu gói tin trên dịch vụ đám mây.
+    \item \textbf{Máy quét thăm dò chủ động và vét cạn hạ tầng (Active Prober \& Enumerator):} Gửi yêu cầu HTTP/TLS giả mạo tới cổng \texttt{443}, phát lại (replay) gói bắt tay thu được, hoặc truy vấn hàng loạt tên miền con DNS / điểm cuối Worker.
+    \item \textbf{Hạ tầng lưu trữ và chuyển tiếp không đáng tin cậy (Untrusted DDR \& Honest-but-Curious / Malicious Relay):} Ghi nhật ký toàn bộ bản ghi đi qua, tiêm bản ghi rác vào RRset, sửa đổi hoặc cấy ghép vé hẹn từ chu kỳ cũ, hoặc bơm gói lớn gây cạn kiệt CPU/RAM (Denial of Service -- DoS).
+\end{itemize}
+
+Bảng~\ref{tab:stride_model} hệ thống hóa 6 mối đe dọa theo mô hình STRIDE (định danh \texttt{T-01} đến \texttt{T-06}). Nhằm tránh trùng lặp, bảng này chỉ đặc tả tài sản bị ảnh hưởng và nguy cơ; các biện pháp kiểm soát kỹ thuật và điều kiện kiểm chứng tương ứng được ánh xạ chéo tại Chương~\ref{chap:verification}.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{Z{1.3cm} L{2.8cm} L{3.6cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Mã} & \textbf{\color{primaryblue}Phân loại STRIDE} & \textbf{\color{primaryblue}Tài sản bị ảnh hưởng} & \textbf{\color{primaryblue}Nguy cơ đối với kênh báo hiệu} \\
+\midrule
+\texttt{T-01} & Spoofing (Giả mạo) & Phiên kết nối TLS tới Relay và phòng báo hiệu WebTunnel. & Đối thủ giả mạo máy chủ Relay (MitM) hoặc giả mạo máy khách trái phép truy cập đường hầm để chiếm phòng. \\
+\addlinespace[2pt]
+\texttt{T-02} & Tampering (Sửa đổi) & Bản ghi vé hẹn lưu trên DNS TXT và Cloudflare Workers KV. & Sửa đổi tham số vé hẹn, tiêm bản ghi TXT rác vào RRset hoặc cấy ghép vé hợp lệ từ chu kỳ Epoch cũ sang phiên mới. \\
+\addlinespace[2pt]
+\texttt{T-03} & Repudiation / Replay (Phát lại) & Yêu cầu nâng cấp đường hầm HTTP/WebSocket. & Ghi lại gói bắt tay hợp lệ trên đường truyền và gửi phát lại (hoặc kích ép đẩy bộ đệm Nonce) để mở đường hầm trái phép. \\
+\addlinespace[2pt]
+\texttt{T-04} & Information Disclosure (Lộ tin) & Cụm mật khẩu người dùng, tiêu đề vé hẹn và vùng nhớ RAM. & Tải bản ghi DDR công khai để vét cạn ngoại tuyến mật khẩu phiên, đọc tiêu đề rõ của vé hẹn hoặc khai thác vật liệu khóa tồn lưu trên Heap. \\
+\addlinespace[2pt]
+\texttt{T-05} & Denial of Service (Từ chối dịch vụ) & Tài nguyên CPU/RAM của Receiver và máy chủ Relay. & Bơm gói DDR giả ép Receiver chạy hàm dẫn xuất khóa tốn bộ nhớ liên tục; bơm phản hồi HTTP lớn hoặc bão Nonce gây tràn RAM (OOM). \\
+\addlinespace[2pt]
+\texttt{T-06} & Reconnaissance (Dò quét) & Địa chỉ IP cụm Relay và không gian tên miền điểm hẹn. & Thăm dò chủ động cổng 443 tìm sai khác hành vi proxy; vét cạn tên miền con DDR và liệt kê danh sách toàn bộ Relay khả dụng. \\
+\bottomrule
+\end{tabularx}
+\caption{Mô hình đe dọa STRIDE (\texttt{T-01} đến \texttt{T-06}) đối với kênh báo hiệu}
+\label{tab:stride_model}
+\end{table}
+
+\section{Ba kịch bản tấn công đối kháng trọng tâm}
+Mỗi kịch bản dưới đây mô tả trực tiếp cách đối thủ khai thác các điểm yếu \texttt{W-01..W-04} của \texttt{croc} nguyên bản và hiện thực hóa các mối đe dọa \texttt{T-01..T-06}:
+
+\begin{enumerate}
+    \item \textbf{Kịch bản 1 -- Thăm dò chủ động vào cổng 443 và phát lại bắt tay (Khai thác \texttt{W-02}, \texttt{W-03}; kích hoạt \texttt{T-01}, \texttt{T-03}, \texttt{T-06}):} Đối thủ phát hiện luồng TLS kéo dài tới IP máy chủ, sau đó gửi liên tiếp các biến thể thăm dò (truy cập gốc \texttt{/}, sai đường dẫn bí mật, sai phương thức HTTP, thiếu hoặc sai mã xác thực, phát lại bản tin bắt tay cũ, hoặc thăm dò khi tiến trình nội bộ đang khởi động lại). Bất kỳ sai khác nào về mã trạng thái, trang lỗi, thời gian phản hồi hay hành vi đóng socket TCP so với một máy chủ web tĩnh thông thường đều làm lộ sự tồn tại của hệ thống.
+    \item \textbf{Kịch bản 2 -- Vét cạn điểm hẹn, tiêm bản ghi rác và DoS tài nguyên (Khai thác \texttt{W-01}, \texttt{W-04}; kích hoạt \texttt{T-02}, \texttt{T-04}, \texttt{T-05}):} Đối thủ rà quét tên miền điểm hẹn công khai để thu thập vé hẹn và chạy tấn công từ điển ngoại tuyến trên GPU/ASIC; đồng thời tiêm bản ghi TXT rác vào tập RRset hoặc bơm gói giả kích thước tối đa nhằm buộc Receiver cạn kiệt CPU/RAM khi giải mã.
+    \item \textbf{Kịch bản 3 -- Giả mạo máy chủ Relay và cấy ghép vé hẹn chéo chu kỳ (Khai thác \texttt{W-01}, \texttt{W-03}; kích hoạt \texttt{T-01}, \texttt{T-02}):} Đối thủ chèn máy chủ trung gian dùng chứng chỉ TLS giả mạo hoặc thay thế bản ghi điểm hẹn hiện tại bằng một vé hợp lệ đã thu thập từ chu kỳ thời gian trước nhằm đánh lừa Receiver kết nối sai phòng hoặc sai trạm chuyển tiếp.
+\end{enumerate}
+
+\section{Kiến trúc tổng thể Giải pháp DDR-WebTunnel và ranh giới tích hợp}
+Để giải quyết bốn điểm yếu \texttt{W-01} đến \texttt{W-04} mà vẫn giữ trải nghiệm gõ cụm mật khẩu ngắn đặc trưng của \texttt{croc}, Bảng~\ref{tab:signaling_alternatives} đối chiếu bốn hướng thiết kế kênh báo hiệu khả dĩ nhằm làm rõ lý do lựa chọn kiến trúc kết hợp \textbf{DDR + WebTunnel cổng \texttt{443}}.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{Z{3.1cm} C{2.3cm} C{2.4cm} C{2.3cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Phương án báo hiệu} & \textbf{\color{primaryblue}Tránh chặn IP/cổng \texttt{9009}} & \textbf{\color{primaryblue}Kháng thăm dò chủ động} & \textbf{\color{primaryblue}Chịu lọc DNS / Negative Cache} & \textbf{\color{primaryblue}Đánh giá lựa chọn} \\
+\midrule
+Relay Go thuần trên cổng \texttt{443} & Đạt một phần (dễ lộ IP tĩnh) & Kém (lộ dấu vân tay TLS Go) & Không liên quan & Loại: vẫn là mục tiêu tĩnh cố định và dễ bị nhận diện khi quét chủ động. \\
+\addlinespace[1.5pt]
+Chỉ dùng Worker / CDN tĩnh & Đạt & Khá tốt & Đạt & Loại: phụ thuộc một nhà cung cấp đám mây; chưa giải quyết lộ tọa độ dài hạn nếu không xoay vòng. \\
+\addlinespace[1.5pt]
+Chỉ dùng DNS TXT thuần túy & Đạt & Khá tốt & Kém (RFC 2308 và lọc DNS \cite{autodns2026}) & Loại: mất khả năng dự phòng khi resolver bị chặn/tiêm gói hoặc lưu đệm \texttt{NXDOMAIN}; không tự cung cấp đường hầm truyền tải. \\
+\addlinespace[1.5pt]
+\textbf{Tổ hợp DDR (DNS + KV) \& WebTunnel sau NGINX} & \textbf{Đạt (MTD 5 phút + nhiều Relay)} & \textbf{Đạt (NGINX thật + 404 gốc)} & \textbf{Đạt (Multi-Homed Race)} & \textbf{Được chọn:} kết hợp phân giải điểm hẹn động đa nguồn với đường hầm chuẩn web trên cổng \texttt{443}. \\
+\bottomrule
+\end{tabularx}
+\caption{Đối chiếu các phương án thiết kế kênh báo hiệu và lý do lựa chọn Giải pháp DDR-WebTunnel}
+\label{tab:signaling_alternatives}
+\end{table}
+
+Từ phân tích trên, Giải pháp DDR-WebTunnel tách kênh báo hiệu khỏi cổng cố định \texttt{9009} và tổ chức thành hai trụ cột nối tiếp:
+
+\begin{itemize}
+    \item \textbf{Trụ cột (i) -- Phân giải điểm hẹn đám mây (\texttt{pkg/ddr}):} Loại bỏ địa chỉ Relay tĩnh bằng cơ chế hòm thư chết xoay vòng tọa độ theo thời gian trên hai hạ tầng phổ dụng (DNS Anycast TXT và Cloudflare Workers KV). Phần khóa định tuyến được tách hoàn toàn khỏi mật khẩu bắt tay nhóm, bảo vệ vé hẹn bằng mã hóa xác thực kháng vét cạn ngoại tuyến, che phủ tiêu đề chống nhận diện DPI và lọc xác thực siêu nhẹ chống DoS trước giải mã. Chi tiết mật mã và khuôn dạng khung dây được đặc tả tại Chương~\ref{chap:pkg_ddr}.
+    \item \textbf{Trụ cột (ii) -- Đường hầm ngụy trang kháng dò quét (\texttt{pkg/rendezvous}):} Đưa toàn bộ lưu lượng báo hiệu và chuyển tiếp lên cổng chuẩn HTTPS \texttt{443} phía sau máy chủ web thực (NGINX hoặc nút biên Cloudflare Durable Objects), sử dụng chuẩn khung WebSocket nhị phân RFC 6455, xác thực tiêu đề theo từng phiên kết hợp chống phát lại, ghim khóa công khai TLS theo từng trạm Relay và lựa chọn trạm ngẫu nhiên có trọng số. Chi tiết giao vận và cấu hình được đặc tả tại Chương~\ref{chap:pkg_rendezvous}.
+\end{itemize}
+
+Bảng~\ref{tab:weakness_solution_map} ánh xạ trực tiếp bốn điểm yếu cấu trúc của \texttt{croc} sang cơ chế xử lý của Giải pháp DDR-WebTunnel.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{Z{1.3cm} L{4.2cm} L{3.3cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Mã} & \textbf{\color{primaryblue}Điểm yếu của \texttt{croc} gốc} & \textbf{\color{primaryblue}Trụ cột xử lý} & \textbf{\color{primaryblue}Hướng giải quyết của DDR-WebTunnel} \\
+\midrule
+\texttt{W-01} & Phụ thuộc IP cố định và cổng TCP \texttt{9009} dễ bị NGFW chặn. & \texttt{pkg/ddr} \& \texttt{pkg/rendezvous} & Phân giải động danh sách $M \ge 2$ Relay qua DNS TXT / Worker KV; chuyển toàn bộ giao vận lên HTTPS/WSS cổng \texttt{443}. \\
+\addlinespace[2pt]
+\texttt{W-02} & Chữ ký giao thức văn bản rõ bị bộ lọc DPI nhận diện. & \texttt{pkg/ddr} \& \texttt{pkg/rendezvous} & Che phủ vé hẹn bằng mặt nạ khóa (IND-CPA) mã hóa Base64URL ASCII; ngụy trang đường hầm trong TLS 1.3 + WebSocket chuẩn RFC 6455. \\
+\addlinespace[2pt]
+\texttt{W-03} & Lộ diện trước máy quét thăm dò chủ động (Active Probing). & \texttt{pkg/rendezvous} & Đặt daemon Go phía sau NGINX/OpenSSL thật; mọi truy cập không hợp lệ do chính NGINX trả trang lỗi 404 gốc. \\
+\addlinespace[2pt]
+\texttt{W-04} & Dễ bị liệt kê tập máy chủ chuyển tiếp khi thăm dò lặp lại. & \texttt{pkg/ddr} \& \texttt{pkg/rendezvous} & Xoay vòng tọa độ điểm hẹn mỗi 5 phút (Time-Slotted MTD) và chọn trạm chuyển tiếp ngẫu nhiên có trọng số làm phẳng. \\
+\bottomrule
+\end{tabularx}
+\caption{Ánh xạ trực tiếp bốn điểm yếu của \texttt{schollz/croc} sang hướng giải quyết của DDR-WebTunnel}
+\label{tab:weakness_solution_map}
+\end{table}
+
+Trong kiến trúc tổng thể \texttt{CROC\_ADVANCED}, Giải pháp DDR-WebTunnel đóng vai trò \textbf{tầng mở đường và bàn giao kết nối sạch} cho các tầng tiêu thụ phía sau (Hình~\ref{fig:integration_boundary} và Bảng~\ref{tab:contract_boundary}).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    box/.style={rectangle, rounded corners=2.5mm, line width=0.95pt, align=center, inner sep=6pt},
+    h1/.style={box, draw=primaryblue, fill=primaryblue!8, text=primaryblue!95!black, text width=4.6cm, minimum height=2.2cm},
+    h1b/.style={box, draw=accentblue, fill=accentblue!10, text=darkslate, text width=4.6cm, minimum height=2.2cm},
+    down/.style={box, draw=softgreen!80!black, fill=softgreen!8, text=darkslate, text width=3.5cm, minimum height=1.35cm, font=\scriptsize},
+    arr/.style={-{Stealth[length=2.4mm]}, line width=1pt, draw=primaryblue},
+    lbl/.style={font=\scriptsize\sffamily, fill=white, inner sep=2pt, rounded corners=1.5pt, draw=gray!35}
+]
+    \node[h1] (ddr) at (0, 0) {\textbf{\small \texttt{pkg/ddr}}\\[3pt]\scriptsize Điểm hẹn Đám mây\\Argon2id + AEAD + Keyed Mask\\DNS TXT ASCII \& Worker KV};
+    \node[h1b] (wt) at (7.6, 0) {\textbf{\small \texttt{pkg/rendezvous}}\\[3pt]\scriptsize Đường hầm WebTunnel (443)\\NGINX thật + \texttt{X-Croc-Token}\\RFC 6455 \& \texttt{bufferedConn}};
+
+    \begin{scope}[on background layer]
+        \node[rectangle, rounded corners=3mm, draw=primaryblue!70, fill=primaryblue!2, dashed, line width=1pt, inner sep=14pt, fit={(ddr) (wt)}, label={[font=\bfseries\footnotesize, text=primaryblue, fill=white, inner sep=3pt]above:PHẠM VI GIẢI PHÁP DDR-WEBTUNNEL (BẢN ĐẶC TẢ NÀY)}] (h1box) {};
+    \end{scope}
+
+    \node[down] (gpake) at (-1.4, -3.7) {\textbf{\texttt{pkg/crypto\_gpake}}\\Bắt tay khóa nhóm 1-to-N\\dùng $X_s$ từ vé hẹn};
+    \node[down] (mesh) at (3.8, -3.7) {\textbf{\texttt{pkg/relay\_mesh}}\\Quản trị đa trạm Relay\\dùng \texttt{Relays} (URL + SPKI)};
+    \node[down] (swarm) at (9.0, -3.7) {\textbf{\texttt{pkg/p2p\_swarm} \& \texttt{streaming}}\\Truyền mảnh qua \texttt{WebSocketBinaryConn}\\đối soát \texttt{MerkleRoot}};
+
+    \begin{scope}[on background layer]
+        \node[rectangle, rounded corners=3mm, draw=softgreen!70!black, fill=softgreen!2, dashed, line width=0.9pt, inner sep=12pt, fit={(gpake) (mesh) (swarm)}, label={[font=\bfseries\footnotesize, text=softgreen!80!black, fill=white, inner sep=3pt]below:CÁC TẦNG TIÊU THỤ PHÍA SAU (DOWNSTREAM CONSUMERS)}] (dbox) {};
+    \end{scope}
+
+    \draw[arr] (ddr.east) -- node[above, lbl] {Vé hẹn đã giải mã} (wt.west);
+    \draw[arr] (ddr.south) -- ++(0,-0.55) -| node[pos=0.25, above, lbl] {$X_s$, \texttt{SessionID}, \texttt{SenderVerifyKey}} (gpake.north);
+    \draw[arr] (wt.south) -- ++(0,-0.55) -| node[pos=0.25, above, lbl] {\texttt{Relays} (URL, \texttt{SPKIPin}, \texttt{PinType})} (mesh.north);
+    \draw[arr] (wt.south) -- ++(0,-0.55) -| node[pos=0.75, above, lbl] {\texttt{WebSocketBinaryConn} + $H_{\text{root}}$} (swarm.north);
+\end{tikzpicture}%
+}
+\caption{Ranh giới kiến trúc và luồng bàn giao dữ liệu từ Giải pháp DDR-WebTunnel sang các tầng tiêu thụ phía sau}
+\label{fig:integration_boundary}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{Z{3.2cm} L{3.6cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Đầu ra bàn giao} & \textbf{\color{primaryblue}Tầng tiêu thụ} & \textbf{\color{primaryblue}Ý nghĩa và ràng buộc bàn giao} \\
+\midrule
+\texttt{SessionID}, $X_s$, \texttt{SenderVerifyKey} & \texttt{pkg/crypto\_gpake}, \texttt{pkg/relay\_mesh} & Tham số bắt tay mật mã nhóm và khóa công khai Ed25519 xác thực lệnh điều phối chuyển mạch; đã được AEAD xác thực toàn vẹn. \\
+\addlinespace[2pt]
+\texttt{TotalFileSize}, \texttt{TotalChunks}, \texttt{MerkleRoot} & \texttt{pkg/p2p\_swarm} & Mỏ neo toàn vẹn tệp tin cố định kích thước và số nút lá Merkle ngay từ pha hẹn. \\
+\addlinespace[2pt]
+\texttt{Relays}, \texttt{SecretPath}, $K_{\text{webtunnel}}$ & \texttt{pkg/rendezvous}, \texttt{pkg/relay\_mesh} & Danh sách $M \in [2..8]$ mô tả trạm (\texttt{URL}, \texttt{SPKIPin}, \texttt{PinType}), đường dẫn bí mật và khóa xác thực đường hầm WebTunnel. \\
+\addlinespace[2pt]
+\texttt{WebSocket\allowbreak BinaryConn} (\texttt{net.Conn}) & \texttt{pkg/streaming}, \texttt{pkg/p2p\_swarm} & Kết nối song công bọc khung WebSocket Binary Frame (RFC 6455) trên nền \texttt{bufferedConn}, bảo toàn 100\% bộ đệm đọc 4 KB sau HTTP 101. \\
+\bottomrule
+\end{tabularx}
+\caption{Hợp đồng dữ liệu đầu ra giữa Giải pháp DDR-WebTunnel và các tầng tiêu thụ phía sau}
+\label{tab:contract_boundary}
+\end{table}
+
+\section{Sơ đồ tuần tự đầu cuối (End-to-End Sequence Diagram)}
+Nhằm giúp kỹ sư triển khai nắm rõ trật tự thông điệp xuyên suốt giữa năm thành phần (Người gửi, Hạ tầng DDR, NGINX cổng 443, Daemon Relay nội bộ và Người nhận) trước khi đi vào từng đặc tả chi tiết, Hình~\ref{fig:e2e_sequence} mô tả trọn vẹn vòng đời một phiên báo hiệu thành công từ bước tách cụm mật khẩu cho tới bước thu hồi vé và tẩy sạch bộ nhớ.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    >=Stealth,
+    actor/.style={rectangle, rounded corners=2pt, draw=primaryblue, fill=primaryblue!10, text=primaryblue, font=\sffamily\scriptsize\bfseries, align=center, minimum width=2.4cm, minimum height=0.85cm},
+    lifeline/.style={dashed, gray!70, line width=0.7pt},
+    msg/.style={-{Stealth[length=2.1mm]}, line width=0.85pt, draw=primaryblue},
+    ret/.style={-{Stealth[length=2.1mm]}, line width=0.85pt, draw=softgreen!75!black, dashed},
+    phase/.style={rectangle, rounded corners=2pt, fill=lightbg, draw=gray!50, font=\sffamily\scriptsize\bfseries, text=darkslate, align=left, inner sep=3pt},
+    lbl/.style={font=\sffamily\scriptsize, fill=white, inner sep=1.5pt}
+]
+    % 5 Actors
+    \node[actor] (a1) at (0, 0) {Sender\\(\texttt{pkg/ddr+wt})};
+    \node[actor, draw=softamber!90!black, fill=softamber!12, text=darkslate] (a2) at (3.6, 0) {DDR Cloud\\(DNS TXT / KV)};
+    \node[actor, draw=accentblue, fill=accentblue!12, text=primaryblue] (a3) at (7.2, 0) {NGINX Front\\(Port 443 TLS)};
+    \node[actor, draw=softamber!85!black, fill=softamber!8, text=darkslate] (a4) at (10.8, 0) {Relay Daemon\\(\texttt{127.0.0.1:9009})};
+    \node[actor, draw=softgreen!80!black, fill=softgreen!10, text=darkslate] (a5) at (14.4, 0) {Receiver\\(\texttt{pkg/ddr+wt})};
+
+    % Lifelines
+    \foreach \x in {0, 3.6, 7.2, 10.8, 14.4} {
+        \draw[lifeline] (\x, -0.45) -- (\x, -12.6);
+    }
+
+    % Phase 1
+    \node[phase, anchor=west] at (-1.1, -1.0) {Pha 1: Khởi tạo \& Công bố Điểm hẹn DDR};
+    \draw[msg] (0, -1.65) -- node[above, lbl] {1. Tách \texttt{RoutingToken}, \texttt{PackDDRRecipe} $\to$ Publish (TSIG / Bearer)} (3.6, -1.65);
+    \draw[ret] (3.6, -2.3) -- node[above, lbl] {2. \texttt{RCODE=0} / HTTP \texttt{200 OK}} (0, -2.3);
+
+    % Phase 2
+    \node[phase, anchor=west] at (-1.1, -3.0) {Pha 2: Sender Mở Đường hầm WebTunnel (Cổng 443)};
+    \draw[msg] (0, -3.7) -- node[above, lbl] {3. TLS 1.3 (ALPN \texttt{http/1.1}, SPKI Pin) + \texttt{GET <SecretPath>}} (7.2, -3.7);
+    \draw[msg] (7.2, -4.35) -- node[above, lbl] {4. Forward (\texttt{X-Croc-Token}, \texttt{Nonce}, \texttt{Session}, \texttt{WS-Key})} (10.8, -4.35);
+    \draw[ret] (10.8, -5.0) -- node[above, lbl] {5. Kiểm HMAC + Ring-Buffer Nonce $\to$ \texttt{101} + \texttt{Sec-WS-Accept}} (7.2, -5.0);
+    \draw[ret] (7.2, -5.6) -- node[above, lbl] {6. HTTP \texttt{101 Switching Protocols} $\to$ Bọc \texttt{WebSocketBinaryConn}} (0, -5.6);
+
+    % Phase 3
+    \node[phase, anchor=west] at (-1.1, -6.3) {Pha 3: Receiver Phân giải DDR Song song (Multi-Homed Race)};
+    \draw[msg, draw=softgreen!75!black] (14.4, -7.0) -- node[above, lbl] {7. Nhập \texttt{CodePhrase} $\to$ Fetch song song DNS TXT \& Worker KV ($\pm 1$ Epoch)} (3.6, -7.0);
+    \draw[ret] (3.6, -7.65) -- node[above, lbl] {8. Trả \texttt{WireBuffer} / RRset $\to$ Kiểm \texttt{HMAC\_Outer} + Keyed Mask + Argon2id + AEAD} (14.4, -7.65);
+
+    % Phase 4
+    \node[phase, anchor=west] at (-1.1, -8.35) {Pha 4: Receiver Kết nối Relay \& Bàn giao Phiên};
+    \draw[msg, draw=softgreen!75!black] (14.4, -9.05) -- node[above, lbl] {9. Chọn Relay (Weighted Random) $\to$ TLS 1.3 + SPKI Pin + \texttt{X-Croc-Token}} (7.2, -9.05);
+    \draw[msg] (7.2, -9.65) -- node[above, lbl] {10. Forward Upgrade} (10.8, -9.65);
+    \draw[ret] (10.8, -10.25) -- node[above, lbl] {11. \texttt{101} + \texttt{Sec-WS-Accept} $\to$ Ghép phòng \texttt{SessionID}} (14.4, -10.25);
+
+    % Phase 5
+    \node[phase, anchor=west] at (-1.1, -10.95) {Pha 5: Bàn giao Downstream \& Thu hồi Dọn dẹp};
+    \draw[<->, line width=1.2pt, draw=accentblue] (0, -11.55) -- node[above, lbl] {12. Bàn giao \texttt{WebSocketBinaryConn} cho G-PAKE / \texttt{relay\_mesh} / \texttt{p2p\_swarm}} (14.4, -11.55);
+    \draw[msg, draw=softred, dashed] (0, -12.25) -- node[above, lbl, text=softred] {13. \texttt{RevokeTicket} (DNS/KV) + \texttt{ZeroizeMemory} (cả Sender \& Receiver)} (3.6, -12.25);
+\end{tikzpicture}%
+}
+\caption{Sơ đồ tuần tự đầu cuối (End-to-End Sequence Diagram) một phiên báo hiệu DDR-WebTunnel}
+\label{fig:e2e_sequence}
+\end{figure}
+
+% ==============================================================================
+% CHƯƠNG 3: TRỤ CỘT (I) -- PHÂN GIẢI ĐIỂM HẸN TRÊN HẠ TẦNG ĐÁM MÂY (PKG/DDR)
+% ==============================================================================
+\chapter{TRỤ CỘT (I): PHÂN GIẢI ĐIỂM HẸN ĐÁM MÂY (\texttt{PKG/DDR})}
+\label{chap:pkg_ddr}
+
+Kế thừa các phân tích kỹ thuật về cơ chế đóng gói công thức phân tán (De-manipulation Recipe) trong nghiên cứu phòng thủ DDR \cite{vader2025,marsea2023} và đặc tính hạ tầng đám mây không máy chủ \cite{divecloud2025,censorless2026}, mô-đun \texttt{pkg/ddr} loại bỏ hoàn toàn máy chủ báo hiệu cố định. Người gửi mã hóa thông tin điểm hẹn thành bản ghi ngắn gọn và công bố lên hạ tầng đám mây phổ dụng (DNS Anycast TXT và Cloudflare Workers KV); Người nhận tự tính toán tọa độ điểm hẹn theo thời gian thực để tải về và xác thực.
+
+\section{Kiến trúc mật khẩu phân tách kênh và cấu trúc Bản tin Điểm hẹn}
+Nhằm bảo toàn trải nghiệm nhập tay cụm mật khẩu ngắn đặc trưng của \texttt{croc}, đồng thời ngăn chặn triệt để nguy cơ tấn công từ điển ngoại tuyến (Offline Dictionary Attack) nhắm vào mật khẩu bắt tay nhóm tại tầng lưu trữ đám mây công cộng, cụm mật khẩu phiên (Code phrase) được thiết kế gồm hai thành phần trực giao:
+\begin{equation}
+\text{CodePhrase} = \text{RoutingToken} \mathbin{\Vert} \text{"-"} \mathbin{\Vert} \text{PassSecret}
+\label{eq:codephrase_split}
+\end{equation}
+trong đó:
+\begin{itemize}
+    \item \textbf{\texttt{RoutingToken}} (cụm 4--5 từ ngẫu nhiên sinh bằng CSPRNG từ danh sách từ chuẩn Diceware, ví dụ EFF Long Wordlist $7{,}776$ từ cho entropy khoảng $51.7\text{--}64.6$ bit, nối bằng dấu \texttt{-}, lưu dưới dạng mảng \texttt{[]byte} UTF-8): Chỉ dùng riêng cho tầng \texttt{pkg/ddr} để tính tên miền động \texttt{Subdomain\_t}, tính khóa mặt nạ $K_{\text{mask}}$, tính khóa xác thực ngoài $K_{\text{outer\_auth}}$ và dẫn xuất khóa mã hóa $K_{\text{rendezvous}}$ qua Argon2id ($64\text{ MiB}, t=3, p=4$). Với không gian entropy $\approx 50\text{--}64$ bit thân thiện cho người dùng đọc/gõ tay, hàm dẫn xuất khóa tốn bộ nhớ Argon2id là lớp phòng vệ mật mã thiết yếu giúp vô hiệu hóa tấn công vét cạn ngoại tuyến bằng GPU/ASIC trên các bản ghi công khai.
+    \item \textbf{\texttt{PassSecret}}: Chỉ dùng riêng cho tầng bắt tay mật mã nhóm trực tuyến (G-PAKE) phía sau; \textbf{tuyệt đối không tham gia} vào bất kỳ phép tính nào của tầng DDR. Do đó, kẻ tấn công tải bản ghi DNS/KV về không có bất kỳ mảnh xác thực nào để vét cạn \texttt{PassSecret}.
+\end{itemize}
+
+Cấu trúc nhị phân chuẩn (normative) của Bản tin Điểm hẹn rõ $\mathcal{P}_{\text{rendezvous}}$ (thứ tự byte Big-Endian) được đặc tả trong Bảng~\ref{tab:rendezvous_payload}. Toàn bộ 158 bytes cố định nằm liên tiếp ở phần đầu, theo sau là trường đường dẫn bí mật và mảng mô tả từng trạm Relay có ghim khóa SPKI độc lập. Lưu ý rằng các trường $K_{\text{webtunnel}}$, \texttt{SecretPath} và \texttt{Relays} đóng vai trò đầu vào trực tiếp cho giao thức đường hầm WebTunnel được đặc tả chi tiết tại Chương~\ref{chap:pkg_rendezvous}.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{Z{3.25cm} C{1.75cm} L{3.85cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Trường dữ liệu} & \textbf{\color{primaryblue}Kích thước} & \textbf{\color{primaryblue}Mô tả định dạng} & \textbf{\color{primaryblue}Vai trò an ninh \& toàn vẹn} \\
+\midrule
+\texttt{Version} & 1 B & Mã phiên bản định dạng (\texttt{0x02}) & Phân định rành mạch cấu trúc bản tin khi giải mã. \\
+\addlinespace[1.8pt]
+\texttt{SessionID} & 16 B & UUIDv4 ngẫu nhiên & Định danh phiên duy nhất, ràng buộc \texttt{AAD} chống cấy ghép vé. \\
+\addlinespace[1.8pt]
+$X_s$ & 33 B & Điểm nén SEC1 trên NIST P-256 & Điểm mù công khai của Sender bàn giao cho tầng G-PAKE. \\
+\addlinespace[1.8pt]
+\texttt{SenderVerifyKey} & 32 B & Khóa công khai Ed25519 & Xác thực chữ ký lệnh điều phối chuyển mạch của Sender. \\
+\addlinespace[1.8pt]
+\texttt{TotalFileSize} & 8 B & \texttt{uint64} Big-Endian & Khóa chặt dung lượng tệp tin đích. \\
+\addlinespace[1.8pt]
+\texttt{TotalChunks} & 4 B & \texttt{uint32} Big-Endian & Cố định số nút lá Cây Merkle, chặn giả mạo độ dài cây. \\
+\addlinespace[1.8pt]
+\texttt{MerkleRoot} ($H_{\text{root}}$) & 32 B & Mã băm SHA-256 & Mỏ neo toàn vẹn bất biến cho tầng truyền mảnh. \\
+\addlinespace[1.8pt]
+$K_{\text{webtunnel}}$ & 32 B & Khóa đối xứng 256-bit & Khóa tính tiêu đề HMAC \texttt{X-Croc-Token} (Chương~\ref{chap:pkg_rendezvous}), tách biệt với \texttt{PassSecret}. \\
+\addlinespace[1.8pt]
+\texttt{SecretPathLen} & 2 B & \texttt{uint16} Big-Endian ($>0$) & Tiền tố độ dài trường đường dẫn bí mật. \\
+\addlinespace[1.8pt]
+\texttt{SecretPath} & $P_s$ B & Đường dẫn URI WebTunnel & Đường dẫn ngụy trang (mặc định \texttt{/api/v1/telemetry/stream}) dùng tại NGINX (Chương~\ref{chap:pkg_rendezvous}). \\
+\addlinespace[1.8pt]
+\texttt{RelayCount} ($M$) & 1 B & \texttt{uint8} ($M \in [2..8]$) & Số lượng trạm Relay độc lập đi kèm trong vé hẹn. \\
+\addlinespace[1.8pt]
+\texttt{Relays[0..M-1]} & $\sum (35+L_i)$ & Mảng $M$ bản ghi \texttt{RelayEndpointSpec}: \texttt{PinType} (1B) $\Vert$ \texttt{SPKIPin} (32B) $\Vert$ \texttt{URLLen} (2B) $\Vert$ \texttt{URL} ($L_i$ B) & Ghim khóa TLS SPKI SHA-256 riêng cho từng trạm (Chương~\ref{chap:pkg_rendezvous}): \texttt{PinType=0x01} (Leaf SPKI cho NGINX tự vận hành), \texttt{0x02} (CA/Intermediate SPKI cho trạm sau CDN). \\
+\bottomrule
+\end{tabularx}
+\caption{Đặc tả chuẩn cấu trúc trường nhị phân của Bản tin Điểm hẹn ($\mathcal{P}_{\text{rendezvous}}$) hỗ trợ Per-Relay SPKI Pinning}
+\label{tab:rendezvous_payload}
+\end{table}
+
+Tổng kích thước bản rõ là $|\mathcal{P}_{\text{rendezvous}}| = 161 + P_s + \sum_{i=1}^{M}(35 + L_i)$ bytes. Với cấu hình điển hình ($P_s = 24$ B, $M = 2\text{--}4$ Relay với mỗi URL dài $24\text{--}40$ B), kích thước $\mathcal{P}_{\text{rendezvous}}$ nằm trong khoảng 303--485 bytes, nằm an toàn dưới trần kích thước khung dây \texttt{WireBuffer} $\le 1{,}200$ bytes.
+
+\section{Phòng thủ mục tiêu di động theo thời gian (Time-Slotted MTD)}
+Để vô hiệu hóa việc lập bản đồ hoặc rà quét tích lũy các tọa độ điểm hẹn trên DNS và Cloudflare Workers KV, tên miền con điểm hẹn được xoay vòng tự động theo từng cửa sổ thời gian (Epoch) độ dài $\Delta T = 300$ giây (5 phút):
+\begin{equation}
+\text{Epoch} = \left\lfloor \frac{\text{UnixTime}}{300} \right\rfloor
+\label{eq:mtd_epoch}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+\text{Subdomain}_t &= \text{Hex}\Big(\text{Trunc}_{10\text{B}}\Big(\text{HMAC-SHA256}\big(\text{RoutingToken}, \\
+&\qquad \text{"CROC\_MTD\_SUBDOMAIN"} \mathbin{\Vert} \text{uint64\_be}(\text{Epoch})\big)\Big)\Big)
+\end{aligned}
+\label{eq:mtd_subdomain}
+\end{equation}
+Giá trị $\text{Subdomain}_t$ gồm đúng 20 ký tự thập lục phân chữ thường (biểu diễn 10 byte = 80 bit nhãn DNS hợp lệ theo RFC 1035 \cite{rfc1035}). Khi truy vấn ở biên chuyển giao giữa hai chu kỳ 5 phút, Receiver được phép thử tra cứu trong cửa sổ trượt $\text{Epoch} \in \{e_{\text{now}}, e_{\text{now}}-1, e_{\text{now}}+1\}$; giá trị $\text{Epoch}$ nằm bên trong khung dây giải mã bắt buộc phải nằm trong khoảng cách tối đa 1 đơn vị so với $e_{\text{now}}$ (kiểm tra an toàn không tràn số \texttt{uint64}) và khớp tuyệt đối với \texttt{AAD}.
+
+\textbf{Phòng ngừa DNS Negative Caching (RFC 2308):} Trong thực tế, nếu Receiver truy vấn $\text{Subdomain}_t$ sớm hơn vài giây so với thời điểm Sender hoàn tất cập nhật DNS Dynamic Update, máy chủ phân giải đệ quy công cộng sẽ lưu đệm phản hồi \texttt{NXDOMAIN} theo trường \texttt{SOA MINIMUM} (thường 60--3600 giây theo RFC 2308 \cite{rfc2308}), làm vô hiệu kênh DNS trong toàn bộ cửa sổ 5 phút đó. Để triệt tiêu rủi ro này, bản đặc tả áp đặt hai ràng buộc đồng thời: (i) vùng DNS tự vận hành cho DDR bắt buộc thiết lập \texttt{SOA MINIMUM} $\le 5$ giây (và bản ghi TXT có \texttt{TTL} $\le 60$ giây); (ii) Receiver luôn kích hoạt truy vấn song song \textit{Multi-Homed Race} tới Cloudflare Workers KV (vốn đọc trực tiếp qua HTTPS không chịu bộ nhớ đệm âm của Recursive Resolver), bảo đảm phân giải thành công ngay khi vé được công bố.
+
+\section{Quy trình đóng gói 4 tầng và chống DoS tiền Argon2id}
+Bản tin điểm hẹn $\mathcal{P}_{\text{rendezvous}}$ phải trải qua quy trình xử lý 4 tầng khép kín trước khi công bố lên hạ tầng đám mây công cộng:
+\begin{equation}
+\begin{aligned}
+\mathcal{P}_{\text{rendezvous}} &\xrightarrow{\text{Argon2id + AES-256-GCM}(\text{AAD}_{\text{DDR}})} (C \mathbin{\Vert} \text{Tag}_{16\text{B}}) \\
+&\xrightarrow{\text{Keyed IND-CPA XOR Mask}} \text{Salt}_{\text{xor}} \mathbin{\Vert} \text{MaskedBody} \\
+&\xrightarrow{\text{Pre-Argon2id MAC}} \text{Salt}_{\text{xor}} \mathbin{\Vert} \text{MaskedBody} \mathbin{\Vert} \text{HMAC}_{\text{Outer}} \\
+&\xrightarrow{\text{Base64URL Raw + ASCII Framing}} \{\text{Chunk}_0, \dots, \text{Chunk}_{m-1}\}
+\end{aligned}
+\label{eq:ddr_pipeline}
+\end{equation}
+
+\begin{enumerate}
+    \item \textbf{Tầng 1 -- Mã hóa xác thực AEAD kháng vét cạn (Argon2id + AES-256-GCM):}
+    Khóa mã hóa 256-bit được dẫn xuất bằng Argon2id (RFC 9106 \cite{rfc9106}) với muối $\text{Salt}_{\text{argon}} \in_R \{0,1\}^{128}$, bộ nhớ $m = 64\text{ MiB}$ ($65{,}536\text{ KiB}$), số lượt $t = 3$ và độ song song $p = 4$:
+    \begin{equation}
+    K_{\text{rendezvous}} = \text{Argon2id}(\text{RoutingToken}, \text{Salt}_{\text{argon}}, m=64\text{ MiB}, t=3, p=4, L=32)
+    \label{eq:argon2id_kdf}
+    \end{equation}
+    Dữ liệu xác thực bổ sung ràng buộc chặt phiên bản, định danh phiên, chu kỳ và tên miền điểm hẹn:
+    \begin{equation}
+    \text{AAD}_{\text{DDR}} = \text{Version}_{1\text{B}} \mathbin{\Vert} \text{SessionID}_{16\text{B}} \mathbin{\Vert} \text{uint64\_be}(\text{Epoch}) \mathbin{\Vert} \text{ASCII}(\text{Subdomain}_t)
+    \label{eq:aad_ddr}
+    \end{equation}
+    Mã hóa AES-256-GCM (NIST SP 800-38D \cite{nist_gcm}) với $\text{Nonce}_{12\text{B}}$ sinh ngẫu nhiên tạo ra khối $C_{\text{Tag}} = C \mathbin{\Vert} \text{Tag}_{16\text{B}}$. Khung nhị phân rõ trước khi phủ mặt nạ được lắp ghép tuần tự:
+    \begin{equation}
+    \begin{aligned}
+    \text{PlainWire} =\ &\text{Version}_{1\text{B}} \mathbin{\Vert} \text{SessionID}_{16\text{B}} \mathbin{\Vert} \text{uint64\_be}(\text{Epoch}) \\
+    &\mathbin{\Vert} \text{Salt}_{\text{argon},16\text{B}} \mathbin{\Vert} \text{Nonce}_{12\text{B}} \mathbin{\Vert} \text{uint16\_be}(|C_{\text{Tag}}|) \mathbin{\Vert} C_{\text{Tag}}
+    \end{aligned}
+    \label{eq:plainwire}
+    \end{equation}
+
+    \item \textbf{Tầng 2 -- Mặt nạ XOR dẫn xuất có khóa (Keyed IND-CPA Masking) kèm $\text{HMAC}_{\text{Outer}}$:}
+    Sinh muối ngẫu nhiên $\text{Salt}_{\text{xor}} \in_R \{0,1\}^{128}$ và dẫn xuất khóa mặt nạ bí mật $K_{\text{mask}}$ trực tiếp từ \texttt{RoutingToken} nhằm đạt tính không thể phân biệt bản mã (IND-CPA) trước các bộ lọc DPI đã nắm rõ bản đặc tả (theo nguyên lý Kerckhoffs):
+    \begin{equation}
+    \begin{aligned}
+    K_{\text{mask}} &= \text{HMAC-SHA256}\big(\text{RoutingToken}, \\
+    &\qquad \text{"CROC\_DDR\_MASK\_V2"} \mathbin{\Vert} \text{Salt}_{\text{xor}}\big) \\
+    \text{PRNG}(K_{\text{mask}}, i) &= \text{SHA-256}\Big(K_{\text{mask}} \mathbin{\Vert} \text{uint32\_be}(\lfloor i / 32 \rfloor)\Big)[i \bmod 32]
+    \end{aligned}
+    \label{eq:prng_mask}
+    \end{equation}
+    Toàn bộ khối rõ (gồm \texttt{Version}, \texttt{SessionID}, \texttt{Epoch}, \texttt{SaltArgon}, \texttt{Nonce}, \texttt{CtLen} và $C_{\text{Tag}}$) được che phủ thành $\text{MaskedBody}[i] = \text{PlainWire}[i] \oplus \text{PRNG}(K_{\text{mask}}, i)$. Đối thủ không sở hữu \texttt{RoutingToken} không thể tái tạo dòng khóa $K_{\text{mask}}$ để đọc bất kỳ trường tiêu đề nào. Sau đó, khóa xác thực lớp ngoài $K_{\text{outer\_auth}}$ và mã xác thực $\text{HMAC}_{\text{Outer}}$ (32 byte) được tính theo nguyên lý Mask-then-MAC:
+    \begin{equation}
+    \begin{aligned}
+    K_{\text{outer\_auth}} &= \text{HMAC-SHA256}\big(\text{RoutingToken}, \\
+    &\qquad \text{"CROC\_DDR\_OUTER\_AUTH\_V2"} \mathbin{\Vert} \text{Salt}_{\text{xor}}\big) \\
+    \text{HMAC}_{\text{Outer}} &= \text{HMAC-SHA256}\big(K_{\text{outer\_auth}},\; \text{Salt}_{\text{xor}} \mathbin{\Vert} \text{MaskedBody}\big)
+    \end{aligned}
+    \label{eq:hmac_outer}
+    \end{equation}
+    Cơ chế này cho phép phía nhận loại bỏ mọi gói tin rác hoặc giả mạo chỉ bằng một phép tính HMAC-SHA256 trong thời gian hằng số trước khi cấp phát 64 MiB RAM cho Argon2id.
+
+    \item \textbf{Tầng 3 -- Mã hóa Base64URL không đệm (RFC 4648):}
+    Khối $\text{WireBuffer} = \text{Salt}_{\text{xor}} \mathbin{\Vert} \text{MaskedBody} \mathbin{\Vert} \text{HMAC}_{\text{Outer}}$ (kích thước tối đa $1{,}200$ bytes) được mã hóa bằng \texttt{Base64URL Raw} (không ký tự đệm \texttt{=}) theo RFC 4648 \cite{rfc4648}, tạo ra chuỗi thuần ASCII in được \texttt{[A-Za-z0-9\_-]} có độ dài tối đa $\lceil 1{,}200 \times 4/3 \rceil = 1{,}600$ ký tự.
+
+    \item \textbf{Tầng 4 -- Phân mảnh chuẩn ký tự ASCII (ASCII-Safe Framing):}
+    Do độ dài chuỗi \texttt{Base64URL} tối đa là $1{,}600$ ký tự và mỗi mảnh mang tối đa 238 ký tự tải trọng, số lượng mảnh hợp lệ được khóa chặt trong đoạn $1 \dots 7$ ($\lceil 1{,}600 / 238 \rceil = 7$). Mỗi mảnh gắn tiêu đề 2 ký tự ASCII trong tập \texttt{'A'..'G'} (biểu diễn giá trị $0 \dots 6$), giữ tổng chiều dài mỗi mảnh $\le 240$ bytes — nằm an toàn dưới giới hạn 255 octets của chuỗi ký tự DNS TXT theo RFC 1035 \cite{rfc1035}.
+\end{enumerate}
+
+\begin{codebox}{Mã giả: Đóng gói và mở gói vé hẹn (\texttt{PackDDRRecipe} / \texttt{UnpackDDRWire})}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
+Thuật toán PackDDRRecipe(Payload P, RoutingToken token, SessionID sid, uint64 epoch):
+  1: Salt_argon <- CSPRNG(16); Salt_xor <- CSPRNG(16); Nonce <- CSPRNG(12)
+  2: ver <- 0x02; subdomain <- ComputeSubdomain(token, epoch) // 20 ký tự hex
+  3: K_rendezvous <- Argon2id(token, Salt_argon, mem=64MiB, t=3, p=4, L=32)
+  4: aad <- ver || sid || uint64_be(epoch) || ASCII(subdomain)
+  5: C_Tag <- AES_GCM_Encrypt(K_rendezvous, Nonce, P, aad)
+  6: ZeroizeMemory(K_rendezvous)
+  7: PlainWire <- ver || sid || uint64_be(epoch) || Salt_argon || Nonce
+                  || uint16_be(len(C_Tag)) || C_Tag
+  8: K_mask <- HMAC_SHA256(token, "CROC_DDR_MASK_V2" || Salt_xor)
+  9: MaskedBody <- [PlainWire[i] ^ PRNG(K_mask, i) for i in 0..|PlainWire|-1]
+ 10: if len(MaskedBody) > 1152 then return ErrPayloadTooLarge // WireBuffer <= 1200B
+ 11: K_outer <- HMAC_SHA256(token, "CROC_DDR_OUTER_AUTH_V2" || Salt_xor)
+ 12: HMAC_Outer <- HMAC_SHA256(K_outer, Salt_xor || MaskedBody)
+ 13: ZeroizeMemory(K_mask, K_outer, PlainWire)
+ 14: WireBuffer <- Salt_xor || MaskedBody || HMAC_Outer
+ 15: B64Str <- Base64URL_Raw_Encode(WireBuffer) // <= 1600 ký tự ASCII
+ 16: return SplitASCIIFraming(B64Str, maxChunkPayload = 238) // 1..7 mảnh ('A'..'G')
+
+Thuật toán UnpackDDRWire(WireBuffer, RoutingToken token, uint64 nowEpoch):
+  1: if len(WireBuffer) < 119 or len(WireBuffer) > 1200 then return ErrInvalidFrame
+  2: Salt_xor <- WireBuffer[0..15]; MaskedBody <- WireBuffer[16..len-33]
+  3: HMAC_Outer <- WireBuffer[len-32..len-1]
+  4: K_outer <- HMAC_SHA256(token, "CROC_DDR_OUTER_AUTH_V2" || Salt_xor)
+  5: ExpectedMAC <- HMAC_SHA256(K_outer, Salt_xor || MaskedBody)
+  6: ZeroizeMemory(K_outer)
+  7: if ConstantTimeCompare(HMAC_Outer, ExpectedMAC) != 1 then return ErrAuthFailed
+  8: K_mask <- HMAC_SHA256(token, "CROC_DDR_MASK_V2" || Salt_xor)
+  9: PlainWire <- [MaskedBody[i] ^ PRNG(K_mask, i) for i in 0..|MaskedBody|-1]
+ 10: ZeroizeMemory(K_mask)
+ 11: ver <- PlainWire[0]; sid <- PlainWire[1..16]; epoch <- uint64_be(PlainWire[17..24])
+ 12: if ver != 0x02 then return ErrInvalidVersion
+ 13: if (epoch > nowEpoch and epoch - nowEpoch > 1) or
+        (nowEpoch > epoch and nowEpoch - epoch > 1) then return ErrExpiredOrFuture
+ 14: Salt_argon <- PlainWire[25..40]; Nonce <- PlainWire[41..52]
+ 15: CtLen <- uint16_be(PlainWire[53..54])
+ 16: if CtLen < 16 or 55 + CtLen != len(PlainWire) then return ErrTruncatedFrame
+ 17: C_Tag <- PlainWire[55..55+CtLen-1]; subdomain <- ComputeSubdomain(token, epoch)
+ 18: K_rendezvous <- Argon2id(token, Salt_argon, mem=64MiB, t=3, p=4, L=32)
+ 19: aad <- ver || sid || uint64_be(epoch) || ASCII(subdomain)
+ 20: P <- AES_GCM_Decrypt(K_rendezvous, Nonce, C_Tag, aad)
+ 21: ZeroizeMemory(K_rendezvous, PlainWire)
+ 22: // ParseRendezvousPayload kiểm tra: len(P) >= 161, M in [2..8], PinType in {1,2},
+     // SecretPathLen > 0, mọi URLLen > 0, và tổng byte tiêu thụ khớp đúng len(P).
+ 23: return ParseRendezvousPayload(P)
+\end{Verbatim}
+\end{codebox}
+
+\section{Đặc tả khuôn dạng khung dây (DDR Wire Formats)}
+Toàn bộ các số nguyên đa byte trong khung dây tuân theo chuẩn Big-Endian (Network Byte Order). Hai cấu trúc gói tin công bố và phản hồi được đặc tả tại Bảng~\ref{tab:ddr_publish_wire} và Bảng~\ref{tab:ddr_fetch_wire}; cấu trúc phân mảnh DNS TXT chuẩn ASCII tại Bảng~\ref{tab:ddr_dns_framing}.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{Z{2.8cm} C{1.8cm} L{3.1cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Byte Offset} & \textbf{\color{primaryblue}Độ dài} & \textbf{\color{primaryblue}Trường dữ liệu} & \textbf{\color{primaryblue}Ý nghĩa kỹ thuật \& ràng buộc biên} \\
+\midrule
+\texttt{0x00 -- 0x0F} & 16 B & \texttt{SaltXOR} & Muối ngẫu nhiên CSPRNG dùng để dẫn xuất khóa mặt nạ $K_{\text{mask}}$ và khóa xác thực $K_{\text{outer\_auth}}$. \\
+\addlinespace[2pt]
+\texttt{0x10 -- END-33} & $N$ B & \texttt{MaskedBody} & Khối $\text{PlainWire} \oplus \text{PRNG}(K_{\text{mask}})$ ($71 \le N \le 1{,}152$ B), che phủ IND-CPA toàn bộ \texttt{Version}, \texttt{SessionID}, \texttt{Epoch}, \texttt{SaltArgon}, \texttt{Nonce}, \texttt{CtLen} và $C_{\text{Tag}}$. \\
+\addlinespace[2pt]
+\texttt{END-32 -- END} & 32 B & \texttt{HMAC\_Outer} & Mã xác thực $\text{HMAC-SHA256}(K_{\text{outer\_auth}}, \text{SaltXOR} \mathbin{\Vert} \text{MaskedBody})$ kiểm tra trong thời gian hằng số trước khi chạy Argon2id. \\
+\bottomrule
+\end{tabularx}
+\caption{Cấu trúc khung dây công bố vé hẹn (\texttt{DDR\_PUBLISH\_REQUEST Wire Format})}
+\label{tab:ddr_publish_wire}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{Z{2.8cm} C{1.8cm} L{3.1cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Byte Offset} & \textbf{\color{primaryblue}Độ dài} & \textbf{\color{primaryblue}Trường dữ liệu} & \textbf{\color{primaryblue}Ý nghĩa kỹ thuật \& ràng buộc biên} \\
+\midrule
+\texttt{0x00} & 1 B & \texttt{Status} & Mã trạng thái: \texttt{0x00} (OK), \texttt{0x01} (NXDOMAIN / Chưa có vé), \texttt{0x02} (Hết hạn). Khi \texttt{Status != 0x00}, gói phản hồi kết thúc ở byte \texttt{0x03} (tổng độ dài đúng 4 B). \\
+\addlinespace[2pt]
+\texttt{0x01 -- 0x03} & 3 B & \texttt{TTL} & Thời gian sống còn lại của bản ghi (\texttt{uint24} Big-Endian, đơn vị giây; bằng 0 nếu không có vé). \\
+\addlinespace[2pt]
+\texttt{0x04 -- 0x13} & 16 B & \texttt{SaltXOR} & Chỉ hiện diện khi \texttt{Status == 0x00}; muối dẫn xuất $K_{\text{mask}}$ và $K_{\text{outer\_auth}}$. \\
+\addlinespace[2pt]
+\texttt{0x14 -- END-33} & $N$ B & \texttt{MaskedBody} & Chỉ hiện diện khi \texttt{Status == 0x00}; tải trọng đã phủ mặt nạ ($71 \le N \le 1{,}152$ B). \\
+\addlinespace[2pt]
+\texttt{END-32 -- END} & 32 B & \texttt{HMAC\_Outer} & Chỉ hiện diện khi \texttt{Status == 0x00}; mã xác thực nhanh kiểm tra trước Argon2id. \\
+\bottomrule
+\end{tabularx}
+\caption{Cấu trúc khung dây phản hồi truy vấn vé hẹn (\texttt{DDR\_FETCH\_RESPONSE Wire Format})}
+\label{tab:ddr_fetch_wire}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{Z{2.8cm} C{1.8cm} L{3.1cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Vị trí ký tự} & \textbf{\color{primaryblue}Độ dài} & \textbf{\color{primaryblue}Trường dữ liệu} & \textbf{\color{primaryblue}Ý nghĩa kỹ thuật \& tính tương thích RFC 1035} \\
+\midrule
+\texttt{Ký tự 0} & 1 B & \texttt{ChunkIndex} & Ký tự ASCII \texttt{'A'..'G'} biểu diễn chỉ số mảnh $0 \dots 6$ (\texttt{byte - 'A'}). \\
+\addlinespace[2pt]
+\texttt{Ký tự 1} & 1 B & \texttt{TotalChunks} & Ký tự ASCII \texttt{'A'..'G'} biểu diễn $\text{total} - 1 \in [0..6] \Rightarrow 1 \dots 7$ mảnh (khớp chặt trần $\lceil 1{,}600/238 \rceil = 7$). \\
+\addlinespace[2pt]
+\texttt{Ký tự 2 -- END} & $\le 238$ B & \texttt{ChunkPayload} & Chuỗi \texttt{Base64URL Raw} thuần ASCII; tổng độ dài mỗi bản ghi TXT luôn $\le 240$ bytes (dưới ngưỡng 255B của RFC 1035). \\
+\bottomrule
+\end{tabularx}
+\caption{Cấu trúc tiêu đề 2 ký tự ASCII phân mảnh bản ghi DNS TXT (RFC 1035 ASCII Framing)}
+\label{tab:ddr_dns_framing}
+\end{table}
+
+\section{Hai hạ tầng lưu trữ điểm hẹn và quy tắc vận hành an toàn}
+Mô-đun \texttt{pkg/ddr} chuẩn hóa giao diện trừu tượng \texttt{DDRProvider} và chỉ triển khai hai nhà cung cấp trọng tâm có độ tin cậy cao, kết hợp chiến lược phân giải song song (Multi-Homed Race Resolution): mỗi goroutine tự thực hiện trọn vẹn bước tải (\texttt{FetchTicket}) và xác thực (\texttt{UnpackDDRWire}), và chỉ hủy ngữ cảnh các goroutine còn lại sau khi đã vượt qua cả \texttt{HMAC\_Outer} và giải mã AES-GCM hợp lệ.
+
+\begin{enumerate}
+    \item \textbf{DNS Anycast TXT Provider (\texttt{DNSTXTProvider}):}
+    \begin{itemize}
+        \item Công bố bản ghi TXT qua gói tin DNS Dynamic Update (RFC 2136 \cite{rfc2136}, \texttt{OpCode = 5}) kèm bản ghi mở rộng EDNS0 OPT RR (RFC 6891 \cite{rfc6891}, kích thước đệm UDP 4096 bytes) và \textbf{bắt buộc ký xác thực TSIG (RFC 8945 \cite{rfc8945}, thuật toán HMAC-SHA256)} bằng khóa chia sẻ do quản trị viên vùng DNS cấp phát. Vùng DNS DDR cấu hình \texttt{SOA MINIMUM} $\le 5$ giây (RFC 2308) và \texttt{TTL} $\le 60$ giây.
+        \item Bắt buộc đọc phản hồi từ máy chủ DNS chính, xác thực chữ ký TSIG trả về, đối chiếu trùng khớp \texttt{Transaction ID} và xác nhận $\text{RCODE} = 0$ (\texttt{NOERROR}).
+        \item Khi truy vấn phân giải (qua resolver đệ quy hoặc DoH luân chuyển theo khuyến nghị thực nghiệm \cite{autodns2026}), để chống tấn công tiêm bản ghi TXT rác cùng \texttt{ChunkIndex} vào RRset, bộ giải ghép nhóm bản ghi theo \texttt{TotalChunks} ($\in [1..7]$), lưu \textbf{tối đa 3 chuỗi tải trọng ứng viên khác nhau cho mỗi chỉ số mảnh}, sau đó thử lần lượt các tổ hợp ứng viên (trần tối đa 16 tổ hợp) bằng bước kiểm tra \texttt{HMAC\_Outer} siêu nhẹ; nếu vượt ngưỡng tổ hợp hoặc không có tổ hợp nào khớp MAC, nhánh DNS trả lỗi \texttt{ErrRRsetPoisoned} để nhường quyền cho \texttt{CloudflareWorkerProvider}.
+    \end{itemize}
+    \item \textbf{Cloudflare Workers KV Provider (\texttt{CloudflareWorkerProvider}):}
+    \begin{itemize}
+        \item Sử dụng \textbf{Custom Domain} cấu hình qua CDN có bật sẵn TLS 1.3 và Encrypted Client Hello (ECH) \cite{ech_foci2025} thay cho tên miền mặc định \texttt{*.workers.dev}, với thời gian sống bản ghi ngắn ($\text{TTL} = 60\text{--}300$ giây) và chi phí vận hành cận 0 trong hạn mức miễn phí theo phân tích kinh tế học Serverless \cite{censorless2026}.
+        \item Mọi thao tác ghi (\texttt{PUT}) và thu hồi vé (\texttt{DELETE}) bắt buộc kèm tiêu đề ủy quyền \texttt{Authorization: Bearer <AuthToken>}, trong đó \texttt{AuthToken} được quản trị viên cấp qua tệp cấu hình cục bộ hoặc biến môi trường (tuyệt đối không biên dịch nhúng cứng vào tệp thực thi công khai).
+        \item Phía đọc bắt buộc bọc luồng đọc thân phản hồi HTTP bằng \texttt{io.LimitReader(resp.Body, 64*1024)} (trần 64 KB) để triệt tiêu nguy cơ tấn công cạn kiệt bộ nhớ (OOM DoS).
+    \end{itemize}
+\end{enumerate}
+
+\textbf{Quy tắc tẩy sạch bộ nhớ RAM (\texttt{ZeroizeMemory}):} Mọi vùng đệm chứa \texttt{RoutingToken} (luôn giữ kiểu \texttt{[]byte}, không chuyển qua \texttt{string} bất biến), $K_{\text{rendezvous}}$, $K_{\text{mask}}$, $K_{\text{outer\_auth}}$, \texttt{PlainWire} và $\mathcal{P}_{\text{rendezvous}}$ phải được cấp phát trước dung lượng cố định (tránh cấp phát lại bằng \texttt{append}) và xóa bằng \texttt{clear(buf)} (Go 1.21+) kết hợp \texttt{runtime.KeepAlive(buf)} ngay sau khi sử dụng. Về mặt kỹ thuật runtime, đây là biện pháp xóa vùng đệm Heap theo nỗ lực tối đa (\textit{best-effort Heap zeroization}), do bộ thu gom rác và cơ chế mở rộng ngăn xếp của Go vẫn có thể lưu tạm bản sao ngắn hạn trên stack trước chu kỳ dọn dẹp.
+
+% ==============================================================================
+% CHƯƠNG 4: TRỤ CỘT (II) -- ĐƯỜNG HẦM NGỤY TRANG KHÁNG DÒ QUÉT (PKG/RENDEZVOUS)
+% ==============================================================================
+\chapter{TRỤ CỘT (II): ĐƯỜNG HẦM NGỤY TRANG KHÁNG DÒ QUÉT (\texttt{PKG/RENDEZVOUS})}
+\label{chap:pkg_rendezvous}
+
+Sau khi Receiver tải và xác thực được Bản tin Điểm hẹn từ \texttt{pkg/ddr}, mô-đun \texttt{pkg/rendezvous} thiết lập kênh vận chuyển song công tới máy chủ Relay thông qua kiến trúc đường hầm WebTunnel đặt phía sau máy chủ web thực, kế thừa nguyên lý ngụy trang kháng thăm dò chủ động từ công trình HTTPT \cite{httpt2020} và kỹ thuật phòng thủ chống liệt kê từ phân tích hệ thống Snowflake \cite{snowflake_enum26}.
+
+\section{Kiến trúc phòng thủ chiều sâu phía sau NGINX thực}
+Nhằm tránh bị phân biệt bởi dấu vân tay TLS (JA3S/JA4S) của thư viện mạng chuẩn Go hoặc các bất thường ở tầng phân tích HTTP, toàn bộ cổng \texttt{443} hướng ra Internet phải do \textbf{tiến trình NGINX (hoặc Caddy) thật} biên dịch cùng OpenSSL chuẩn đảm nhiệm:
+
+\begin{itemize}
+    \item \textbf{Chấm dứt TLS thật (Genuine TLS Termination):} NGINX phục vụ một trang web tĩnh hợp pháp (ví dụ cổng thông tin/tài liệu kỹ thuật với chứng chỉ TLS hợp lệ) tại đường dẫn gốc \texttt{/}.
+    \item \textbf{Chuyển tiếp có điều kiện và phản hồi 404 chính chủ:} NGINX chỉ chuyển tiếp yêu cầu sang daemon Go nội bộ (lắng nghe cục bộ tại \texttt{127.0.0.1:9009} hoặc Unix domain socket) khi đường dẫn khớp chính xác \texttt{SecretPath}, yêu cầu nâng cấp WebSocket hợp lệ và có đầy đủ ba tiêu đề xác thực (\texttt{X-Croc-Token}, \texttt{X-Croc-Nonce}, \texttt{X-Croc-Session}). Nhờ bật \texttt{proxy\_intercept\_errors on;} kết hợp \texttt{error\_page 404 502 503 504 =404 /\_real\_404;}, mọi yêu cầu sai đường dẫn, thiếu tiêu đề, bị daemon Go bác bỏ bằng mã 404 rỗng, hoặc xảy ra khi daemon nội bộ đang khởi động lại đều do \textbf{chính NGINX tự sinh trang 404 gốc} — triệt tiêu hoàn toàn nguy cơ lộ dấu vân tay giả lập (active probing oracle) so với việc nhúng cứng chuỗi HTML lỗi trong mã Go.
+    \item \textbf{Khung WebSocket nhị phân chuẩn RFC 6455:} Quá trình nâng cấp bắt buộc thực hiện đầy đủ bắt tay \texttt{Sec-WebSocket-Key} / \texttt{Sec-WebSocket-Accept} (RFC 6455 \cite{rfc6455}). Sau phản hồi \texttt{HTTP/1.1 101 Switching Protocols}, toàn bộ lưu lượng tầng trên (G-PAKE, luồng dữ liệu) được đóng gói trong \textbf{WebSocket Binary Frame} (\texttt{Opcode 0x02}, \texttt{FIN=1}, phía Client đặt cờ \texttt{MASK=1}) thông qua lớp điều hợp \texttt{WebSocketBinaryConn}. Thiết kế này đồng nhất bộ giải mã khung giữa mô hình NGINX Reverse Proxy và mô hình Cloudflare Durable Objects (WebSocket Hibernation API), tránh bị nút biên CDN ngắt kết nối với mã lỗi \texttt{1002 Protocol Error}.
+\end{itemize}
+
+\begin{codebox}{Cấu hình mẫu NGINX Reverse Proxy kháng thăm dò chủ động}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
+# Trong ngữ cảnh http {} của /etc/nginx/nginx.conf:
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+# Tệp cấu hình mẫu: /etc/nginx/conf.d/croc_webtunnel.conf
+server {
+    listen 443 ssl http2;
+    server_name relay.example.com;
+
+    ssl_protocols TLSv1.3;
+    ssl_certificate     /etc/letsencrypt/live/relay.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/relay.example.com/privkey.pem;
+
+    # Trang web ngụy trang hợp pháp cho lưu lượng thông thường & Active Probes
+    location / {
+        root /var/www/legitimate_site;
+        index index.html;
+        try_files $uri $uri/ =404;
+    }
+
+    # Đường dẫn nội bộ phát sinh trang 404 chính chủ của NGINX
+    location = /_real_404 {
+        internal;
+        return 404;
+    }
+
+    # Đường dẫn bí mật WebTunnel (khớp SecretPath trong Rendezvous Payload)
+    location = /api/v1/telemetry/stream {
+        if ($http_x_croc_token = "")   { return 404; }
+        if ($http_x_croc_nonce = "")   { return 404; }
+        if ($http_x_croc_session = "") { return 404; }
+
+        proxy_pass http://127.0.0.1:9009;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_intercept_errors on;
+        error_page 404 502 503 504 =404 /_real_404;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+}
+\end{Verbatim}
+\end{codebox}
+
+\section[Đặc tả tiêu đề bắt tay WebTunnel (WEBTUNNEL\_CONNECT\_HEADER)]{Đặc tả tiêu đề bắt tay WebTunnel (\texttt{WEBTUNNEL\_\allowbreak CONNECT\_\allowbreak HEADER})}
+Các tham số xác thực được nhúng vào yêu cầu HTTP/1.1 WebSocket Upgrade tiêu chuẩn theo RFC 6455 như mô tả tại Bảng~\ref{tab:wt_headers}. Khóa $K_{\text{webtunnel}}$ (32 bytes) là khóa hạ tầng độc lập hoàn toàn với \texttt{PassSecret} của phiên truyền tệp, giúp duy trì tính chất Zero-Knowledge của Relay. Giao thức cố ý không truyền tiêu đề dấu thời gian văn bản rõ; thay vào đó máy chủ tự đối chiếu theo đồng hồ cục bộ trên cửa sổ trượt $\Delta \in \{-2,-1,0,+1,+2\}$ bước 30 giây.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\ttfamily\small}p{5.5cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}\textsf{Tiêu đề HTTP}} & \textbf{\color{primaryblue}\textsf{Định dạng giá trị \& ràng buộc an ninh}} \\
+\midrule
+\textbf{GET} <SecretPath> HTTP/1.1 & Đường dẫn ngụy trang khớp \texttt{SecretPath} nhận từ vé hẹn (mặc định \texttt{/api/v1/telemetry/stream}). \\
+\addlinespace[1.8pt]
+\textbf{Host:} <RelayDomain> & Tên miền hợp lệ của trạm Relay bảo vệ bằng TLS 1.3 (ALPN \texttt{http/1.1}). \\
+\addlinespace[1.8pt]
+\textbf{Upgrade:} websocket & Yêu cầu chuyển đổi giao thức sang khung WebSocket RFC 6455. \\
+\addlinespace[1.8pt]
+\textbf{Connection:} Upgrade & Duy trì kết nối sau phản hồi \texttt{101 Switching Protocols}. \\
+\addlinespace[1.8pt]
+\textbf{Sec-WebSocket-Key:} <B64-24> & Chuỗi Base64 chuẩn của 16 byte ngẫu nhiên (RFC 6455); máy chủ bắt buộc trả \texttt{Sec-WebSocket-Accept} tương ứng trong phản hồi \texttt{101}. \\
+\addlinespace[1.8pt]
+\textbf{Sec-WebSocket-Version:} 13 & Phiên bản giao thức WebSocket chuẩn RFC 6455. \\
+\addlinespace[1.8pt]
+\textbf{X-Croc-Version:} 2 & Phiên bản giao thức WebTunnel chuẩn hiện hành (ràng buộc vào HMAC). \\
+\addlinespace[1.8pt]
+\textbf{X-Croc-Session:} <Hex32> & Định danh phiên 16 bytes mã hóa 32 ký tự hex (ràng buộc vào HMAC chống điều hướng nhầm phòng). \\
+\addlinespace[1.8pt]
+\textbf{X-Croc-Nonce:} <B64URL22> & Số ngẫu nhiên CSPRNG 16 bytes mã hóa \texttt{Base64URL Raw} (đúng 22 ký tự, không \texttt{=}). \\
+\addlinespace[1.8pt]
+\textbf{X-Croc-Token:} <Hex32> & 16 bytes đầu (32 ký tự hex) của HMAC-SHA256 tính theo Công thức~(\ref{eq:wt_token}). \\
+\bottomrule
+\end{tabularx}
+\caption{Đặc tả tiêu đề bắt tay xác thực WebTunnel (\texttt{WEBTUNNEL\_CONNECT\_HEADER})}
+\label{tab:wt_headers}
+\end{table}
+
+Công thức tính mã xác thực tiêu đề \texttt{X-Croc-Token} (ràng buộc trọn vẹn đường dẫn bí mật, phiên bản, mã phiên, mốc 30 giây và Nonce) cùng khóa đáp WebSocket chuẩn RFC 6455:
+\begin{equation}
+\begin{aligned}
+\text{Timestamp}_{30\text{s}} &= \left\lfloor \frac{\text{UnixTime}}{30} \right\rfloor \\
+\text{X-Croc-Token} &= \text{Hex}\Big(\text{Trunc}_{16\text{B}}\Big(\text{HMAC-SHA256}\big(K_{\text{webtunnel}}, \\
+&\qquad \text{SecretPath}_{\text{ASCII}} \mathbin{\Vert} \text{":"} \mathbin{\Vert} \text{Version}_{\text{ASCII}} \mathbin{\Vert} \text{":"} \mathbin{\Vert} \text{Session}_{\text{Hex32}} \\
+&\qquad \mathbin{\Vert} \text{":"} \mathbin{\Vert} \text{DecimalASCII}(\text{Timestamp}_{30\text{s}}) \mathbin{\Vert} \text{":"} \mathbin{\Vert} \text{Nonce}_{\text{Base64URL}}\big)\Big)\Big)
+\end{aligned}
+\label{eq:wt_token}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+\text{Sec-WebSocket-Accept} &= \text{Base64}\Big(\text{SHA-1}\big(\text{Sec-WebSocket-Key} \\
+&\qquad \mathbin{\Vert} \text{"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"}\big)\Big)
+\end{aligned}
+\label{eq:ws_accept}
+\end{equation}
+
+\section{Các cơ chế gia cố đường hầm: Anti-Replay, Key Pinning và RFC 6455}
+Để bảo đảm đường hầm vận hành an toàn trước các tấn công thực chiến ở tầng giao vận và tầng runtime Go, mô-đun \texttt{pkg/rendezvous} bắt buộc tích hợp bốn cơ chế sau:
+
+\begin{enumerate}
+    \item \textbf{Bộ lọc chống phát lại vòng 7 ngăn đóng an toàn (Fail-Closed Ring-Buffer Nonce Cache):}
+    Mọi \texttt{X-Croc-Token} hợp lệ trong cửa sổ thời gian cục bộ $\Delta \in \{-2,-1,0,+1,+2\}$ (tổng độ rộng 150 giây) phải được so sánh bằng hàm thời gian hằng số (\texttt{subtle.ConstantTimeCompare}). Ngay sau đó, chuỗi \texttt{X-Croc-Nonce} được đối chiếu trong cấu trúc \textbf{bộ đệm vòng 7 ngăn (7-bucket ring buffer)} đánh chỉ số theo $\text{Timestamp}_{30\text{s}}$ và bảo vệ bởi \texttt{sync.Mutex}, với thời gian sống $\text{NonceTTL} = 180$ giây (khớp sát cửa sổ 150 giây giúp thu hồi ngăn hết hạn trong $O(1)$). Nếu Nonce đã tồn tại, daemon trả mã \texttt{404} rỗng để NGINX phát sinh trang 404 chính chủ. Khi tổng số mục còn hiệu lực chạm trần cứng \texttt{MaxNonces} (mặc định $100{,}000$ mục), máy chủ thực thi cơ chế \textbf{đóng an toàn (fail-closed)}: từ chối các yêu cầu nâng cấp mới bằng mã \texttt{404} cho tới khi ngăn cũ hết hạn tự nhiên — \textbf{tuyệt đối không cắt tỉa ngẫu nhiên} các Nonce đang còn hiệu lực nhằm loại bỏ hoàn toàn lỗ hổng phát lại kiểu đẩy bộ đệm (Active Eviction Replay).
+    \item \textbf{Ghim khóa công khai TLS theo từng trạm Relay và ép ALPN \texttt{http/1.1}:}
+    Trong hàm \texttt{Dial}, Client bắt buộc thiết lập \texttt{tls.Config} với \texttt{MinVersion = tls.VersionTLS13}, \texttt{NextProtos = []string\{"http/1.1"\}} (tránh trường hợp NGINX bật \texttt{http2} thương lượng sang ALPN \texttt{h2} làm gãy cơ chế \texttt{Upgrade: websocket} của HTTP/1.1), và \textbf{giữ nguyên danh sách đường cong/bộ mật mã mặc định của Go 1.24+} (bao gồm trao đổi khóa hậu lượng tử lai \texttt{X25519MLKEM768}, không khóa cứng tập đường cong hẹp gây khác biệt dấu vân tay ClientHello). Hàm gọi lại \texttt{VerifyConnection} đọc bản ghi \texttt{RelayEndpointSpec} tương ứng với Relay đang kết nối: nếu \texttt{PinType == 0x01} (NGINX tự vận hành), kiểm tra hằng số thời gian hàm băm SHA-256 của \texttt{RawSubjectPublicKeyInfo} trên chứng chỉ lá (\texttt{PeerCertificates[0]}); nếu \texttt{PinType == 0x02} (trạm đặt sau CDN như Cloudflare), đối chiếu với chứng chỉ CA trung gian hoặc gốc trong chuỗi đã xác thực (\texttt{VerifiedChains}). Mọi sai lệch đều hủy kết nối ngay trước khi gửi bất kỳ tiêu đề HTTP nào.
+    \item \textbf{Bảo toàn 4 KB bộ đệm sau HTTP Hijack và lớp khung RFC 6455 (\texttt{bufferedConn} + \texttt{WebSocketBinaryConn}):}
+    Sau khi kiểm tra \texttt{Sec-WebSocket-Key} và gửi phản hồi \texttt{HTTP/1.1 101 Switching Protocols} kèm tiêu đề \texttt{Sec-WebSocket-Accept} (Công thức~\ref{eq:ws_accept}), daemon Go gọi \texttt{http.Hijacker.Hijack()} để chiếm quyền socket TCP. Do bộ đệm \texttt{bufrw.Reader} (mặc định 4 KB) thường đã đọc sẵn các byte đầu của luồng dữ liệu, socket gốc bắt buộc được bọc trong \texttt{bufferedConn} (đọc cạn \texttt{bufrw.Reader} trước khi đọc từ \texttt{rawConn}), sau đó bọc tiếp trong lớp điều hợp \textbf{\texttt{WebSocketBinaryConn}} thực thi đóng/mở khung WebSocket nhị phân chuẩn RFC 6455 (\texttt{Opcode 0x02}, Client đặt \texttt{MASK=1}, tự động đáp \texttt{Pong 0x0A} khi nhận \texttt{Ping 0x09} và xử lý khung \texttt{Close 0x08}) rồi mới bàn giao \texttt{net.Conn} vào \texttt{OnUpgrade}.
+    \item \textbf{Chống liệt kê trạm chuyển tiếp (Weighted Random Selection \& Rate Limiting):}
+    Khi có nhiều trạm chuyển tiếp khả dụng ($M \ge 2$), bộ chọn trạm sử dụng chọn ngẫu nhiên có trọng số làm phẳng thay cho chiến lược tham lam theo RTT nhỏ nhất nhằm ngăn đối thủ vét cạn danh sách Relay \cite{snowflake_enum26}:
+    \begin{equation}
+    W_i = \left(\frac{\text{Bandwidth}_i}{\text{RTT}_i + 1.0}\right)^{\alpha}, \quad \alpha \in [0.5, 1.0], \qquad P(\mathcal{R}_i) = \frac{W_i}{\sum_{j=1}^M W_j}
+    \label{eq:weighted_relay}
+    \end{equation}
+    Kết hợp giới hạn tần suất theo mô hình Token Bucket và tính điểm phạt (Ban Score) theo địa chỉ IP nguồn tại Relay/NGINX đối với các yêu cầu sai đường dẫn hoặc sai HMAC liên tiếp.
+\end{enumerate}
+
+\section{Triển khai cổng báo hiệu trên Cloudflare Workers Durable Objects}
+Ngoài mô hình Relay tự lưu trữ phía sau NGINX, giao thức hỗ trợ triển khai trạm chuyển tiếp báo hiệu nhẹ trên Cloudflare Workers (Custom Domain bật sẵn TLS 1.3 + ECH) kết hợp \textbf{Durable Objects WebSocket Hibernation API} (\texttt{ctx.acceptWebSocket(ws)}). Cơ chế ngủ đông giúp giải phóng hoàn toàn bộ nhớ V8 Isolate khi kết nối ở trạng thái chờ mà vẫn duy trì kết nối WebSocket RFC 6455 và phòng định danh theo \texttt{SessionID}:
+
+\begin{codebox}{Mã giả định tuyến cổng báo hiệu Cloudflare Worker (Durable Objects)}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
+Thuật toán WorkerEdgeRouter(HTTPRequest req, Env env):
+  1: if req.Path != env.SECRET_PATH or req.Header("Upgrade") != "websocket" then
+  2:   return ServeLegitimateStaticPage(req) // Ngụy trang trang web hợp pháp
+  3: if not VerifyCrocWebTunnelHeaders(req, env.K_WEBTUNNEL) then
+  4:   return HTTP_404_Standard()
+  5: sessionID <- req.Header("X-Croc-Session")
+  6: roomStub  <- env.ROOMS.Get(env.ROOMS.IdFromName(sessionID))
+  7: return roomStub.Fetch(req) // Bàn giao WebSocket Binary Frame (RFC 6455) vào Durable Object
+\end{Verbatim}
+\end{codebox}
+
+% ==============================================================================
+% CHƯƠNG 5: MÁY TRẠNG THÁI HỮU HẠN (FSM)
+% ==============================================================================
+\chapter{MÁY TRẠNG THÁI HỮU HẠN (FSM)}
+\label{chap:fsm}
+
+Chương này chuẩn hóa hành vi động của ba thực thể tham gia Giải pháp DDR-WebTunnel (Người gửi, Người nhận và Máy chủ Chuyển tiếp WebTunnel phía sau NGINX) bằng ba máy trạng thái hữu hạn (FSM) và ma trận chuyển trạng thái tới hạn.
+
+\section{Máy trạng thái Người gửi (Sender Rendezvous FSM)}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    state/.style={rectangle, rounded corners=2.2mm, draw=primaryblue, fill=primaryblue!8, text=primaryblue!95!black, font=\bfseries\scriptsize, align=center, inner sep=5pt, text width=3.5cm, minimum height=1.1cm},
+    errstate/.style={rectangle, rounded corners=2.2mm, draw=softred, fill=softred!10, text=softred!90!black, font=\bfseries\scriptsize, align=center, inner sep=5pt, text width=3.5cm, minimum height=1.0cm},
+    startend/.style={circle, fill=primaryblue, inner sep=2.5pt},
+    termend/.style={circle, draw=primaryblue, line width=1pt, fill=white, inner sep=3.5pt},
+    trans/.style={-{Stealth[length=2.2mm]}, line width=0.9pt, draw=primaryblue},
+    looptrans/.style={-{Stealth[length=2.2mm]}, line width=0.9pt, draw=accentblue, densely dotted},
+    errtrans/.style={-{Stealth[length=2.2mm]}, line width=0.9pt, draw=softred, dashed},
+    lbl/.style={font=\scriptsize\sffamily, fill=white, inner sep=2pt, rounded corners=1.5pt, draw=gray!30, align=center}
+]
+    \node[startend] (s0) at (-7.4, 0) {};
+    \node[state] (s1) at (-4.4, 0) {\texttt{SND\_INIT}\\[2pt]\normalfont\scriptsize Sinh \texttt{RoutingToken} (Diceware),\\\texttt{SessionID}, \texttt{Epoch}};
+    \node[state] (s2) at (4.4, 0) {\texttt{SND\_PACK\_DDR}\\[2pt]\normalfont\scriptsize Argon2id + AEAD + Keyed Mask\\+ \texttt{HMAC\_Outer} + Framing};
+
+    \node[state] (s3) at (4.4, -3.1) {\texttt{SND\_PUBLISH\_DDR}\\[2pt]\normalfont\scriptsize Đẩy song song DNS TXT (TSIG)\\\& Cloudflare Worker KV};
+    \node[state] (s4) at (-4.4, -3.1) {\texttt{SND\_DIAL\_WEBTUNNEL}\\[2pt]\normalfont\scriptsize TLS 1.3 (ALPN \texttt{http/1.1}) + SPKI Pin\\Gửi \texttt{WEBTUNNEL\_HEADER}};
+
+    \node[state, fill=softgreen!10, draw=softgreen!80!black, text=darkslate] (s5) at (-4.4, -6.2) {\texttt{SND\_HANDOFF}\\[2pt]\normalfont\scriptsize Nhận 101, bọc \texttt{WebSocketBinaryConn}\\Chờ nhóm / Bàn giao G-PAKE};
+    \node[errstate] (s6) at (4.4, -6.2) {\texttt{SND\_REVOKE\_CLEANUP}\\[2pt]\normalfont\scriptsize Thu hồi vé DDR (\texttt{Revoke}),\\\texttt{ZeroizeMemory}, đóng socket};
+    \node[termend] (send) at (7.4, -6.2) {};
+    \node[circle, fill=primaryblue, inner sep=1.7pt] at (send) {};
+
+    \draw[trans] (s0) -- (s1);
+    \draw[trans] (s1) -- node[above, lbl] {Có Payload $\mathcal{P}_{\text{rendezvous}}$} (s2);
+    \draw[trans] (s2) -- node[right, lbl] {1--7 mảnh ASCII $\le 240$B} (s3);
+    \draw[trans] (s3) -- node[above, lbl] {RCODE=0 / HTTP 200} (s4);
+    \draw[trans] (s4) -- node[left, lbl] {HTTP 101 + WS Accept} (s5);
+    \draw[trans] (s5) -- node[above, lbl] {Hoàn tất phiên / SIGINT} (s6);
+    \draw[errtrans] (s3.south) -- node[right, lbl, text=softred] {Mọi Provider lỗi / Timeout} (s6.north);
+    \draw[errtrans] (s4.south east) -- node[pos=0.45, sloped, above, lbl, text=softred] {Hết $M$ Relay / 404} (s6.north west);
+    \draw[looptrans] (s5.west) -- ++(-1.5, 0) |- node[pos=0.25, left, lbl, text=accentblue] {Timer 240s\\(\texttt{RE\_PUBLISH}\\Epoch mới)} ($(s2.north)+(0,0.65)$) -- (s2.north);
+    \draw[trans] (s6) -- (send);
+\end{tikzpicture}%
+}
+\caption{Máy trạng thái Người gửi (Sender FSM) có vòng lặp công bố lại vé hẹn mỗi 240s qua biên Epoch}
+\label{fig:sender_fsm}
+\end{figure}
+
+\section{Máy trạng thái Người nhận (Receiver Rendezvous FSM)}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    state/.style={rectangle, rounded corners=2.2mm, draw=accentblue, fill=accentblue!8, text=primaryblue, font=\bfseries\scriptsize, align=center, inner sep=5pt, text width=3.6cm, minimum height=1.15cm},
+    errstate/.style={rectangle, rounded corners=2.2mm, draw=softred, fill=softred!10, text=softred!90!black, font=\bfseries\scriptsize, align=center, inner sep=5pt, text width=3.6cm, minimum height=1.0cm},
+    startend/.style={circle, fill=accentblue, inner sep=2.5pt},
+    termend/.style={circle, draw=accentblue, line width=1pt, fill=white, inner sep=3.5pt},
+    trans/.style={-{Stealth[length=2.2mm]}, line width=0.9pt, draw=accentblue},
+    looptrans/.style={-{Stealth[length=2.2mm]}, line width=0.9pt, draw=softamber!85!black, densely dotted},
+    errtrans/.style={-{Stealth[length=2.2mm]}, line width=0.9pt, draw=softred, dashed},
+    lbl/.style={font=\scriptsize\sffamily, fill=white, inner sep=2pt, rounded corners=1.5pt, draw=gray!30, align=center}
+]
+    \node[startend] (r0) at (-7.4, 0) {};
+    \node[state] (r1) at (-4.4, 0) {\texttt{RCV\_INIT}\\[2pt]\normalfont\scriptsize Tách \texttt{RoutingToken} (\texttt{[]byte}),\\tính \texttt{Subdomain\_t} ($\pm 1$ Epoch)};
+    \node[state] (r2) at (4.4, 0) {\texttt{RCV\_RACE\_FETCH\_VERIFY}\\[2pt]\normalfont\scriptsize Song song DNS TXT \& Worker KV\\Mỗi nhánh tự kiểm \texttt{HMAC\_Outer} + AEAD};
+
+    \node[state] (r3) at (4.4, -3.1) {\texttt{RCV\_SELECT\_RELAY}\\[2pt]\normalfont\scriptsize Hủy nhánh còn lại khi 1 nhánh OK\\Chọn trạm (Weighted Random)};
+    \node[state] (r4) at (-4.4, -3.1) {\texttt{RCV\_DIAL\_WEBTUNNEL}\\[2pt]\normalfont\scriptsize TLS 1.3 (ALPN \texttt{http/1.1}) + SPKI Pin\\Gửi \texttt{X-Croc-Token} + WS Key};
+
+    \node[state, fill=softgreen!10, draw=softgreen!80!black, text=darkslate] (r5) at (-4.4, -6.2) {\texttt{RCV\_HANDOFF}\\[2pt]\normalfont\scriptsize Bọc \texttt{WebSocketBinaryConn} + Payload\\Bàn giao tầng G-PAKE / Swarm};
+    \node[errstate] (r6) at (4.4, -6.2) {\texttt{RCV\_ABORT\_CLEANUP}\\[2pt]\normalfont\scriptsize \texttt{ZeroizeMemory} toàn bộ khóa,\\đóng kết nối \& trả mã lỗi};
+    \node[termend] (rend) at (7.4, -6.2) {};
+    \node[circle, fill=accentblue, inner sep=1.7pt] at (rend) {};
+
+    \draw[trans] (r0) -- (r1);
+    \draw[trans] (r1) -- node[above, lbl] {Có \texttt{Subdomain\_t}} (r2);
+    \draw[trans] (r2) -- node[right, lbl] {Nhánh đầu\\AEAD OK} (r3);
+    \draw[trans] (r3) -- node[above, lbl] {Relay ứng viên $\mathcal{R}_i$} (r4);
+    \draw[looptrans] (r4.north east) -- ++(0, 0.55) -| node[pos=0.25, above, lbl, text=softamber!85!black] {Lỗi 1 trạm (thử trạm kế)} (r3.north west);
+    \draw[trans] (r4) -- node[left, lbl] {HTTP 101 + WS Accept} (r5);
+    \draw[trans] (r5) -- node[above, lbl] {Hoàn tất phiên} (r6);
+    \draw[errtrans] (r2.east) -- ++(1.75, 0) |- node[pos=0.25, right, lbl, text=softred] {Mọi nhánh đều\\lỗi MAC/AEAD} ($(r6.south)+(0,-0.65)$) -- (r6.south);
+    \draw[errtrans] (r4.south east) -- node[pos=0.45, sloped, above, lbl, text=softred] {Hết toàn bộ $M$ Relay} (r6.north west);
+    \draw[trans] (r6) -- (rend);
+\end{tikzpicture}%
+}
+\caption{Máy trạng thái Người nhận (Receiver FSM) với giải mã song song đa nguồn và chuyển mạch dự phòng Relay}
+\label{fig:receiver_fsm}
+\end{figure}
+
+\section{Máy trạng thái Máy chủ WebTunnel phía sau NGINX và Ma trận chuyển trạng thái}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    state/.style={rectangle, rounded corners=2.2mm, draw=softamber!85!black, fill=softamber!8, text=darkslate, font=\bfseries\scriptsize, align=center, inner sep=5pt, text width=3.5cm, minimum height=1.1cm},
+    mimic/.style={rectangle, rounded corners=2.2mm, draw=softred, fill=softred!10, text=softred!90!black, font=\bfseries\scriptsize, align=center, inner sep=5pt, text width=3.5cm, minimum height=1.1cm},
+    okstate/.style={rectangle, rounded corners=2.2mm, draw=softgreen!80!black, fill=softgreen!10, text=darkslate, font=\bfseries\scriptsize, align=center, inner sep=5pt, text width=3.5cm, minimum height=1.1cm},
+    startend/.style={circle, fill=softamber!85!black, inner sep=2.5pt},
+    trans/.style={-{Stealth[length=2.2mm]}, line width=0.9pt, draw=softamber!85!black},
+    errtrans/.style={-{Stealth[length=2.2mm]}, line width=0.9pt, draw=softred, dashed},
+    lbl/.style={font=\scriptsize\sffamily, fill=white, inner sep=2pt, rounded corners=1.5pt, draw=gray!30, align=center}
+]
+    \node[startend] (k0) at (-7.4, 0) {};
+    \node[state] (k1) at (-4.4, 0) {\texttt{NGINX\_FRONTEND}\\[2pt]\normalfont\scriptsize Cổng 443 TLS 1.3 (OpenSSL)\\Kiểm \texttt{SecretPath} \& Headers};
+    \node[state] (k2) at (4.4, 0) {\texttt{WT\_PROBE\_CHECK}\\[2pt]\normalfont\scriptsize Daemon \texttt{127.0.0.1:9009}\\Kiểm HMAC (Ver, Sid, $\Delta \in [-2,+2]$)};
+
+    \node[mimic] (k3) at (-4.4, -3.2) {\texttt{MIMICRY\_REJECT}\\[2pt]\normalfont\scriptsize NGINX \texttt{proxy\_intercept\_errors}\\trả 404 chính chủ, tăng BanScore};
+    \node[state] (k4) at (4.4, -3.2) {\texttt{WT\_NONCE\_CACHE}\\[2pt]\normalfont\scriptsize Ring-Buffer 7 ngăn (TTL 180s)\\Fail-Closed tại \texttt{MaxNonces}};
+
+    \node[okstate] (k5) at (4.4, -6.2) {\texttt{WT\_HIJACK\_UPGRADE}\\[2pt]\normalfont\scriptsize Trả 101 + \texttt{Sec-WS-Accept}, \texttt{Hijack()}\\Bọc \texttt{WebSocketBinaryConn}\\trên nền \texttt{bufferedConn}};
+    \node[okstate] (k6) at (-4.4, -6.2) {\texttt{ROOM\_BLIND\_RELAY}\\[2pt]\normalfont\scriptsize Giới hạn \texttt{MaxPeersPerRoom},\\dọn theo \texttt{RoomIdleTimeout}};
+
+    \draw[trans] (k0) -- (k1);
+    \draw[trans] (k1) -- node[above, lbl] {Khớp Path \& đủ Header} (k2);
+    \draw[errtrans] (k1.south) -- node[left, lbl, text=softred] {Path thường / Thiếu Header} (k3.north);
+    \draw[errtrans] (k2.south west) -- node[pos=0.45, sloped, above, lbl, text=softred] {Sai Token / WS Key / Method} (k3.north east);
+    \draw[trans] (k2) -- node[right, lbl] {HMAC hợp lệ} (k4);
+    \draw[errtrans] (k4.west) -- node[above, lbl, text=softred] {Nonce trùng / Đầy trần} (k3.east);
+    \draw[trans] (k4) -- node[right, lbl] {Nonce mới, lưu ngăn} (k5);
+    \draw[trans] (k5) -- node[above, lbl] {Bàn giao \texttt{OnUpgrade}} (k6);
+\end{tikzpicture}%
+}
+\caption{Máy trạng thái Máy chủ Chuyển tiếp WebTunnel phía sau NGINX thực (Relay FSM)}
+\label{fig:relay_fsm}
+\end{figure}
+
+Bảng~\ref{tab:fsm_matrix} tổng hợp các sự kiện chuyển trạng thái tới hạn của ba thực thể để làm căn cứ viết kiểm thử đơn vị và kiểm thử trạng thái.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{Z{2.9cm} L{2.6cm} Y L{2.9cm}}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Trạng thái} & \textbf{\color{primaryblue}Sự kiện kích hoạt} & \textbf{\color{primaryblue}Hành động bắt buộc} & \textbf{\color{primaryblue}Trạng thái đích} \\
+\midrule
+\texttt{SND\_HANDOFF} & Hết hẹn giờ 240 giây (còn chờ Receiver) & Đóng gói và công bố lại vé hẹn cho chu kỳ \texttt{Epoch} kế tiếp để tránh gián đoạn ở biên 5 phút. & \texttt{SND\_PACK\_DDR} \\
+\addlinespace[1.5pt]
+\texttt{RCV\_RACE\_\allowbreak FETCH\_VERIFY} & Nhánh đầu vượt qua \texttt{HMAC\_Outer} + AEAD & Hủy ngữ cảnh các nhánh còn lại ngay sau khi giải mã thành công; giữ nguyên nhánh còn chạy nếu 1 nhánh nhận gói rác. & \texttt{RCV\_SELECT\_\allowbreak RELAY} \\
+\addlinespace[1.5pt]
+\texttt{RCV\_DIAL\_\allowbreak WEBTUNNEL} & Sai SPKI Pin hoặc HTTP 404 trên 1 trạm & Hủy kết nối hiện tại, loại trạm khỏi tập ứng viên và quay lại chọn trạm dự phòng kế tiếp; chỉ hủy phiên khi cạn $M$ trạm. & \texttt{RCV\_SELECT\_\allowbreak RELAY} / \texttt{RCV\_ABORT} \\
+\addlinespace[1.5pt]
+\texttt{WT\_PROBE\_CHECK} & Sai Token hoặc Nonce trùng / Đầy trần & Daemon trả HTTP 404 rỗng; NGINX bắt qua \texttt{proxy\_intercept\_errors} để phát sinh trang 404 chính chủ. & \texttt{MIMICRY\_\allowbreak REJECT} \\
+\addlinespace[1.5pt]
+\texttt{WT\_HIJACK\_\allowbreak UPGRADE} & \texttt{Hijack()} thành công & Trả 101 kèm \texttt{Sec-WebSocket-Accept}, bọc \texttt{bufferedConn} trong \texttt{WebSocketBinaryConn}, gọi \texttt{OnUpgrade}. & \texttt{ROOM\_BLIND\_\allowbreak RELAY} \\
+\bottomrule
+\end{tabularx}
+\caption{Ma trận các chuyển đổi trạng thái tới hạn của Giải pháp DDR-WebTunnel}
+\label{tab:fsm_matrix}
+\end{table}
+
+% ==============================================================================
+% CHƯƠNG 6: HỢP ĐỒNG GIAO DIỆN GO, XỬ LÝ LỖI VÀ CẤU HÌNH VẬN HÀNH
+% ==============================================================================
+\chapter{HỢP ĐỒNG GIAO DIỆN GO, XỬ LÝ LỖI VÀ CẤU HÌNH VẬN HÀNH}
+\label{chap:go_contract_ops}
+
+Chương này gom toàn bộ đặc tả tĩnh mà kỹ sư Go cần trực tiếp trước khi lập trình và triển khai vận hành: hợp đồng \texttt{interface}/\texttt{struct} của hai gói, bảng mã lỗi chuẩn kèm quy tắc phản hồi đối ngoại, và topology triển khai cùng quy trình xoay khóa.
+
+\section{Hợp đồng giao diện lập trình Go (\texttt{pkg/ddr} \& \texttt{pkg/rendezvous})}
+Mọi hiện thực hóa bằng ngôn ngữ Go bắt buộc tuân thủ các định nghĩa dưới đây. Ràng buộc kích thước và thứ tự byte của \texttt{RendezvousPayload} tuân theo nguồn chuẩn tại Bảng~\ref{tab:rendezvous_payload} (Mục 3.1).
+
+\begin{codebox}{Hợp đồng giao diện cốt lõi cho gói \texttt{pkg/ddr} (Interface \& Data Contract)}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
+package ddr
+
+const (
+    PinTypeLeafSPKI uint8 = 0x01 // Ghim chứng chỉ lá (NGINX tự vận hành)
+    PinTypeCASPKI   uint8 = 0x02 // Ghim chứng chỉ CA/Intermediate (trạm sau CDN)
+)
+
+// RelayEndpointSpec mô tả một trạm Relay kèm ràng buộc ghim khóa SPKI độc lập (Bảng 3.1).
+type RelayEndpointSpec struct {
+    PinType uint8
+    SPKIPin [32]byte
+    URL     string
+}
+
+// DDRProvider định nghĩa giao diện trừu tượng trên khung nhị phân WireBuffer ([]byte).
+type DDRProvider interface {
+    PublishTicket(ctx context.Context, subdomain string, wire []byte, ttl time.Duration) error
+    FetchTicket(ctx context.Context, subdomain string) (wire []byte, ttl time.Duration, err error)
+    RevokeTicket(ctx context.Context, subdomain string) error
+}
+
+// RendezvousPayload tương ứng trực tiếp cấu trúc nhị phân tại Bảng 3.1.
+type RendezvousPayload struct {
+    Version         uint8
+    SessionID       [16]byte
+    SenderMaskXs    [33]byte
+    SenderVerifyKey [32]byte
+    TotalFileSize   uint64
+    TotalChunks     uint32
+    MerkleRoot      [32]byte
+    WebTunnelKey    [32]byte
+    SecretPath      string
+    Relays          []RelayEndpointSpec
+}
+
+// Các hàm mật mã, khung dây và phân mảnh bắt buộc trong pkg/ddr:
+func ComputeSubdomain(routingToken []byte, epoch uint64) string
+func PackDDRWire(p RendezvousPayload, routingToken []byte, epoch uint64) ([]byte, error)
+func UnpackDDRWire(wire []byte, routingToken []byte, nowEpoch uint64) (RendezvousPayload, error)
+func SplitASCIIFraming(wire []byte) ([]string, error) // 1..7 mảnh ('A'..'G')
+func JoinASCIIFramingCandidates(chunks []string, maxPerIdx int) ([][]byte, error)
+func PackDDRRecipe(p RendezvousPayload, routingToken []byte, epoch uint64) ([]string, error)
+func UnpackDDRRecipe(chunks []string, routingToken []byte, nowEpoch uint64) (RendezvousPayload, error)
+func ZeroizeMemory(buf []byte) // clear(buf) + runtime.KeepAlive(buf) (best-effort Heap)
+\end{Verbatim}
+\end{codebox}
+
+\begin{codebox}{Hợp đồng giao diện cốt lõi cho gói \texttt{pkg/rendezvous} (Transport Contract)}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
+package rendezvous
+
+// AnnounceConfig truyền siêu dữ liệu phiên từ tầng ứng dụng xuống pha công bố DDR.
+type AnnounceConfig struct {
+    RoutingToken    []byte // 4-5 từ Diceware UTF-8 (không truyền kiểu string)
+    SenderMaskXs    [33]byte
+    SenderVerifyKey [32]byte
+    TotalFileSize   uint64
+    TotalChunks     uint32
+    MerkleRoot      [32]byte
+    SecretPath      string
+    WebTunnelKey    [32]byte
+    Relays          []ddr.RelayEndpointSpec
+    TTL             time.Duration
+}
+
+// RelayMetric phục vụ thuật toán chọn trạm ngẫu nhiên có trọng số (Công thức 4.3).
+type RelayMetric struct {
+    Spec      ddr.RelayEndpointSpec
+    Bandwidth float64 // Mbps ước lượng
+    RTTMs     float64 // Độ trễ khứ hồi (ms)
+}
+
+// RendezvousClient điều phối vòng đời công bố, phân giải DDR và mở đường hầm WebTunnel.
+type RendezvousClient interface {
+    Announce(ctx context.Context, cfg AnnounceConfig) (ddr.RendezvousPayload, error)
+    Join(ctx context.Context, routingToken []byte) (ddr.RendezvousPayload, error)
+    Dial(ctx context.Context, payload ddr.RendezvousPayload) (net.Conn, error)
+    Close() error
+}
+
+// WebTunnelServer lắng nghe nội bộ phía sau NGINX (127.0.0.1:9009) thẩm định kết nối.
+type WebTunnelServer struct {
+    SecretPath      string
+    SharedSecret    [32]byte      // K_webtunnel
+    NonceTTL        time.Duration // Mặc định 180 giây (ring-buffer 7 ngăn)
+    MaxNonces       int           // Mặc định 100,000 mục (fail-closed khi đầy)
+    MaxPeersPerRoom int           // Giới hạn số peer tối đa trong 1 phòng
+    RoomIdleTimeout time.Duration // Thời gian dọn phòng không hoạt động
+    OnUpgrade       func(sessionID string, conn net.Conn)
+}
+
+// Các hàm xác thực, bảo toàn bộ đệm và đóng khung RFC 6455 bắt buộc:
+func ComputeWebTunnelToken(key []byte, secretPath string, version uint8,
+    sessionHex string, ts30 int64, nonceB64 string) string
+func ComputeWebSocketAccept(secWSKey string) string
+func NewBufferedConn(raw net.Conn, r *bufio.Reader) net.Conn
+func NewWebSocketBinaryConn(buffered net.Conn, isClient bool) net.Conn
+func SelectRelayWeighted(pool []RelayMetric, alpha float64) (RelayMetric, error)
+\end{Verbatim}
+\end{codebox}
+
+\section{Bảng mã lỗi chuẩn và quy tắc phản hồi đối ngoại}
+Nhằm bảo đảm mọi nhánh lỗi không làm rò rỉ kênh phụ thăm dò (probing oracle) và thống nhất cơ chế phục hồi giữa \texttt{pkg/ddr} và \texttt{pkg/rendezvous}, Bảng~\ref{tab:error_contract} chuẩn hóa 10 mã lỗi bắt buộc (\texttt{sentinel errors} trong Go).
+
+\begin{table}[htbp]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{Z{3.0cm} L{3.3cm} L{4.2cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Mã lỗi (Go)} & \textbf{\color{primaryblue}Điều kiện kích hoạt} & \textbf{\color{primaryblue}Hành động nội bộ} & \textbf{\color{primaryblue}Hành vi đối ngoại} \\
+\midrule
+\texttt{ErrInvalidFrame} & \texttt{WireBuffer} $<119$B hoặc $>1{,}200$B; sai Base64URL. & Hủy khung ngay trước bước MAC; không hủy các nhánh Race khác. & Nội bộ Client; không phát gói phản hồi. \\
+\addlinespace[1.5pt]
+\texttt{ErrPayload\allowbreak TooLarge} & $|\text{MaskedBody}| > 1{,}152$B khi đóng gói. & Từ chối công bố, \texttt{ZeroizeMemory} các khóa tạm. & Báo lỗi cấu hình cho người gửi. \\
+\addlinespace[1.5pt]
+\texttt{ErrAuthFailed} & Sai \texttt{HMAC\_Outer} hoặc sai thẻ xác thực AES-GCM / \texttt{AAD}. & Bác bỏ trước Argon2id (nếu sai \texttt{HMAC\_Outer}); xóa khóa; tiếp tục nhánh Race còn lại. & Nội bộ Client; không tạo khác biệt thời gian phản hồi mạng. \\
+\addlinespace[1.5pt]
+\texttt{ErrInvalid\allowbreak Version} & Byte \texttt{Version != 0x02} sau giải mặt nạ. & Hủy khung và \texttt{ZeroizeMemory(\allowbreak PlainWire)}. & Nội bộ Client; báo không tương thích phiên bản. \\
+\addlinespace[1.5pt]
+\texttt{ErrExpired\allowbreak OrFuture} & Sai khác \texttt{Epoch} $> 1$ (không tràn \texttt{uint64}). & Hủy vé hết hạn/tương lai; thử cửa sổ Epoch kế hoặc provider còn lại. & Nội bộ Client; nhắc kiểm tra đồng bộ đồng hồ NTP. \\
+\addlinespace[1.5pt]
+\texttt{ErrTruncated\allowbreak Frame} & $\text{CtLen} < 16$, $55 + \text{CtLen} \neq |\text{PlainWire}|$, hoặc thiếu byte khi parse Payload. & Hủy khung và \texttt{ZeroizeMemory(\allowbreak PlainWire)}. & Nội bộ Client; không ghi nhận dữ liệu bán phần. \\
+\addlinespace[1.5pt]
+\texttt{ErrRRset\allowbreak Poisoned} & Quá 3 ứng viên/chỉ số hoặc $>16$ tổ hợp TXT không khớp \texttt{HMAC\_Outer}. & Dừng nhánh DNS TXT, chuyển ngay sang \texttt{Cloudflare\allowbreak WorkerProvider}. & Không gửi thêm truy vấn DNS lặp vô hạn. \\
+\addlinespace[1.5pt]
+\texttt{ErrPinMismatch} & Hàm băm SPKI SHA-256 của Relay không khớp \texttt{PinType}/\texttt{SPKIPin}. & Đóng socket TLS trong \texttt{VerifyConnection}; loại Relay và thử trạm kế tiếp. & Ngắt TLS Alert chuẩn trước khi gửi bất kỳ HTTP header nào. \\
+\addlinespace[1.5pt]
+\texttt{ErrReplay\allowbreak OrFull} & Sai \texttt{X-Croc-Token}, trùng Nonce hoặc chạm trần \texttt{MaxNonces}. & Ghi nhận Ban Score theo IP; không cắt tỉa Nonce còn hạn (fail-closed). & Daemon trả HTTP \texttt{404} rỗng $\to$ NGINX phát sinh trang 404 gốc. \\
+\addlinespace[1.5pt]
+\texttt{ErrAllRelays\allowbreak Failed} & Toàn bộ $M$ trạm Relay trong vé hẹn đều lỗi hoặc từ chối. & Chuyển về \texttt{RCV\_ABORT\_CLEANUP}, \texttt{ZeroizeMemory} toàn bộ khóa. & Trả lỗi tổng hợp cho tầng ứng dụng; đóng toàn bộ kết nối. \\
+\bottomrule
+\end{tabularx}
+\caption{Bảng mã lỗi chuẩn và quy tắc phản hồi đối ngoại của Giải pháp DDR-WebTunnel}
+\label{tab:error_contract}
+\end{table}
+
+\section{Topology triển khai, cấu hình vận hành và quy trình xoay khóa}
+Hình~\ref{fig:deploy_topology} minh họa topology triển khai chuẩn theo mô hình \textit{Self-Hosted / Organization-Managed}, phân tách rõ vùng quản trị hạ tầng (vùng DNS hỗ trợ TSIG, Cloudflare Workers KV và cụm Relay sau NGINX) với máy khách Sender/Receiver.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    nodebox/.style={rectangle, rounded corners=2mm, line width=0.9pt, align=center, font=\sffamily\scriptsize, inner sep=5pt},
+    adm/.style={nodebox, draw=softamber!90!black, fill=softamber!10, text=darkslate, text width=3.6cm},
+    infra/.style={nodebox, draw=primaryblue, fill=primaryblue!8, text=primaryblue, text width=3.5cm},
+    cli/.style={nodebox, draw=softgreen!80!black, fill=softgreen!10, text=darkslate, text width=3.4cm},
+    arr/.style={-{Stealth[length=2.1mm]}, line width=0.85pt, draw=darkslate},
+    lbl/.style={font=\sffamily\scriptsize, fill=white, inner sep=1.5pt}
+]
+    \node[adm] (admin) at (0, 3.0) {\textbf{Quản trị Tổ chức}\\Cấp phát tệp cấu hình\\(TSIG, \texttt{AuthToken}, $K_{\text{wt}}$)};
+
+    \node[infra] (dns) at (-5.2, 0.3) {\textbf{Primary DNS Zone}\\RFC 2136 + TSIG\\(\texttt{SOA MIN} $\le 5$s)};
+    \node[infra] (kv) at (0, 0.3) {\textbf{Cloudflare Worker KV}\\Custom Domain + ECH\\(\texttt{Bearer AuthToken})};
+    \node[infra] (relay) at (5.2, 0.3) {\textbf{Cụm Relay ($M \ge 2$)}\\NGINX 443 + Daemon Go\\($K_{\text{webtunnel}}$, \texttt{SecretPath})};
+
+    \node[cli] (snd) at (-3.2, -2.5) {\textbf{Sender (Ủy quyền)}\\Nạp cấu hình YAML/Env\\Publish DDR + Dial 443};
+    \node[cli] (rcv) at (3.2, -2.5) {\textbf{Receiver (Bất kỳ)}\\Chỉ cần \texttt{CodePhrase}\\Fetch DDR + Dial 443};
+
+    \draw[arr, dashed, softamber!90!black] (admin.west) -| node[pos=0.25, above, lbl] {Khóa TSIG} (dns.north);
+    \draw[arr, dashed, softamber!90!black] (admin.south) -- node[right, lbl] {\texttt{AuthToken}} (kv.north);
+    \draw[arr, dashed, softamber!90!black] (admin.east) -| node[pos=0.25, above, lbl] {$K_{\text{wt}}$, Path} (relay.north);
+    \draw[arr] (snd.north) -- node[left, lbl] {Update / PUT} (dns.south);
+    \draw[arr] (snd.north east) -- (kv.south west);
+    \draw[arr] (snd.east) -- node[pos=0.35, below=3pt, lbl] {WSS 443} (relay.south west);
+    \draw[arr, softgreen!75!black] (rcv.north west) -- (kv.south east);
+    \draw[arr, softgreen!75!black] (rcv.north) -- node[right, lbl] {WSS 443 (SPKI Pin)} (relay.south);
+\end{tikzpicture}%
+}
+\caption{Topology triển khai mô hình Self-Hosted / Organization-Managed và phân bổ bí mật vận hành}
+\label{fig:deploy_topology}
+\end{figure}
+
+Bảng~\ref{tab:ops_config} liệt kê các tham số cấu hình tối thiểu theo từng vai trò; mọi khóa bí mật phải được nạp từ biến môi trường hoặc tệp cấu hình phân quyền \texttt{0600} (tuyệt đối không nhúng vào mã nguồn hay tệp nhị phân biên dịch).
+
+\begin{table}[htbp]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{Z{2.6cm} L{3.8cm} L{3.2cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Thành phần} & \textbf{\color{primaryblue}Khóa cấu hình (YAML / Env)} & \textbf{\color{primaryblue}Phạm vi biết bí mật} & \textbf{\color{primaryblue}Ghi chú bảo mật \& xoay khóa} \\
+\midrule
+DNS DDR Zone & \texttt{ddr.dns.zone}, \texttt{ddr.dns.tsig\_name}, \texttt{CROC\_DNS\_TSIG\_KEY} & Quản trị DNS, Sender ủy quyền & Dùng HMAC-SHA256 (RFC 8945); hỗ trợ song song 2 tên khóa TSIG khi xoay định kỳ 90 ngày. \\
+\addlinespace[1.5pt]
+Worker KV & \texttt{ddr.kv.endpoint}, \texttt{CROC\_KV\_AUTH\_TOKEN} & Worker Edge, Sender ủy quyền & Worker chấp nhận tập \texttt{[ACTIVE, NEXT]} token trong 24 giờ chuyển giao để xoay không gián đoạn. \\
+\addlinespace[1.5pt]
+Relay WebTunnel & \texttt{wt.secret\_path}, \texttt{CROC\_WT\_KEY}, \texttt{wt.max\_nonces}, \texttt{wt.max\_peers} & NGINX/Relay, Sender ủy quyền & Daemon kiểm tra \texttt{X-Croc-Token} trên cặp khóa \texttt{[ACTIVE, PREVIOUS]} trong chu kỳ xoay 30 ngày; Receiver nhận khóa động từ vé DDR. \\
+\addlinespace[1.5pt]
+Client (Receiver) & \texttt{ddr.dns.resolvers}, \texttt{ddr.kv.endpoint} & Công khai (không giữ khóa hạ tầng) & Chỉ cần nhập \texttt{CodePhrase}; toàn bộ \texttt{SecretPath}, $K_{\text{webtunnel}}$ và \texttt{SPKIPin} lấy từ vé DDR đã giải mã. \\
+\bottomrule
+\end{tabularx}
+\caption{Quy ước cấu hình vận hành và cơ chế xoay khóa không gián đoạn theo từng thành phần}
+\label{tab:ops_config}
+\end{table}
+
+% ==============================================================================
+% CHƯƠNG 7: YÊU CẦU PHI CHỨC NĂNG, KIỂM CHỨNG VÀ KẾ HOẠCH NGHIỆM THU
+% ==============================================================================
+\chapter{YÊU CẦU PHI CHỨC NĂNG, KIỂM CHỨNG VÀ KẾ HOẠCH NGHIỆM THU}
+\label{chap:verification}
+
+\section{Yêu cầu phi chức năng và ngân sách tài nguyên (Non-Functional Budgets)}
+Bảng~\ref{tab:nfr_budgets} tập trung toàn bộ các giới hạn cứng về kích thước, thời gian và tài nguyên bộ nhớ bắt buộc thực thi trong mã nguồn Go.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{Z{3.1cm} L{3.3cm} L{3.2cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Hạng mục} & \textbf{\color{primaryblue}Tham số} & \textbf{\color{primaryblue}Ngưỡng bắt buộc} & \textbf{\color{primaryblue}Cơ sở kỹ thuật} \\
+\midrule
+Kích thước khung dây & \texttt{WireBuffer} tối đa & $119 \le B \le 1{,}200$ B & Khớp Base64URL $\le 1{,}600$ ký tự $\Rightarrow$ tối đa 7 mảnh TXT. \\
+\addlinespace[1.5pt]
+Phân mảnh DNS TXT & Độ dài mảnh / Số mảnh & $\le 240$ B/mảnh; $1 \dots 7$ mảnh & Dưới trần 255 octets RFC 1035; vừa 1 gói EDNS0 4096B. \\
+\addlinespace[1.5pt]
+Đọc HTTP Worker KV & Trần đọc thân phản hồi & \texttt{LimitReader} 64 KB & Chống OOM DoS từ phản hồi bất thường. \\
+\addlinespace[1.5pt]
+Ngân sách RAM KDF & Argon2id ($m, t, p$) & $64\text{ MiB}, t=3, p=4$; tối đa 1 luồng KDF/phiên & Kháng vét cạn GPU cho \texttt{RoutingToken} 50--64 bit mà không gây OOM trên thiết bị biên. \\
+\addlinespace[1.5pt]
+Cửa sổ thời gian DDR & Chu kỳ \texttt{Epoch} / \texttt{SOA MIN} & $\Delta T = 300$s ($\pm 1$ Epoch); \texttt{SOA MIN} $\le 5$s & Cân bằng MTD xoay tọa độ và tránh Negative Caching RFC 2308. \\
+\addlinespace[1.5pt]
+Cửa sổ WebTunnel & Bước \texttt{Timestamp30s} & $\Delta \in [-2,+2]$ (150s); \texttt{NonceTTL} = 180s & Chịu lệch đồng hồ $\pm 60$s và thu hồi $O(1)$ theo 7 ngăn. \\
+\addlinespace[1.5pt]
+Ngân sách bộ nhớ Relay & \texttt{MaxNonces} / Phòng & $100{,}000$ Nonce ($\approx 12$ MB); Fail-Closed & Giữ RAM ổn định dưới bão kết nối và triệt tiêu Active Eviction Replay. \\
+\bottomrule
+\end{tabularx}
+\caption{Bảng tổng hợp yêu cầu phi chức năng và ngân sách tài nguyên cứng của hệ thống}
+\label{tab:nfr_budgets}
+\end{table}
+
+\section{Ma trận kiểm soát an ninh đối kháng (\texttt{SEC-01} đến \texttt{SEC-08})}
+Toàn bộ các rủi ro bảo mật ở tầng mật mã, tầng giao thức mạng và tầng runtime Go được chuẩn hóa thành 8 yêu cầu kiểm soát bắt buộc trong Bảng~\ref{tab:sec_controls}, ghi chéo trực tiếp sang mã đe dọa \texttt{T-01..T-06} của Bảng~\ref{tab:stride_model}.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{Z{1.35cm} C{1.45cm} L{2.85cm} L{4.7cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Mã} & \textbf{\color{primaryblue}STRIDE} & \textbf{\color{primaryblue}Nguy cơ đối kháng} & \textbf{\color{primaryblue}Cơ chế kiểm soát trong thiết kế} & \textbf{\color{primaryblue}Điều kiện kiểm chứng khi code} \\
+\midrule
+\texttt{SEC-01} & \texttt{T-04} & Vét cạn ngoại tuyến mật khẩu hoặc trích xuất tiêu đề rõ từ DDR. & Tách \texttt{RoutingToken} (4--5 từ Diceware $\approx 50\text{--}64$ bit) dùng cho Argon2id ($64\text{ MiB}, t=3, p=4$) khỏi \texttt{PassSecret}; mặt nạ khóa $K_{\text{mask}}$ (IND-CPA). & Kiểm thử độc lập khóa dẫn xuất; xác minh \texttt{PassSecret} không có trong \texttt{pkg/ddr}; sai khóa không giải được mặt nạ. \\
+\addlinespace[1.8pt]
+\texttt{SEC-02} & \texttt{T-05} & DoS CPU/RAM bằng cách bơm gói DDR giả vào Argon2id. & Mask-then-MAC: kiểm tra \texttt{HMAC\_Outer} (1 phép HMAC-SHA256 hằng số thời gian) trước Argon2id; trần $1{,}200$B và \texttt{LimitReader} 64 KB. & Unit test bơm gói sai 1 bit ở \texttt{MaskedBody}/\texttt{SaltXOR} phải trả \texttt{ErrAuthFailed} tức thì không gọi Argon2id. \\
+\addlinespace[1.8pt]
+\texttt{SEC-03} & \texttt{T-02} & Cấy ghép vé chéo chu kỳ, chéo miền hoặc tràn \texttt{uint64} Epoch. & Ràng buộc $\text{AAD}_{\text{DDR}} = \text{Ver} \mathbin{\Vert} \text{Sid} \mathbin{\Vert} \text{Epoch} \mathbin{\Vert} \text{Subdomain}_t$ và kiểm tra sai khác Epoch an toàn không tràn số âm. & Unit test đổi \texttt{Epoch} ($\pm 2$, 0, max \texttt{uint64}) hoặc đổi \texttt{Subdomain} trên vé hợp lệ phải trả lỗi. \\
+\addlinespace[1.8pt]
+\texttt{SEC-04} & \texttt{T-02}, \texttt{T-06} & Tiêm mảnh rác RRset, Negative Caching hay giả mạo DNS Update. & Tiêu đề \texttt{'A'..'G'} (1--7 mảnh $\le 240$B), lưu tối đa 3 ứng viên/chỉ số lọc bằng \texttt{HMAC\_Outer}, EDNS0 4096B, TSIG (RFC 8945), \texttt{SOA MIN} $\le 5$s. & Unit test 1, 3, 7 mảnh đảo thứ tự, trùng lặp hoặc cấy mảnh rác cùng chỉ số vẫn giải đúng; lỗi TSIG bị bác bỏ. \\
+\addlinespace[1.8pt]
+\texttt{SEC-05} & \texttt{T-03}, \texttt{T-05}, \texttt{T-06} & Dò quét chủ động cổng 443, Active Eviction Replay và giả mạo phiên. & NGINX \texttt{proxy\_intercept\_errors} trả 404 gốc; \texttt{X-Croc-Token} ràng buộc Version + Session; Ring-Buffer 7 ngăn (TTL 180s, fail-closed). & Thử \texttt{curl}/\texttt{nmap} sai path/method, đổi \texttt{X-Croc-Session}, phát lại Nonce và bão Nonce vượt trần (xác nhận fail-closed). \\
+\addlinespace[1.8pt]
+\texttt{SEC-06} & \texttt{T-01} & Giả mạo Relay (MitM) hoặc lỗi ALPN \texttt{h2} khi nâng cấp WebSocket. & TLS 1.3 + ALPN \texttt{http/1.1} + đường cong mặc định Go 1.24+; Per-Relay SPKI Pinning (\texttt{0x01} Leaf / \texttt{0x02} CA) trong \texttt{VerifyConnection}. & Unit test chứng chỉ sai SPKI trả \texttt{ErrPinMismatch} trước khi gửi header; test failover 2 Relay khác khóa. \\
+\addlinespace[1.8pt]
+\texttt{SEC-07} & \texttt{T-02} & Mất tối đa 4 KB byte đầu sau \texttt{Hijack()} hoặc lỗi khung RFC 6455. & Trả \texttt{Sec-WebSocket-Accept}, bọc \texttt{bufferedConn} trong \texttt{WebSocketBinaryConn} (Binary Frame, \texttt{MASK=1}, Ping/Pong/Close). & Unit test gửi nối tiếp HTTP Upgrade kèm khung nhị phân trong 1 gói TCP; nhận đủ 100\% byte. \\
+\addlinespace[1.8pt]
+\texttt{SEC-08} & \texttt{T-01}, \texttt{T-04} & Tồn lưu khóa trên Heap hoặc lộ \texttt{AuthToken} Worker KV. & \texttt{RoutingToken} dạng \texttt{[]byte}, \texttt{clear(buf)} + \texttt{runtime.KeepAlive}; \texttt{Bearer AuthToken} cấp qua cấu hình tổ chức cho \texttt{PUT}/\texttt{DELETE}. & Unit test xác nhận mảng khóa bằng \texttt{0x00} sau khi đóng; test HTTP \texttt{401} khi thiếu \texttt{AuthToken}. \\
+\bottomrule
+\end{tabularx}
+\caption{Ma trận 8 yêu cầu kiểm soát an ninh bắt buộc (\texttt{SEC-01} đến \texttt{SEC-08}) ghi chéo STRIDE}
+\label{tab:sec_controls}
+\end{table}
+
+\section{Ma trận truy vết yêu cầu (Traceability Matrix)}
+Bảng~\ref{tab:traceability} liên kết khép kín từ điểm yếu của \texttt{croc} gốc qua mối đe dọa, cơ chế kiểm soát cho tới bằng chứng kiểm chứng tự động.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{Z{1.3cm} L{2.1cm} L{2.5cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Điểm yếu} & \textbf{\color{primaryblue}Đe dọa STRIDE} & \textbf{\color{primaryblue}Kiểm soát an ninh} & \textbf{\color{primaryblue}Bằng chứng kiểm chứng bắt buộc} \\
+\midrule
+\texttt{W-01} & \texttt{T-01}, \texttt{T-02}, \texttt{T-05} & \texttt{SEC-02}, \texttt{SEC-03}, \texttt{SEC-04}, \texttt{SEC-06} & Vector 3b (2 Relay SPKI độc lập, 3 mảnh TXT), Unit test Multi-Homed Race \& Failover Relay. \\
+\addlinespace[1.5pt]
+\texttt{W-02} & \texttt{T-04}, \texttt{T-06} & \texttt{SEC-01}, \texttt{SEC-07} & Vector 3a (Keyed \texttt{SaltXOR} IND-CPA), Vector 2 (\texttt{Sec-WebSocket-Accept}), Unit test \texttt{WebSocketBinaryConn(bufferedConn)}. \\
+\addlinespace[1.5pt]
+\texttt{W-03} & \texttt{T-01}, \texttt{T-03}, \texttt{T-06} & \texttt{SEC-05}, \texttt{SEC-06} & Vector 2 (\texttt{X-Croc-Token}), Thử nghiệm Active Probing (\texttt{curl}/\texttt{nmap}) sau NGINX thật, Test Ring-Buffer Fail-Closed. \\
+\addlinespace[1.5pt]
+\texttt{W-04} & \texttt{T-04}, \texttt{T-06} & \texttt{SEC-01}, \texttt{SEC-04}, \texttt{SEC-08} & Vector 1 (Time-Slotted MTD \texttt{Subdomain\_t}), Unit test \texttt{SelectRelayWeighted}, Test \texttt{ZeroizeMemory} \& \texttt{AuthToken} 401. \\
+\bottomrule
+\end{tabularx}
+\caption{Ma trận truy vết yêu cầu từ điểm yếu \texttt{croc} tới kiểm chứng nghiệm thu}
+\label{tab:traceability}
+\end{table}
+
+\section{Bảng Vector Kiểm thử Chuẩn (Standard Test Vectors)}
+Bốn vector kiểm thử dưới đây (Vectors 1, 2, 3a và 3b) đã được tính toán và kiểm chứng khứ hồi (round-trip) độc lập bằng thư viện mật mã chuẩn (\texttt{argon2-cffi} và \texttt{cryptography} AES-256-GCM / HMAC-SHA256). Trong giai đoạn cài đặt Go, mọi hàm tương ứng trong \texttt{pkg/ddr} và \texttt{pkg/rendezvous} \textbf{bắt buộc phải sinh đầu ra khớp từng byte} với các giá trị này nhằm khóa chặt thứ tự byte (endianness), chuỗi phân tách miền, cấu trúc tuần tự hóa \texttt{RendezvousPayload} và định dạng phân mảnh đa mảnh.
+
+\begin{codebox}{Bộ Vector Kiểm thử Chuẩn (Vectors 1, 2 và 3a)}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
+[Vector 1] Tên miền động Time-Slotted MTD Subdomain_t (Công thức 3.2-3.3):
+  RoutingToken = ASCII("amber-cobalt-falcon-quartz") (26 bytes UTF-8, 4 từ Diceware)
+  UnixTime t   = 1770000000  =>  Epoch = floor(1770000000 / 300) = 5900000 (0x00000000005a06e0)
+  HMAC Input   = "CROC_MTD_SUBDOMAIN" || uint64_be(5900000)
+  Subdomain_t  = 1e77dcb9a8bc513a2f7c (20 ký tự ASCII hex = 10 bytes đầu HMAC-SHA256)
+
+[Vector 2] Xác thực WebTunnel X-Croc-Token & Sec-WebSocket-Accept (Công thức 4.1-4.2):
+  K_webtunnel  = 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef (32 B)
+  SecretPath   = "/api/v1/telemetry/stream",  X-Croc-Version = "2"
+  SessionHex   = "101112131415161718191a1b1c1d1e1f",  Timestamp30s = 59000000
+  Nonce16B     = a0a1a2a3a4a5a6a7a8a9aaabacadaeaf  =>  X-Croc-Nonce = oKGio6SlpqeoqaqrrK2urw
+  HMAC Input   = "/api/v1/telemetry/stream:2:101112131415161718191a1b1c1d1e1f:59000000:oKGio6SlpqeoqaqrrK2urw"
+  X-Croc-Token = f9f4f8aa9d4c9d814db8a09af9f8f87c (32 ký tự hex = 16 bytes đầu HMAC-SHA256)
+  Sec-WS-Key   = "dGhlIHNhbXBsZSBub25jZQ=="  =>  Sec-WS-Accept = "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+
+[Vector 3a] Đóng gói & mở gói lõi PackDDRWire / UnpackDDRWire (Công thức 3.4-3.9):
+  Inputs cố định (chế độ kiểm thử tất định):
+    RoutingToken = ASCII("amber-cobalt-falcon-quartz") (26 B)
+    Version      = 0x02,  Epoch = 5900000,  Subdomain_t = "1e77dcb9a8bc513a2f7c"
+    SessionID    = 101112131415161718191a1b1c1d1e1f (16 B)
+    Salt_argon   = 202122232425262728292a2b2c2d2e2f (16 B)
+    Salt_xor     = 303132333435363738393a3b3c3d3e3f (16 B)
+    Nonce12B     = 404142434445464748494a4b         (12 B)
+    Payload      = ASCII("CROC_DDR_TEST_PAYLOAD_V2") (24 B)
+  Giá trị trung gian & đầu ra chuẩn:
+    K_rendezvous = 53dcabd3f79b536fdf4cd0f5571ea508de92bc459d3fa192db724373229a0812
+    AAD (45 B)   = 02101112131415161718191a1b1c1d1e1f00000000005a06e0
+                   3165373764636239613862633531336132663763
+    C_Tag (40 B) = 41015597bf59c4735fc8738ce5d4bee0f9ad5d5550c875aad3df54cdbc4f6fcd
+                   5f8d241d28665767
+    PlainWire    = 95 B;  K_mask = f5cdab8b59b8095b251cd20207f85d57617c28ce05272e47df2ea1572cc963b5
+    Masked[0:16] = d5177e46bb971e97b6eb11379fcd9b15
+    K_outer_auth = 524a49dce03454adabf2a02ecc78e509757c0db2d7313abcb8a56487c39f1b23
+    HMAC_Outer   = cbc03b5837221fd6fdf763e1996a0b60fc321bd9f3521a6ae8cbdeedff0ea660
+    WireBuffer   = 143 B  =>  Base64URL Raw = 191 ký tự  =>  1 mảnh ('AA' + 191B)
+    Chunk[0]     = AAMDEyMzQ1Njc4OTo7PD0-P9UXfka7lx6XtusRN5_NmxVfJaF24ADl0xeP7A8cgOSD-ptTYhMqXfay-vQRjEuvq1QQMmZAnQBg9oJYAL_QwoEUBDXDHf_hFJghWIsQuchceYLeGMR38KMGs6jl7mtBy8A7WDciH9b992PhmWoLYPwyG9nzUhpq6Mve7f8OpmA
+\end{Verbatim}
+\end{codebox}
+
+\begin{codebox}{Vector 3b -- Tuần tự hóa RendezvousPayload đầy đủ \& Phân mảnh Đa mảnh}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
+[Vector 3b] End-to-End RendezvousPayload (M = 2 Relay có SPKI Pin độc lập, 3 mảnh TXT):
+  Dùng chung RoutingToken, Epoch, SessionID, Salt_argon, Salt_xor, Nonce12B như Vector 3a:
+    Xs (33 B)       = 036b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296 (P-256 G)
+    SenderVerifyKey = 505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f (32 B)
+    TotalFileSize   = 104857600 (100 MiB),  TotalChunks = 100
+    MerkleRoot      = 707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f (32 B)
+    K_webtunnel     = 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef (32 B)
+    SecretPath      = "/api/v1/telemetry/stream" (P_s = 24 B),  RelayCount = 2
+    Relay[0]        = PinType 0x01 (Leaf), SPKI a0a1..bf (32 B), URL "wss://relay1.example.com" (24 B)
+    Relay[1]        = PinType 0x02 (CA),   SPKI c0c1..df (32 B), URL "wss://relay2.example.net" (24 B)
+  Kiểm chứng kích thước & mã băm đầu ra:
+    Payload3b       = 161 + 24 + (35+24) + (35+24) = 303 bytes
+    SHA256(Payload) = 33e03fc55ccf0e53750abf0df0de28718a311f265bc88f6f01fbc8bece0cc78e
+    C_Tag (319 B)   = prefix16 00430bc6f309953717842fc5aa97f3bf .. tag16 857774a2714aad1f6fc9e6aa4d18c9bf
+    PlainWire       = 374 B;  WireBuffer = 422 B  =>  Base64URL Raw = 563 ký tự  =>  3 mảnh ('AC','BC','CC')
+    HMAC_Outer      = d7f12e572f6d0c80dce94971f7c2fcb3ee4127ef491e722e3ebab1f092121e91
+    Chunk[0] (240B) = ACMDEyMzQ1Njc4OTo7PD0-P9UXfka7lx6XtusRN5_NmxVfJaF24ADl0xeP7A8cgOSD-ptTYhMqXfay-vQRjEuvq1QQMmZAnBchtNwJTO-BhslYWHyMXrK-UtcFDh69DtaDCuBc-fEuD_oodx84eH8Xb30le6enl1j_AGTjxIiahKwZeNlOfYroRl7tyLQCG-hdiiWwg-QbBcpabdlsTCawjmRSNLh6iSjr1IalGSMEvKwfNw
+    Chunk[1] (240B) = BCOKq-VuqIZuYdOI-vsFpr3plsoOvD5eY_xoYj-c9QZVCPCeMANTwlFZABVk-VHNau75C4PcbuUmjVkSfwFiIQtRvLP3QAF290tbjEssLHsLs0GGaQosItNitzZgmOCGskwPfbWhJZs4AImnLTUEkXtffxMkzFAe_o8DHTL2GekoGECpB0CjMNbYSMVtvdS3NHdr_sV8op31kDTi-jO4SBrTvA9AzrpJAYOLQUqC1LqYkpnD
+    Chunk[2] (89B)  = CCZh5n0rjEDQWsotw0gKpqqWPvGhKyYHorRIzPssuJL12L1_EuVy9tDIDc6Ulx98L8s-5BJ-9JHnIuPrqx8JISHpE
+\end{Verbatim}
+\end{codebox}
+
+\section{Tiêu chí nghiệm thu, kế hoạch đo đạc và mốc đối chuẩn tài liệu gốc}
+Vì tài liệu này được biên soạn theo mô hình Spec-First trước giai đoạn cài đặt và đo đạc thực nghiệm, mọi chỉ số hiệu năng và an ninh của hệ thống đều được định nghĩa rõ là \textbf{tiêu chí nghiệm thu mục tiêu} phải kiểm chứng trên môi trường thật sau khi hoàn thiện mã nguồn:
+
+\begin{enumerate}
+    \item \textbf{Kiểm thử đơn vị và đồng thời (Unit \& Race Testing):}
+    \begin{itemize}
+        \item Chạy \texttt{go test -v -race -cover ./pkg/ddr/... ./pkg/rendezvous/...} đạt mã thoát \texttt{0}, không phát hiện Data Race.
+        \item Độ bao phủ mã nguồn (Statement Coverage) đạt mục tiêu $> 85\%$ cho cả \texttt{pkg/ddr} và \texttt{pkg/rendezvous}; toàn bộ 4 Standard Test Vectors (Vectors 1, 2, 3a, 3b) phải nằm trong bộ unit test tự động.
+    \end{itemize}
+    \item \textbf{Kiểm thử kháng thăm dò chủ động trên môi trường thực (Active Probing Evaluation):}
+    \begin{itemize}
+        \item Triển khai daemon Go sau NGINX thật trên máy thử nghiệm nội bộ/LAN có chứng chỉ TLS 1.3.
+        \item Dùng \texttt{curl}, \texttt{openssl s\_client} và \texttt{nmap} gửi tối thiểu 5 kịch bản thăm dò (truy cập \texttt{/}, sai \texttt{SecretPath}, sai \texttt{HTTP Method}, thiếu hoặc sai \texttt{X-Croc-Token}, phát lại \texttt{X-Croc-Nonce} đã dùng).
+        \item \textit{Tiêu chí nghiệm thu:} Mã trạng thái, tiêu đề HTTP, kích thước phản hồi và hành vi đóng kết nối TCP phải trùng khớp hoàn toàn với NGINX phục vụ nội dung tĩnh thông thường; không phát sinh khác biệt độ trễ phản hồi hay \texttt{TCP RST} bất thường.
+    \end{itemize}
+    \item \textbf{Đo kiểm độ trễ phân giải và chi phí CPU/RAM (Empirical Benchmark):}
+    \begin{itemize}
+        \item Đo phân vị $P_{50}$ và $P_{95}$ của thời gian công bố/phân giải vé hẹn qua DNS TXT và Cloudflare Workers KV trên mạng thật (tối thiểu 100 lượt lặp).
+        \item Đo thời gian thực thi Argon2id ($64\text{ MiB}, t=3, p=4$) và kiểm chứng thời gian bác bỏ gói giả mạo tại bước \texttt{HMAC\_Outer} phải ở mức dưới mili-giây mà không làm tăng đỉnh bộ nhớ Heap.
+        \item Xác thực đầu cuối bằng truyền tệp thực tế qua kênh WebTunnel đã thiết lập và đối chiếu mã băm \texttt{sha256sum} giữa tệp nguồn và tệp đích.
+    \end{itemize}
+\end{enumerate}
+
+Nhằm cung cấp mốc đối chuẩn (Literature Baseline) để so sánh với kết quả đo thực nghiệm sau khi triển khai, Bảng~\ref{tab:literature_baseline} tổng hợp các thông số thực chứng trích từ tài liệu tham khảo gốc. Các giá trị dưới đây là kết quả đo của công trình gốc tương ứng, không phải số liệu đo của \texttt{CROC\_ADVANCED}.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{Z{2.9cm} L{2.8cm} L{3.6cm} Y}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{\color{primaryblue}Khía cạnh đối chuẩn} & \textbf{\color{primaryblue}Thông số từ bài gốc} & \textbf{\color{primaryblue}Công trình tham chiếu} & \textbf{\color{primaryblue}Ý nghĩa đối với thiết kế DDR-WebTunnel} \\
+\midrule
+Kháng thăm dò chủ động của WebTunnel & Tải 100 MB trung vị $25.15\text{ s}$ so với $24.65\text{ s}$ của Shadowsocks ($\approx +2.0\%$) & Frolov \& Wustrow, \textit{HTTPT} (FOCI 2020) \cite{httpt2020} & Làm cơ sở cho thiết kế đặt daemon Go sau NGINX/OpenSSL thật với \texttt{SecretPath}. \\
+\addlinespace[1.8pt]
+Chi phí kênh báo hiệu Serverless & Giảm chi phí tới $97\%$ ($63.3\%$ chế độ riêng tư) so với SpotProxy; FaaS $\approx \$0.20$/triệu lượt gọi & Kang et al., \textit{CensorLess} (arXiv 2026) \cite{censorless2026} & Chứng minh tính khả thi kinh tế của mô hình Worker KV thay cho VPS Broker cố định. \\
+\addlinespace[1.8pt]
+Chặn lọc DNS công cộng & Chặn IP \texttt{1.1.1.1} (China), trả HTTP 403 khi DoH có SNI (Iran) \& tiêm gói UDP 53 & Lange et al., \textit{Automated DNS} (FOCI 2026) \cite{autodns2026} & Cơ sở cho kiến trúc đa nhà cung cấp (DNS TXT song song với Cloudflare Worker KV). \\
+\addlinespace[1.8pt]
+Độ trễ khởi động nguội FaaS & Trung vị $\approx 0.86\text{ s}$ (Alibaba21) và $1.29\text{ s}$ (Huawei25) trên FaaS container & Akbari et al., \textit{Serverless Workloads} \cite{serverless_workloads} & Lý do ưu tiên V8 Isolates (Cloudflare Workers) để giữ độ trễ khởi tạo kênh hẹn ở mức thấp. \\
+\addlinespace[1.8pt]
+Nguy cơ liệt kê trạm chuyển tiếp & Ghép cặp theo tải làm lộ sớm proxy dung lượng cao (liệt kê $>21{,}000$ IP qua $\sim 1{,}000$ AS) & Chen et al., \textit{Snowflake Enumeration} (arXiv 2026) \cite{snowflake_enum26} & Cơ sở áp dụng Weighted Random Selection ($\alpha \in [0.5, 1.0]$) và Time-Slotted MTD 5 phút. \\
+\bottomrule
+\end{tabularx}
+\caption{Các mốc số liệu tham chiếu từ công trình khoa học gốc làm cơ sở đối chuẩn thực nghiệm}
+\label{tab:literature_baseline}
+\end{table}
+
+\section{Phạm vi giới hạn và hướng mở rộng tương lai}
+Nhằm giữ bản đặc tả tập trung vào các cơ chế có thể cài đặt đầy đủ, kiểm chứng định lượng và vận hành ổn định trong giai đoạn triển khai đầu tiên, tài liệu chủ động giới hạn phạm vi và đặt bốn hướng kỹ thuật nâng cao sau vào lộ trình mở rộng tương lai:
+
+\begin{enumerate}
+    \item \textbf{Tích hợp đầu cuối hoàn chỉnh với các tầng tiêu thụ phía sau:} Sau khi hoàn thiện và nghiệm thu \texttt{pkg/ddr} và \texttt{pkg/rendezvous} theo đúng bản đặc tả này, bước tiếp theo là nối liền đường ống thực thi trong \texttt{cmd/croc\_advanced/main.go} với thỏa thuận khóa nhóm G-PAKE, lưới chuyển tiếp đa trạm \texttt{pkg/relay\_mesh} và phân phối khối bầy đàn \texttt{pkg/p2p\_swarm} (kèm truyền luồng $O(1)$ bộ nhớ).
+    \item \textbf{Hỗ trợ ECH chủ động ở tầng Client và dự phòng E-DoH:} Trong đợt triển khai đầu tiên, việc che giấu SNI tận dụng cấu hình TLS 1.3 + ECH sẵn có của CDN (Cloudflare Custom Domain) \cite{ech_foci2025}. Giai đoạn mở rộng có thể bổ sung cơ chế tự động truy vấn bản ghi DNS HTTPS/SVCB để cập nhật \texttt{ECHConfigList} động tại Client Go và cơ chế chuyển đổi linh hoạt giữa nhiều máy chủ DoH/DoQ.
+    \item \textbf{Luân chuyển IP xuất cảnh đa vùng Serverless (Multi-Region FaaS Egress Hopping):} Mở rộng cổng Worker đơn vùng sang mạng lưới nhiều điểm cuối FaaS trên nhiều nhà cung cấp đám mây (Cloudflare Workers, AWS Lambda) theo các phân tích hành vi hạ tầng FaaS \cite{divecloud2025}, kết hợp ghi nhật ký bù trừ trạng thái cho các thao tác ghi/xóa vé phân tán.
+    \item \textbf{Tối ưu tầng giao vận cho mạng mất gói cao:} Nghiên cứu khả năng thay thế hoặc song hành đường hầm TCP/WSS bằng đường hầm dựa trên QUIC có hỗ trợ di trú kết nối (Connection Migration) và mã hóa xóa (Erasure Coding) khi hoạt động trong môi trường mạng di động hoặc bị suy giảm gói tin chủ động.
+\end{enumerate}
+
+% ==============================================================================
+% TÀI LIỆU THAM KHẢO (HIỆU ĐÍNH CHUẨN THEO BẢN GỐC PDF)
+% ==============================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Tài Liệu Tham Khảo}
+
+\bibitem{rfc1035}
+P. Mockapetris, \textit{Domain Names -- Implementation and Specification}, STD 13, RFC 1035, RFC Editor, Nov. 1987. DOI: 10.17487/RFC1035.
+
+\bibitem{rfc2136}
+P. Vixie, S. Thomson, Y. Rekhter, and J. Bound, \textit{Dynamic Updates in the Domain Name System (DNS UPDATE)}, RFC 2136, RFC Editor, Apr. 1997. DOI: 10.17487/RFC2136.
+
+\bibitem{rfc2308}
+M. Andrews, \textit{Negative Caching of DNS Queries (DNS NCACHE)}, RFC 2308, RFC Editor, Mar. 1998. DOI: 10.17487/RFC2308.
+
+\bibitem{rfc4648}
+S. Josefsson, \textit{The Base16, Base32, and Base64 Data Encodings}, RFC 4648, RFC Editor, Oct. 2006. DOI: 10.17487/RFC4648.
+
+\bibitem{rfc6455}
+I. Fette and A. Melnikov, \textit{The WebSocket Protocol}, RFC 6455, RFC Editor, Dec. 2011. DOI: 10.17487/RFC6455.
+
+\bibitem{rfc6891}
+J. Damas, M. Graff, and P. Vixie, \textit{Extension Mechanisms for DNS (EDNS(0))}, STD 75, RFC 6891, RFC Editor, Apr. 2013. DOI: 10.17487/RFC6891.
+
+\bibitem{rfc8945}
+P. Dupont, S. Morris, P. Vixie, D. Eastlake 3rd, O. Gudmundsson, and B. Wellington, \textit{Secret Key Transaction Authentication for DNS (TSIG)}, STD 93, RFC 8945, RFC Editor, Nov. 2020. DOI: 10.17487/RFC8945.
+
+\bibitem{rfc9106}
+A. Biryukov, D. Dinu, D. Khovratovich, and S. Josefsson, \textit{Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications}, RFC 9106, RFC Editor, Sep. 2021. DOI: 10.17487/RFC9106.
+
+\bibitem{nist_gcm}
+M. Dworkin, \textit{Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC}, NIST Special Publication 800-38D, National Institute of Standards and Technology, Nov. 2007.
+
+\bibitem{httpt2020}
+S. Frolov and E. Wustrow, ``HTTPT: A Probe-Resistant Proxy,'' in \textit{Proc. Free and Open Communications on the Internet (FOCI)}, 2020.
+
+\bibitem{marsea2023}
+M. Yao, J. Fuller, R. P. Kasturi, S. Agarwal, A. K. Sikder, and B. Saltaformaggio, ``Hiding in Plain Sight: An Empirical Study of Web Application Abuse in Malware,'' in \textit{Proc. 32nd USENIX Security Symposium}, Anaheim, CA, USA, Aug. 2023.
+
+\bibitem{snowflake_usenix24}
+C. Bocovich, A. Breault, D. Fifield, Serene, and X. Wang, ``Snowflake, a censorship circumvention system using temporary WebRTC proxies,'' in \textit{Proc. 33rd USENIX Security Symposium}, Philadelphia, PA, USA, Aug. 2024.
+
+\bibitem{vader2025}
+J. Fuller, M. Yao, S. Agarwal, S. Barua, T. Hirani, A. K. Sikder, and B. Saltaformaggio, ``Enhanced Web Application Security Through Proactive Dead Drop Resolver Remediation,'' in \textit{Proc. 2025 ACM SIGSAC Conf. Computer and Communications Security (CCS '25)}, Taipei, Taiwan, Oct. 2025.
+
+\bibitem{divecloud2025}
+Y. Liu, M. Liu, Y. Zhang, B. Liu, J. Zhang, G. Hong, H. Duan, and M. Yang, ``Dive into the Cloud: Unveiling the (Ab)Usage of Serverless Cloud Function in the Wild,'' in \textit{Proc. 2025 ACM Internet Measurement Conf. (IMC '25)}, Madison, WI, USA, Oct. 2025.
+
+\bibitem{ech_foci2025}
+N. Niere, F. Lange, N. Heitmann, and J. Somorovsky, ``Encrypted Client Hello (ECH) in Censorship Circumvention,'' \textit{Free and Open Communications on the Internet (FOCI)}, vol. 2025, no. 2, pp. 64--73, 2025.
+
+\bibitem{censorless2026}
+D. Kang, J. Sheffey, M. Wu, P. Datta, and A. Houmansadr, ``CensorLess: Cost-Efficient Censorship Circumvention Through Serverless Cloud Functions,'' arXiv:2603.00345v1 [cs.CR], Feb. 2026.
+
+\bibitem{autodns2026}
+F. Lange, N. Niere, and J. Somorovsky, ``Towards Automated DNS Censorship Circumvention,'' \textit{Free and Open Communications on the Internet (FOCI)}, vol. 2026, no. 1, pp. 1--10, 2026.
+
+\bibitem{snowflake_enum26}
+L. Chen, R. Sangha, C. Bocovich, and R. Sundara Raman, ``Evaluating Practical Enumeration and Blocking Attacks on the Snowflake Circumvention System,'' arXiv:2609.12242v2 [cs.CR], Sep. 2026.
+
+\bibitem{serverless_workloads}
+S. Akbari, Y. Lazreg, M. Malekabbasi, and M. Hauswirth, ``Characterizing Serverless Workloads: A Large-Scale Analysis of Function-as-a-Service Platforms,'' Technische Universit\"{a}t Berlin \& Fraunhofer FOKUS, Technical Report.
+
+\end{thebibliography}
+
+\end{document}

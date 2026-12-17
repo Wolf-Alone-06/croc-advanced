@@ -1,0 +1,59 @@
+goos: linux
+goarch: amd64
+pkg: croc_advanced/pkg/ddr
+cpu: Intel(R) Core(TM) i7-6820HQ CPU @ 2.70GHz
+BenchmarkDeriveDDRKeys-8   	       3	 395695430 ns/op	    5077 B/op	      77 allocs/op
+BenchmarkDeriveDDRKeys-8   	       3	 396817874 ns/op	    5077 B/op	      77 allocs/op
+BenchmarkDeriveDDRKeys-8   	       3	 395199298 ns/op	    5077 B/op	      77 allocs/op
+BenchmarkDeriveDDRKeys-8   	       3	 400230443 ns/op	    5077 B/op	      77 allocs/op
+BenchmarkDeriveDDRKeys-8   	       3	 392656160 ns/op	    5077 B/op	      77 allocs/op
+PASS
+ok  	croc_advanced/pkg/ddr	11.903s
+goos: linux
+goarch: amd64
+pkg: croc_advanced/pkg/ddr
+cpu: Intel(R) Core(TM) i7-6820HQ CPU @ 2.70GHz
+BenchmarkEncryptDecryptTicket-8   	   67094	     17737 ns/op	    6440 B/op	      41 allocs/op
+BenchmarkEncryptDecryptTicket-8   	   65232	     17717 ns/op	    6440 B/op	      41 allocs/op
+BenchmarkEncryptDecryptTicket-8   	   67730	     17696 ns/op	    6440 B/op	      41 allocs/op
+BenchmarkEncryptDecryptTicket-8   	   64324	     17752 ns/op	    6440 B/op	      41 allocs/op
+BenchmarkEncryptDecryptTicket-8   	   68614	     17819 ns/op	    6440 B/op	      41 allocs/op
+PASS
+ok  	croc_advanced/pkg/ddr	6.852s
+goos: linux
+goarch: amd64
+pkg: croc_advanced/pkg/rendezvous
+cpu: Intel(R) Core(TM) i7-6820HQ CPU @ 2.70GHz
+BenchmarkWebTunnel_ProbeCheck-8    	   32215	     38591 ns/op	   12208 B/op	     127 allocs/op
+BenchmarkWebTunnel_ProbeCheck-8    	   30777	     38770 ns/op	   12223 B/op	     127 allocs/op
+BenchmarkWebTunnel_ProbeCheck-8    	   31147	     38985 ns/op	   12218 B/op	     127 allocs/op
+BenchmarkWebTunnel_ProbeCheck-8    	   31106	     38673 ns/op	   12222 B/op	     127 allocs/op
+BenchmarkWebTunnel_ProbeCheck-8    	   31291	     38301 ns/op	   12219 B/op	     127 allocs/op
+BenchmarkShapedConn_Write_512B-8   	 4504219	       269.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShapedConn_Write_512B-8   	 4489760	       269.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShapedConn_Write_512B-8   	 4387490	       266.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShapedConn_Write_512B-8   	 4359531	       267.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShapedConn_Write_512B-8   	 4325647	       267.2 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	croc_advanced/pkg/rendezvous	15.334s
+goos: linux
+goarch: amd64
+pkg: croc_advanced/pkg/relay_mesh
+cpu: Intel(R) Core(TM) i7-6820HQ CPU @ 2.70GHz
+BenchmarkGF256_EncodeDecode_8_4-8   	     882	   1375584 ns/op	  244470 B/op	     217 allocs/op
+BenchmarkGF256_EncodeDecode_8_4-8   	     892	   1376128 ns/op	  244464 B/op	     217 allocs/op
+BenchmarkGF256_EncodeDecode_8_4-8   	     864	   1373589 ns/op	  244464 B/op	     217 allocs/op
+BenchmarkGF256_EncodeDecode_8_4-8   	     860	   1367002 ns/op	  244464 B/op	     217 allocs/op
+BenchmarkGF256_EncodeDecode_8_4-8   	     852	   1559968 ns/op	  244464 B/op	     217 allocs/op
+BenchmarkWaterFillMaxMin-8          	 1368274	       863.9 ns/op	     280 B/op	       5 allocs/op
+BenchmarkWaterFillMaxMin-8          	 1398852	       863.1 ns/op	     280 B/op	       5 allocs/op
+BenchmarkWaterFillMaxMin-8          	 1383417	       868.4 ns/op	     280 B/op	       5 allocs/op
+BenchmarkWaterFillMaxMin-8          	 1378035	       871.7 ns/op	     280 B/op	       5 allocs/op
+BenchmarkWaterFillMaxMin-8          	 1385206	       862.6 ns/op	     280 B/op	       5 allocs/op
+BenchmarkAdaptiveFEC_SendBlock-8    	    7023	    145937 ns/op	   49418 B/op	     135 allocs/op
+BenchmarkAdaptiveFEC_SendBlock-8    	    6954	    147975 ns/op	   49400 B/op	     135 allocs/op
+BenchmarkAdaptiveFEC_SendBlock-8    	    6895	    147641 ns/op	   49400 B/op	     135 allocs/op
+BenchmarkAdaptiveFEC_SendBlock-8    	    7012	    146173 ns/op	   49400 B/op	     135 allocs/op
+BenchmarkAdaptiveFEC_SendBlock-8    	    7159	    147053 ns/op	   49400 B/op	     135 allocs/op
+PASS
+ok  	croc_advanced/pkg/relay_mesh	22.450s

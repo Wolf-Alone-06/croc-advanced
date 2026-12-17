@@ -1,0 +1,318 @@
+{
+  "detected_nginx_version": "nginx/1.30.6",
+  "e2_prober_a_edoh": [
+    {
+      "target": "0_Go_Stdlib_HTTP_Baseline",
+      "sessions": 30,
+      "completed_all_7": 30,
+      "premature_eof_count": 0,
+      "premature_eof_rate_pct": 0,
+      "status_match_nginx_pct": 100,
+      "mean_latency_ms": 5.212233333333332,
+      "sd_latency_ms": 0.7368352496029702
+    },
+    {
+      "target": "1_Unpatched_P02_Baseline",
+      "sessions": 30,
+      "completed_all_7": 0,
+      "premature_eof_count": 30,
+      "premature_eof_rate_pct": 100,
+      "status_match_nginx_pct": 0,
+      "mean_latency_ms": 4.221766666666666,
+      "sd_latency_ms": 0.7269945540436982
+    },
+    {
+      "target": "2_Hardened_Modern_Default_1000_J0",
+      "sessions": 30,
+      "completed_all_7": 30,
+      "premature_eof_count": 0,
+      "premature_eof_rate_pct": 0,
+      "status_match_nginx_pct": 100,
+      "mean_latency_ms": 5.030600000000001,
+      "sd_latency_ms": 0.7251917986488721
+    },
+    {
+      "target": "3_Hardened_Modern_Jitter120",
+      "sessions": 30,
+      "completed_all_7": 30,
+      "premature_eof_count": 0,
+      "premature_eof_rate_pct": 0,
+      "status_match_nginx_pct": 100,
+      "mean_latency_ms": 4.933033333333333,
+      "sd_latency_ms": 0.6755374097368871
+    },
+    {
+      "target": "4_Real_NGINX",
+      "sessions": 30,
+      "completed_all_7": 30,
+      "premature_eof_count": 0,
+      "premature_eof_rate_pct": 0,
+      "status_match_nginx_pct": 100,
+      "mean_latency_ms": 3.7825333333333337,
+      "sd_latency_ms": 1.1132714987302323
+    }
+  ],
+  "e2_prober_b_adapt": [
+    {
+      "target": "0_Go_Stdlib_HTTP_Baseline",
+      "threshold_105_survival": "10/10 (100.0%)",
+      "cutoff_trials": 10,
+      "cutoff_mean": 1050,
+      "cutoff_sd": 0,
+      "cutoff_min": 1050,
+      "cutoff_max": 1050
+    },
+    {
+      "target": "1_Unpatched_P02_Baseline",
+      "threshold_105_survival": "0/10 (0.0%)",
+      "cutoff_trials": 10,
+      "cutoff_mean": 1,
+      "cutoff_sd": 0,
+      "cutoff_min": 1,
+      "cutoff_max": 1
+    },
+    {
+      "target": "2_Hardened_Modern_Default_1000_J0",
+      "threshold_105_survival": "10/10 (100.0%)",
+      "cutoff_trials": 10,
+      "cutoff_mean": 1000,
+      "cutoff_sd": 0,
+      "cutoff_min": 1000,
+      "cutoff_max": 1000
+    },
+    {
+      "target": "3_Hardened_Modern_Jitter120",
+      "threshold_105_survival": "10/10 (100.0%)",
+      "cutoff_trials": 10,
+      "cutoff_mean": 1014.8,
+      "cutoff_sd": 68.54487581139819,
+      "cutoff_min": 884,
+      "cutoff_max": 1110
+    },
+    {
+      "target": "4_Real_NGINX",
+      "threshold_105_survival": "10/10 (100.0%)",
+      "cutoff_trials": 10,
+      "cutoff_mean": 1000,
+      "cutoff_sd": 0,
+      "cutoff_min": 1000,
+      "cutoff_max": 1000
+    }
+  ],
+  "e2_wire_parity_vs_nginx": {
+    "detected_nginx_version": "nginx/1.30.6",
+    "diff_summary": {
+      "GET_/": {
+        "body_bytes_hard": 612,
+        "body_bytes_nginx": 615,
+        "connection_equal": true,
+        "content_type_equal": true,
+        "header_order_hard": "Server,Date,Content-Type,Content-Length,Last-Modified,Connection,ETag,Accept-Ranges",
+        "header_order_nginx": "Server,Date,Content-Type,Content-Length,Last-Modified,Connection,ETag,Accept-Ranges",
+        "server_equal": true,
+        "status_equal": true
+      },
+      "GET_/dns-query": {
+        "body_bytes_hard": 153,
+        "body_bytes_nginx": 153,
+        "connection_equal": true,
+        "content_type_equal": true,
+        "header_order_hard": "Server,Date,Content-Type,Content-Length,Connection",
+        "header_order_nginx": "Server,Date,Content-Type,Content-Length,Connection",
+        "server_equal": true,
+        "status_equal": true
+      },
+      "POST_/": {
+        "body_bytes_hard": 157,
+        "body_bytes_nginx": 157,
+        "connection_equal": true,
+        "content_type_equal": true,
+        "header_order_hard": "Server,Date,Content-Type,Content-Length,Connection",
+        "header_order_nginx": "Server,Date,Content-Type,Content-Length,Connection",
+        "server_equal": true,
+        "status_equal": true
+      }
+    },
+    "hardened_modern_1000_j0": {
+      "GET_/": {
+        "case": "GET /",
+        "status_line": "HTTP/1.1 200 OK",
+        "header_order": [
+          "Server",
+          "Date",
+          "Content-Type",
+          "Content-Length",
+          "Last-Modified",
+          "Connection",
+          "ETag",
+          "Accept-Ranges"
+        ],
+        "server": "nginx/1.30.6",
+        "content_type": "text/html",
+        "connection": "keep-alive",
+        "body_bytes": 612
+      },
+      "GET_/dns-query": {
+        "case": "GET /dns-query",
+        "status_line": "HTTP/1.1 404 Not Found",
+        "header_order": [
+          "Server",
+          "Date",
+          "Content-Type",
+          "Content-Length",
+          "Connection"
+        ],
+        "server": "nginx/1.30.6",
+        "content_type": "text/html",
+        "connection": "keep-alive",
+        "body_bytes": 153
+      },
+      "POST_/": {
+        "case": "POST /",
+        "status_line": "HTTP/1.1 405 Not Allowed",
+        "header_order": [
+          "Server",
+          "Date",
+          "Content-Type",
+          "Content-Length",
+          "Connection"
+        ],
+        "server": "nginx/1.30.6",
+        "content_type": "text/html",
+        "connection": "close",
+        "body_bytes": 157
+      }
+    },
+    "real_nginx": {
+      "GET_/": {
+        "case": "GET /",
+        "status_line": "HTTP/1.1 200 OK",
+        "header_order": [
+          "Server",
+          "Date",
+          "Content-Type",
+          "Content-Length",
+          "Last-Modified",
+          "Connection",
+          "ETag",
+          "Accept-Ranges"
+        ],
+        "server": "nginx/1.30.6",
+        "content_type": "text/html",
+        "connection": "keep-alive",
+        "body_bytes": 615
+      },
+      "GET_/dns-query": {
+        "case": "GET /dns-query",
+        "status_line": "HTTP/1.1 404 Not Found",
+        "header_order": [
+          "Server",
+          "Date",
+          "Content-Type",
+          "Content-Length",
+          "Connection"
+        ],
+        "server": "nginx/1.30.6",
+        "content_type": "text/html",
+        "connection": "keep-alive",
+        "body_bytes": 153
+      },
+      "POST_/": {
+        "case": "POST /",
+        "status_line": "HTTP/1.1 405 Not Allowed",
+        "header_order": [
+          "Server",
+          "Date",
+          "Content-Type",
+          "Content-Length",
+          "Connection"
+        ],
+        "server": "nginx/1.30.6",
+        "content_type": "text/html",
+        "connection": "close",
+        "body_bytes": 157
+      }
+    }
+  },
+  "e4_ddr_quantitative": {
+    "decoy_normalized_ciphertext_bytes": 528,
+    "mi_short_20_30c": {
+      "hardened_binary": {
+        "by_relay_count_hist": {
+          "rc_1": {
+            "591": 100
+          },
+          "rc_2": {
+            "591": 100
+          },
+          "rc_3": {
+            "591": 100
+          },
+          "rc_4": {
+            "591": 100
+          }
+        },
+        "mean_bytes": 591,
+        "mi_bits": 0,
+        "sd_bytes": 0,
+        "unique_wire_lengths": 1,
+        "wire_length_hist": {
+          "591": 400
+        }
+      },
+      "legacy_json": {
+        "mean_bytes": 792.15,
+        "mi_bits": 2,
+        "sd_bytes": 131.37154832486806,
+        "unique_wire_lengths": 68
+      },
+      "tickets_per_relay_count": 100,
+      "total_tickets": 400
+    },
+    "mi_variable_long_ipv6_55_70c": {
+      "hardened_binary": {
+        "by_relay_count_hist": {
+          "rc_1": {
+            "591": 100
+          },
+          "rc_2": {
+            "591": 100
+          },
+          "rc_3": {
+            "591": 100
+          },
+          "rc_4": {
+            "591": 100
+          }
+        },
+        "mean_bytes": 591,
+        "mi_bits": 0,
+        "sd_bytes": 0,
+        "unique_wire_lengths": 1,
+        "wire_length_hist": {
+          "591": 400
+        }
+      },
+      "legacy_json": {
+        "mean_bytes": 927.845,
+        "mi_bits": 2,
+        "sd_bytes": 188.35093884930197,
+        "unique_wire_lengths": 66
+      },
+      "tickets_per_relay_count": 100,
+      "total_tickets": 400
+    },
+    "overflow_doh_max_wire_bytes": 30476,
+    "overflow_forged_chunks": 80,
+    "overflow_trials": 50,
+    "overflow_within_65535B_limit": true,
+    "shadow_trials": 100,
+    "v1_no_chunk_auth_heavy_6_to_20_rec": 100,
+    "v1_no_chunk_auth_multi_tot_recovered": 100,
+    "v1_no_chunk_auth_overflow_rec": 0,
+    "v1_no_chunk_auth_same_tot_recovered": 100,
+    "v2_chunk_auth_0xc2_heavy_tot2_rec": 100,
+    "v2_chunk_auth_0xc2_heavy_tot4_rec": 100,
+    "v2_chunk_auth_0xc2_overflow_rec": 50
+  }
+}

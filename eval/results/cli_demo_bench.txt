@@ -1,0 +1,9 @@
+=== CROC_ADVANCED Track 1 + Track 2 Loopback Integration Demo ===
+[1] Track 1 DDR + DialMesh(3 TLS 1.3 WebTunnels + ShapedConn 512B): Session=89ceece1ce07 Parity=1 CodingRate=0.86
+[2] Track 2 E2EE AES-256-GCM + RS GF(256) HMAC Recovery: Recovered=true ExactMatch=true Bytes=32787 Elapsed=9.493276ms
+---
+=== CROC_ADVANCED Track 1 + Track 2 Performance Benchmark ===
+[1] Track 1 DDR Key Derivation (PBKDF2 600k + HKDF): 282.34831ms (subdomain=b2170af0f3534330e5dc)
+[2] Track 2 RS GF(256) Encode+Decode (64 KB, k=8, r=4, loss=2): 716.455µs (Recovered=true)
+[3] PredicTor Max-Min Water-Filling Alloc (cap=500): [100 200 200]
+[4] Relay Mesh Probing: Active=r1 RTT=8ms RTO=24ms

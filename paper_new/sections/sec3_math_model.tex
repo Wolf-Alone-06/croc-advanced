@@ -1,0 +1,154 @@
+\section{Mô hình toán học và thiết kế thuật toán}
+
+\subsection{Dẫn xuất khóa theo Epoch, E2EE Forward Secrecy và đệm cụm cố định}
+
+\subsubsection{Cô lập khóa theo chu kỳ, PAKE \texttt{CPace} lai hậu lượng tử (\texttt{ML-KEM-768}) và giới hạn tẩy bộ nhớ}
+Tại thời điểm hệ thống $t$ (giây Unix), chỉ số chu kỳ điểm hẹn được lượng tử hóa thành $e_t = \lfloor t / 300 \rfloor$. Với mật khẩu phiên $P$ dưới dạng mảng byte (tránh chuỗi bất biến tồn đọng trên heap, tự sinh tối thiểu $128$~bit entropy) và chuỗi muối gắn ngữ cảnh DDR $S_{\text{ctx}}$ (mặc định \texttt{ddr-v1-production-salt-2026} hoặc kèm muối ngữ cảnh triển khai riêng theo môi trường), hàm kéo giãn PBKDF2-HMAC-SHA256 gồm $N_{\text{iter}} = 600.000$ vòng theo chuẩn \texttt{RFC 8018} và khuyến nghị OWASP~\cite{rfc8018,owasp2024password} (chỉ chạy một lần duy nhất khi đầu nhận gia nhập và dùng chung cho cả 3 chu kỳ liền kề), đồng thời rút trích qua HKDF~\cite{rfc5869}:
+\begin{equation}
+  K_{\text{PRK}} = \text{HKDF-Extract}\big(S_{\text{ctx}},\; \text{PBKDF2}(P, S_{\text{ctx}}, 600.000)\big).
+\end{equation}
+Từ $K_{\text{PRK}}$, bộ dẫn xuất sinh bộ khóa vé theo $e_t$ gồm $K_{\text{enc}}^{(e_t)}$, $K_{\text{auth}}^{(e_t)}$ và khóa tên miền phụ $K_{\text{sub}}$ cho tầng DDR ngoài. Trên đường hầm WebTunnel nội bộ, nhằm ngăn oracle vét cạn mật khẩu ngoại tuyến trên các bản tin bắt tay qua Relay, CROC\_ADVANCED thay thế xác thực MAC khóa tĩnh bằng giao thức PAKE cân bằng lấy cảm hứng từ \texttt{CPace} (phần mở đầu của~\cite{haase2019cpace}, gọi tắt là \emph{CPace-inspired}) cài đặt trên Curve25519 dùng số học 5~limb radix-$2^{51}$ (không dùng thư viện số lớn tùy biến để tránh rò rỉ kênh phụ kiểu \emph{Dragondoom}~\cite{dealmeida2023dragondoom}; chúng tôi lưu ý cài đặt này chưa kiểm chứng bằng công cụ đo định thời thống kê \texttt{dudect} hay đối chiếu bộ vector chuẩn):
+\begin{equation}
+\begin{split}
+  K_{\text{enc}}^{(e_t)}  &= \text{HKDF}\big(K_{\text{PRK}}, \text{``croc-ddr-enc-key:''} \!\parallel\! \text{be64}(e_t)\big), \\
+  K_{\text{auth}}^{(e_t)} &= \text{HKDF}\big(K_{\text{PRK}}, \text{``croc-ddr-auth-key:''} \!\parallel\! \text{be64}(e_t)\big), \\
+  K_{\text{sub}}          &= \text{HKDF}\big(K_{\text{PRK}}, \text{``croc-ddr-subdomain-key''}\big), \\
+  G_{\text{cpace}}        &= \text{Elligator2}\Big(\text{SHA512}\big(\text{\footnotesize ``CROC\_CPACE\_CURVE25519\_V1''} \parallel \text{ctr} \\
+                          &\quad \parallel \text{LP}(K_{\text{PRK}}) \parallel \text{LP}(\text{SessionID}) \parallel \text{LP}(\text{ad})\big)\Big).
+\end{split}
+\end{equation}
+trong đó $\text{HKDF}(\cdot)$ viết tắt cho \texttt{HKDF-Expand} độ dài 32~byte, $\text{LP}(x) = \text{be32}(|x|) \parallel x$ là mã hóa tiền tố độ dài 4~byte, $\text{ad}$ là chuỗi ngữ cảnh miền DDR tùy chọn, còn ánh xạ Elligator2 tìm điểm sinh hợp lệ $G_{\text{cpace}} \neq \mathbf{0}$ (thử bộ đếm $\text{ctr} < 16$). Sender sinh vô hướng $x_s \in 8\mathbb{Z}$ và đặt chia sẻ công khai $Y_a = x_s G_{\text{cpace}}$ vào trường khóa của vé. Khi bắt tay WebTunnel ở chế độ mặc định lai hậu lượng tử (FIPS~203~\cite{nist2024fips203} \texttt{ML-KEM-768}), Receiver sinh vô hướng $y_r \in 8\mathbb{Z}$, $Y_b = y_r G_{\text{cpace}}$, tính bí mật chung $\text{IS}_{\text{CPace}} = \text{X25519}(y_r, Y_a) \neq \mathbf{0}$, dẫn xuất khóa xác nhận sẵn sàng $K_{\text{ready}}$ (chỉ từ $\text{IS}_{\text{CPace}}$ và bản sao CPace), sinh cặp đóng gói $(\text{dk}, \text{ek})$ \texttt{ML-KEM-768} ($\text{ek} \in \{0{,}1\}^{1184\times 8}$) và gửi khung sẵn sàng dài $1.249$~B kèm thẻ $\text{Tag}_R = \text{HMAC}(K_{\text{ready}}, \dots)$. Để chặn dò mật khẩu trực tuyến ngược (\emph{Reverse Online Guessing}~\cite{christian2026reverse}) và DoS 1 gói tin: (i) Sender bỏ qua khung sẵn sàng chưa xác thực sai khuôn dạng thay vì cắt phiên tức thì, chỉ hủy vô hướng tạm nếu quá giới hạn $4$ lần thử hoặc từ chối hạ cấp về cổ điển; (ii) Receiver giữ nguyên trạng thái phiên chờ qua các khung chấp nhận sai cho tới ngưỡng $4$ lần thử trước khi xóa khóa tạm khỏi bộ nhớ. Sau khi tính $\text{IS}_{\text{CPace}} = \text{X25519}(x_s, Y_b)$ và đóng gói $(Z_{\text{mlkem}}, \text{ct}) \leftarrow \text{ML-KEM-768.Encaps}(\text{ek})$ ($\text{ct} \in \{0{,}1\}^{1088\times 8}$, $Z_{\text{mlkem}} \ne \mathbf{0}$), Sender phản hồi khung chấp nhận ($1.121$~B kèm $\text{MAC}_{K_{\text{conf}}}$). Cả hai bên dẫn xuất đồng bộ bộ khóa phiên:
+\begin{equation}
+\begin{split}
+  h_{\text{tr}} &= \text{SHA256}\Big(\text{``CROC\_CPACE\_PQ\_TRANSCRIPT\_V1:''} \\
+                &\qquad \parallel \text{SessionID} \parallel G_{\text{cpace}} \parallel Y_a \parallel Y_b \\
+                &\qquad \parallel \text{SHA256}(\text{ek}) \parallel \text{SHA256}(\text{ct})\Big), \\
+  K_{\text{sess}} &= \text{HKDF-Extract}\big(\text{salt}=h_{\text{tr}},\; \text{IKM}=\text{IS}_{\text{CPace}} \parallel Z_{\text{mlkem}}\big), \\
+  K_{\text{e2ee}} &= \text{HKDF}\big(K_{\text{sess}}, \text{\footnotesize ``enc:CROC\_CPACE\_HYBRID\_PQ\_V1''}\big), \\
+  K_{\text{fec}}  &= \text{HKDF}\big(K_{\text{sess}}, \text{\footnotesize ``fec:CROC\_CPACE\_HYBRID\_PQ\_V1''}\big), \\
+  K_{\text{conf}} &= \text{HKDF}\big(K_{\text{sess}}, \text{\footnotesize ``conf:CROC\_CPACE\_HYBRID\_PQ\_V1''}\big).
+\end{split}
+\end{equation}
+
+\begin{lemma}[Bảo mật khóa phiên AKE của bộ kết hợp lai Phương trình~(3)]
+Xét hai bí mật 256-bit độc lập sinh từ hai thành phần: (1) bí mật Diffie--Hellman ràng buộc mật khẩu $\text{IS}_{\text{CPace}} = x_s y_r G_{\text{cpace}}$ từ bước \emph{CPace-inspired} và (2) bí mật chia sẻ lượng tử $Z_{\text{mlkem}}$ từ \texttt{ML-KEM-768}. Đặt $h_{\text{tr}}$ làm tham số \texttt{salt} (khóa HMAC) công khai của \texttt{HKDF-Extract} trên $\text{IKM} = \text{IS}_{\text{CPace}} \parallel Z_{\text{mlkem}}$, trong đó $h_{\text{tr}}$ ràng buộc đơn ánh toàn bộ bản sao công khai $(G_{\text{cpace}}, Y_a, Y_b, \text{ek}, \text{ct})$ (theo yêu cầu khớp bản sao trong~\cite{bartusek2026natural,dowling2026line}). Dưới giả định \texttt{HMAC-SHA256} hành xử như bộ kết hợp dual-PRF / mô hình tiên tri ngẫu nhiên (ROM) bảo toàn tính bất phân biệt khi một trong hai phần đầu vào của $\text{IKM}$ có min-entropy cao và ẩn trước đối thủ~\cite{giacon2018kem,bindel2019hybrid}, khóa phiên $(K_{\text{e2ee}}, K_{\text{fec}}, K_{\text{conf}})$ đạt tính bất phân biệt khóa phiên (AKE session-key indistinguishability) và Bảo mật Chuyển tiếp khi \textbf{ít nhất một} trong hai giả định sau đứng vững: (i) độ khó Gap-CDH trên Curve25519 và an toàn PAKE~\cite{haase2019cpace} (với giới hạn $4$ thử sai trực tuyến), hoặc (ii) tính an toàn IND-CCA của \texttt{ML-KEM-768}~\cite{nist2024fips203}. Riêng trước đối thủ lượng tử, kết quả này bảo vệ tính bí mật và Forward Secrecy cho $K_{\text{sess}}$ trước kịch bản \emph{Harvest Now, Decrypt Later}; tầng xác thực mật khẩu trên Curve25519 vẫn giả định đối thủ không phá logarit rời rạc trực tuyến ngay trong lúc bắt tay.
+\end{lemma}
+\begin{proof}[Chứng minh tóm tắt]
+Theo \texttt{RFC 5869}, \texttt{HKDF-Extract(salt=$h_{\text{tr}}$, IKM)} tính $\text{HMAC-SHA256}(h_{\text{tr}}, \text{IKM})$, trong đó $h_{\text{tr}}$ đóng vai trò khóa HMAC và $\text{IKM} = \text{IS}_{\text{CPace}} \parallel Z_{\text{mlkem}}$ đóng vai trò thông điệp đầu vào. Do $h_{\text{tr}}$ đóng dấu đơn ánh toàn bộ bản sao $(G_{\text{cpace}}, Y_a, Y_b, \text{ek}, \text{ct})$, mọi thay thế tham số công khai đều làm đổi khóa $h_{\text{tr}}$ của bộ trích~\cite{dowling2026line}. Dưới mô hình tiên tri ngẫu nhiên (ROM) trên hàm băm nội SHA-256 hoặc tính chất kết hợp KEM bền vững (\emph{split-key / dual-PRF KEM combiner}~\cite{giacon2018kem,bindel2019hybrid}), hàm trích giữ đầu ra giả ngẫu nhiên miễn là $\text{IKM}$ vẫn bảo toàn ít nhất $256$~bit min-entropy không thể đoán trước đối với đối thủ. Cụ thể: (1) nếu đối thủ lượng tử khôi phục $\text{IS}_{\text{CPace}}$ sau phiên nhưng \texttt{ML-KEM-768} giữ vững IND-CCA, nửa $Z_{\text{mlkem}}$ bảo toàn $256$~bit entropy độc lập với mật khẩu và $\text{ct}$; (2) ngược lại nếu \texttt{ML-KEM-768} bị phá nhưng Curve25519 Gap-CDH đứng vững, nửa $\text{IS}_{\text{CPace}}$ bảo toàn entropy (ngoài xác suất đoán đúng mật khẩu bị chặn tối đa $4$ lần thử trực tuyến~\cite{christian2026reverse}) ngay cả khi đối thủ chủ động chọn $\text{ek}$ hoặc $\text{ct}$. Cuối cùng, phân tách nhãn miền (\texttt{enc:}, \texttt{fec:}, \texttt{conf:}) bảo đảm các khóa dẫn xuất độc lập và duy trì Forward Secrecy khi xóa $(x_s, y_r, \text{dk})$ khỏi bộ nhớ.
+\end{proof}
+
+Khi chạy ở chế độ cổ điển tùy chọn, hai đầu cuối dùng nhánh \texttt{CPace} thuần Curve25519 ($64$~B khung sẵn sàng). Toàn bộ thông điệp điều khiển tầng ứng dụng (xác nhận khối và hoàn tất) đều gắn thẻ xác thực $16$~byte. Định danh $\text{Sub}_t$ và bí mật thu hồi ($\tau_{\text{rev}}, h_{\text{rev}}$) giữ nguyên ràng buộc chu kỳ $e_t$:
+\begin{equation}
+\begin{split}
+  \text{Sub}_t &= \text{Hex}\!\Big(\text{Trunc}_{10}\!\big(\text{HMAC}(K_{\text{sub}},\\
+               &\qquad\quad \text{``CROC\_MTD\_SUBDOMAIN''}\!\parallel\!\text{be64}(e_t))\big)\!\Big), \\
+  \tau_{\text{rev}} &= \text{HMAC}\big(S_{\text{cap}},\, \text{``CROC\_DDR\_REVOKE:''}\!\parallel\!\text{Sub}_t\big), \\
+  h_{\text{rev}} &= \text{SHA256}(\tau_{\text{rev}}).
+\end{split}
+\end{equation}
+Mọi lát byte mật khẩu, muối, $K_{\text{PRK}}$, thanh ghi 5~limb của \texttt{CPace}, khóa trung gian $\text{IS}_{\text{CPace}}, Z_{\text{mlkem}}, K_{\text{e2ee}}, K_{\text{fec}}$ và bí mật năng lực thu hồi đều được ghi đè bằng số $0$ kèm hàng rào chống trình biên dịch loại bỏ thao tác xóa (\emph{dead-store elimination}); hệ thống tránh tạo bản sao khóa trung gian trên bộ nhớ heap. Chúng tôi ghi nhận rõ giới hạn của Go runtime: các đối tượng khóa đóng gói trạng thái mờ trong thư viện chuẩn Go không lộ vùng nhớ nội bộ để xóa trước chu kỳ thu gom rác (GC).
+
+\subsubsection{Đệm cụm 512~byte, lọc MAC $O(N)$, EDNS0 \texttt{0x000C}, SSRF/302 và bitset $O(1)$ mã/mở}
+Gọi $B_{\text{tk}}$ là chuỗi nhị phân của vé DDR (kèm đầy đủ khóa công khai của tối đa 4 Relay). Nhờ trao đổi \texttt{ML-KEM-768} diễn ra trong đường hầm WebTunnel sau khi gia nhập, kích thước bản rõ vé DDR giữ nguyên không phình thêm ($0$~B phụ trội). Nhằm loại bỏ tràn cụm 256$\rightarrow$512~B giữa $M \le 2$ và $M \in \{3{,}4\}$, độ dài bản rõ quy tròn lên bội số $B_{\text{pad}} = 512$~byte ($M_{\text{pt}} = |B_{\text{tk}}| + 16$ với đệm tối thiểu $16$~B):
+\begin{equation}
+  L_{\text{pad}} =
+  \begin{cases}
+    \lceil M_{\text{pt}}/512 \rceil \cdot 512, & \text{nếu } M_{\text{pt}} \le 1.024, \\
+    1.384, & \text{nếu } M_{\text{pt}} \in (1.024, 1.384].
+  \end{cases}
+\end{equation}
+Bản mã AEAD AES-256-GCM ($\text{AAD} = \text{Ver} \parallel \text{SessionID} \parallel \text{Sub}_t$) cho kích thước đồng nhất $528$~B ($591$~B trên đường truyền) trên mọi vé thực tế $M \le 4$. Khi phát hành qua DNS TXT kèm xác thực từng mảnh, mỗi mảnh mang khung \texttt{0xC2 || hdr || MAC\_16B || payload} (tối đa $170$~B tải/mảnh) với khóa $K_{\text{chk}} = \text{HMAC}(K_{\text{sub}}, \text{``CROC\_DDR\_CHUNK\_MAC\_V1:''}\parallel\text{be64}(e_t))$, giúp loại bỏ tức thời mảnh giả trong $O(N)$ trước bước ghép tổ hợp. Ở chiều truy vấn DoH, mỗi truy vấn TXT chèn phần mở rộng đệm EDNS0 \texttt{0x000C} (chuẩn RFC~7830/8467) ép độ dài bản tin truy vấn DNS thành bội số $128$~byte nhằm ngăn lộ độ dài FQDN trước đối thủ kiểu E-DoH~\cite{dong2024edoh}. Ở tầng mạng HTTP/DNS, mọi kết nối đều bật mặc định chế độ chặn địa chỉ nội bộ, tắt TLS Session Ticket, kiểm tra IP thực sau phân giải DNS trên cả TCP, UDP DNS lẫn chuyển hướng HTTP (chặn HTTP \texttt{302 Found} trỏ về loopback, RFC1918, CGNAT hay siêu dữ liệu \texttt{169.254.169.254}), trong khi DoH giữ cơ chế \emph{fail-closed} không tự hạ cấp về UDP/53 và đọc tên miền tuân giới hạn 255~byte RFC~1035.
+
+Ở tầng dữ liệu đầu-cuối, trước khi chia mảnh RS, mỗi khối dữ liệu (và siêu dữ liệu khối $0$) được mã hóa AES-256-GCM với khóa $K_{\text{e2ee}}$, nonce $\text{IV}_{\text{base}} \oplus (\text{be32}(\text{streamID}) \parallel \text{be64}(\text{blockID}))$, và $\text{AAD}_{\text{blk}} = \text{``CROC\_E2EE\_BLOCK\_V1:''} \parallel \text{SessionID} \parallel \text{streamID} \parallel \text{blockID}$ trên mảng stack $47$~byte. Để chống phát lại với chi phí bộ nhớ $O(1)$, hệ thống dùng hai cửa sổ bit trượt rộng $1.024$~bit ($128$~byte cố định) theo dõi thượng giới đơn điệu của chỉ số khối ở cả chiều mã hóa và chiều giải mã (sau khi tái tạo khối RS) nhằm ngăn tái sử dụng nonce lẫn tấn công phát lại qua hàng nghìn khối; đồng thời các tập theo dõi mảnh ở đầu thu được cắt tỉa liên tục theo cửa sổ trượt.
+
+\subsubsection{Phiên ổn định, tách làn chuyển tiếp và định hình ô dữ liệu không cấp phát}
+Để tránh dấu vết \emph{QUICstep}/QASM~\cite{lee2025quicstep,selvam2026qasm} đồng thời ngăn lệch đồng hồ qua ranh giới 300~giây, chu kỳ phòng Relay cố định theo thời điểm hết hạn vé $e_s = \lfloor \text{ExpiresAt} / 300 \rfloor$ làm đầu vào dẫn xuất định danh phòng:
+\begin{equation}
+\begin{split}
+  \text{SID}_m^{(e_s)} = \text{Hex}\!\Big(&\text{Trunc}_{16}\!\big(\text{HMAC}(K_{\text{wt}},\, \text{``CROC\_RELAY\_SID:''} \\
+  &\parallel \text{SessionID} \parallel \text{``:''} \parallel a_m \parallel \text{``:''} \parallel \text{be64}(e_s))\big)\!\Big).
+\end{split}
+\end{equation}
+Ở tầng TLS, khi định hình lưu lượng được bật, hệ thống ép cố định kích thước bản ghi TLS ở cả hai chiều khớp ô dữ liệu $512$~B (tránh thư viện tự thu nhỏ hoặc phóng to bản ghi đầu luồng như cảnh báo trong \emph{Snowflake}~\cite{bocovich2024snowflake} và \emph{MUFFLER}~\cite{seo2025muffler}). Ở tầng khung truyền, tiêu đề mesh $7$~B ghép liền tải trọng mảnh ($\le 256$~KiB) thành một lần ghi nguyên tử, còn bộ định hình \texttt{ShapedConn} (ràng buộc $C_{\text{cell}} \le 32.768$~B do bit cờ ưu tiên) đóng gói thành ô mặc định $512$~B ($[\text{be16}(l_{\text{pay}} \mid \text{prioMask}) \parallel \text{payload} \parallel \text{pad}_{\text{rand}}]$) bằng các bộ đệm $512$~B tiền cấp phát ở cả chiều ghi lẫn chiều đọc (kèm chèn khung giả định kỳ khi nhàn rỗi nếu cấu hình). Luồng ghi dữ liệu nhả khóa luồng trước bước ngủ điều tốc, còn gói ưu tiên (\texttt{0x8000}) bỏ qua hàng đợi điều tốc để xen ngang khung \texttt{PING}/\texttt{PONG} dưới $< 2$~ms. Phối hợp đồng bộ ở trạm Relay, mỗi kết nối hỗ trợ ưu tiên phân tách \textbf{ba hàng đợi} gồm khe $1$ khung \texttt{PONG} giữ mẫu mới nhất, hàng đợi ưu tiên $64$ khung cho xác nhận khối/hoàn tất và hàng đợi dữ liệu $128$ khung (trần $\text{cap}_b' = 4$~MiB/peer) qua hai luồng ghi độc lập có đồng bộ thời hạn ghi; nhờ đó lưu lượng \texttt{PONG} dồn dập không làm rơi khung điều khiển ưu tiên và dữ liệu bão hòa không gây nghẽn đầu dòng (HoL blocking). Mức đầy hàng đợi tính theo cả số khung lẫn dung lượng byte:
+\begin{equation}
+\begin{split}
+  q_{\text{room}} = \max\Big(&\frac{|\text{pending}|}{\text{cap}_f},\; \frac{\text{pendingBytes}}{\text{cap}_b},\\
+                             &\max_{p' \ne p}\max\!\Big(\frac{\text{len}(p')}{\text{cap}_f'},\; \frac{\text{bytes}(p')}{\text{cap}_b'}\Big)\Big),
+\end{split}
+\end{equation}
+kẹp trong $[0, 1]$ với $\text{cap}_f'=128$ khung và $\text{cap}_b'=4$~MiB, áp dụng xả tải nhẹ khung dữ liệu khi hàng đợi đầu ra đầy (để $q \to 1{,}0$ kích hoạt MARS giảm tốc và FEC phục hồi thay vì ngắt kết nối đột ngột), giữ cơ chế cắt hố đen TCP im lặng, dọn phòng quá hạn định kỳ, đóng sạch các kết nối khi tắt máy chủ Relay và tự quay số lại đồng bộ định danh phòng ở cả hai chế độ quay số.
+
+\begin{table*}[t]
+\centering
+\caption{Bảng ký hiệu toán học và các thông số trong mô hình CROC\_ADVANCED}
+\label{tab:notation}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\hsize=0.60\hsize}Y >{\hsize=1.05\hsize}Y >{\hsize=1.35\hsize}Y}
+\toprule
+\textbf{Ký hiệu} & \textbf{Không gian / Giá trị} & \textbf{Ý nghĩa trong hệ thống và mã nguồn} \\
+\midrule
+$e_t, \text{Sub}_t$ & $e_t = \lfloor t/300 \rfloor$, 20 ký tự hex & Chỉ số Epoch 5 phút và tên miền phụ xoay vòng DDR (\texttt{crypto.go}) \\
+$K_{\text{PRK}}, K_{\text{enc}}^{(e_t)}, K_{\text{auth}}^{(e_t)}, K_{\text{sub}}$ & $\{0{,}1\}^{256}$ mỗi khóa & Bộ khóa vé DDR (PBKDF2 600k cache 1 lần khi \texttt{Join}) \\
+$G_{\text{cpace}}, Y_a, Y_b, \text{IS}_{\text{CPace}}$ & Curve25519 ($5\times 51$-b), $32$~B & Điểm sinh Elligator2 + CPace PAKE hằng thời gian ($\le 4$ thử sai) \\
+$Z_{\text{mlkem}}, K_{\text{e2ee}}, K_{\text{fec}}, K_{\text{conf}}$ & ML-KEM-768 ($32$~B) & Khóa lai PQ (\texttt{PQReady}=1.249~B, \texttt{PQAccept}=1.121~B, bitset $1.024$~b) \\
+$L_{\text{pad}}, |W|$ & $\{512, 1.024, 1.384\}$, $|W| \le 1.463$~B & Đệm cụm vé DDR ($591$~B wire) và truy vấn DoH EDNS0 \texttt{0x000C} ($128$~B) \\
+$M, k, r, r_{\text{backup}}$ & $M \ge 1$, $k \ge 1$, $k+r \le 255$ & Relay khả dụng, mảnh gốc, parity RS \texttt{GF(256)} và backup cho \texttt{slowIdx} \\
+$\hat{L}, \alpha, \text{CR}$ & $\alpha = 2{,}0$, $\text{CR} = k/(k+r) \in (0{,}1]$ & Kỳ vọng số mảnh mất trên khối, hệ số an toàn và tỷ lệ mã hóa hiệu dụng \\
+$p_i, \text{ProbeRTT}, \tau_{\text{shadow}}$ & $p_i \in [0{,}1]$, $\tau_{\text{shadow}} \in [45, 350]$~ms & PLR EWMA ($0{,}75/0{,}25$), RTT thuần Ping và ngưỡng chờ $3\cdot\text{SRTT}_{\max}$ \\
+$q_i, s_i, \hat{B}_i, \text{cwnd}$ & $q_i \in [0{,}1]$, $\tau=1/3$, $\text{cwnd} \in [2{,}4W]$ & Độ đầy khung/byte 3 làn (\texttt{PONG}/Ưu tiên/Dữ liệu), dốc MARS, kẹp $1{,}3\times$ và chờ BDP \\
+$\rho_{AB}$ & $[-1, +1]$ ($\le 64$ bucket $100$~ms) & Tương quan mất gói Pearson đồng bộ thời gian giữa Relay $A$ và $B$ \\
+$C_{\text{cell}}, \text{0x8000}$ & $512$~B ($\le 32$~KiB), $J_{\max}=2$~ms & Cell zero-alloc + \texttt{DynamicRecordSizingDisabled} + \texttt{WritePriority} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Mã xóa Cauchy Reed-Solomon trên \texttt{GF(256)} và Adaptive-FEC}
+
+Trên trường hữu hạn $\text{GF}(2^8)$ với đa thức nguyên thủy $P(x) = x^8 + x^4 + x^3 + x^2 + 1$ (\texttt{0x11d}), phép nhân $\odot$ được tăng tốc bằng bảng tra $64$~KiB không rẽ nhánh. Mỗi bản mã AEAD AES-256-GCM (dài $D$ byte) được chia thành $k$ mảnh gốc $d_0, \dots, d_{k-1}$ mỗi mảnh $\lceil D/k \rceil$~byte, sau đó sinh $r$ mảnh parity theo ma trận Cauchy:
+\begin{equation}
+  p_i = \bigoplus_{j=0}^{k-1} C_{i,j} \odot d_j, \qquad C_{i,j} = \big((k + i) \oplus j\big)^{-1} \in \text{GF}(256),
+\end{equation}
+với $0 \le i < r,\; 0 \le j < k$ và $k + r \le 255$. Mọi mảnh dữ liệu mang $56$~B tiêu đề kèm thẻ xác thực $T_{\text{shard}} = \text{HMAC-SHA256}(K_{\text{fec}},\, \text{``CROC\_FEC\_SHARD\_MAC\_V1:''} \parallel \text{BlockID} \parallel \text{ShardIdx} \parallel k \parallel r \parallel D \parallel \text{Payload})$; đầu nhận kiểm chứng MAC mọi mảnh trước khi giải mã RS và chuyển sang giải mã AEAD kèm bộ lọc phát lại $1.024$~bit. Do hệ số ma trận Cauchy $C_{i,j}$ chỉ phụ thuộc vào $(k, i, j)$ mà không phụ thuộc vào $r$, bộ giải mã gom chung các mảnh hợp lệ qua nhiều lần thử lại tăng dần mức dự phòng $r$ mà không cần lặp lại bước kiểm tra MAC; đồng thời đầu gửi lưu trạng thái khối đã hoàn tất có giới hạn để bỏ qua xác nhận trễ trùng lặp và xóa ngữ cảnh cũ khi thử lại khối nhằm tránh nhầm thế hệ. Kế thừa~\cite{tsubaki2026adaptivefec}, mức dư thừa khối tiếp theo xác định bởi:
+\begin{equation}
+  \hat{L} = \sum_{i=1}^{M} k_i p_i, \qquad r = \min\Big(k,\; \big\lceil \alpha \cdot \hat{L} \big\rceil\Big), \quad \alpha = 2{,}0.
+\end{equation}
+
+Để khắc phục hiện tượng mất gói giả (\emph{phantom loss}) khi đầu nhận đã đủ $k$ mảnh trên Relay nhanh trong lúc mảnh parity trên Relay RTT cao vẫn đang tới, bộ theo dõi tách riêng việc ghi nhận xác nhận khối khỏi các mảnh về muộn. Thay cho ngưỡng tĩnh cố định, thời hạn chờ nghi ngờ điều chỉnh theo phân bố SRTT mạng trong $[45\text{ ms}, 350\text{ ms}]$: $\tau_{\text{shadow}} = \text{clamp}(3 \cdot \max_i \text{SRTT}_i,\, 45\text{ ms},\, 350\text{ ms})$. Chỉ khi quá hạn $\tau_{\text{shadow}}$ mà Relay vẫn không có mảnh nào về mới chốt lỗi thật vào ước lượng mất gói. Hơn nữa, nhằm rút ngắn thời gian hồi phục sau nhiễu tạm thời, cơ chế cập nhật tỷ lệ mất gói áp dụng ngưỡng quán tính $5$ mẫu sạch liên tiếp trước khi chuyển sang suy giảm EWMA theo MARS/Tsubaki~\cite{li2026mars,tsubaki2026adaptivefec}: $p_i \leftarrow \max\big(p_{W,i},\; 0{,}75\,p_i + 0{,}25\,p_{W,i}\big)$ (đưa về $0$ nếu $< 0{,}001 \land p_{W,i}=0$), giúp ước lượng mất gói hạ từ $1{,}0$ xuống dưới $0{,}05$ sau khoảng $16\text{--}23$ mẫu sạch.
+
+\subsection{Điều phối đa đường \texttt{MDTP/FLUID}, công bằng max-min và phòng vệ Byzantine}
+
+\subsubsection{Tách đường nhanh/chậm, RTT nhịp tim, hồi quy MARS và tránh tương quan}
+Mỗi Relay $i$ tách riêng thống kê RTT nhịp tim (EWMA $0{,}75\,\text{ProbeRTT} + 0{,}25\,\text{RTT}$ chỉ cập nhật từ khung điều khiển \texttt{PING/PONG} để không bị nhiễm thời gian đóng gói khối lớn) bên cạnh thống kê \texttt{SRTT}/\texttt{RTO} theo RFC~6298~\cite{rfc6298}. Dựa trên cơ chế tách tập nhanh \emph{MDTP}~\cite{abdollah2025mdtp} và loại cổ chai chậm nhất \emph{D-Rex}~\cite{gonthier2025drex}, bộ lập lịch phân tách tập đường chậm $\text{slowIdx} = \{i : \text{effRTT}_i > \max(2{,}2\cdot\text{RTT}_{\min},\; \text{RTT}_{\min} + 15\text{ ms})\}$ (với $\text{RTT}_{\min} \ge 2\text{ ms}$) khỏi tập nhanh $\text{fastIdx}$: toàn bộ $k$ mảnh gốc và FEC chính đưa lên $\text{fastIdx}$ để tránh nghẽn đầu dòng nút chậm, đồng thời phát thêm $r_{\text{backup}}$ mảnh parity dự phòng không chặn luồng lên $\text{slowIdx}$ ($r_{\text{backup}} = \max(1, \min(\lfloor k/6 \rfloor, 2|\text{slowIdx}|))$ khi $\lfloor k/6 \rfloor \ge 1$ hoặc $|\text{slowIdx}|$ khi $\lfloor k/6 \rfloor < 1$, trong trần $k+r \le 255$) theo tư tưởng điều phối dư thừa sớm \emph{FLUID}~\cite{luby2026fluid}, kết hợp thời hạn chờ xác nhận theo tích băng thông-độ trễ BDP trong $[1{,}2;\; 4{,}0]$~s (tối đa $6$ lần thử) để tránh cắt nhầm khi ống \texttt{cwnd} đang đầy mà vẫn kịp đánh thức vòng thăm dò tức thời khi một Relay đột ngột ngắt kết nối hoặc rơi vào hố đen im lặng.
+
+Để tránh nhiễu đơn bước, bộ ước lượng độ dốc hàng đợi lưu $n \le 4$ mẫu $(t_j, q_j)$ gần nhất, chuẩn hóa $x_j \in [0, 1]$ và hồi quy trọng số mũ MARS với $\tau = 1/3$ ($w_j = \exp((x_j - 1)/\tau)$):
+\begin{equation}
+\begin{split}
+  s_i &= \frac{1}{\max(1, n-1)} \cdot \frac{\Delta_{xy}(w)}{\Delta_{xx}(w)}, \\
+  \Delta_{xy}(w) &= \Big(\!\sum_j w_j\!\Big)\!\Big(\!\sum_j w_j x_j q_j\!\Big) - \Big(\!\sum_j w_j x_j\!\Big)\!\Big(\!\sum_j w_j q_j\!\Big), \\
+  \Delta_{xx}(w) &= \Big(\!\sum_j w_j\!\Big)\!\Big(\!\sum_j w_j x_j^2\!\Big) - \Big(\!\sum_j w_j x_j\!\Big)^{\!2}.
+\end{split}
+\end{equation}
+Song song đó, băng thông ước lượng sử dụng cửa sổ 3 mẫu và kẹp spike tức thời $\hat{B}_{\text{sample}} \le 1{,}30\,\hat{B}_i$~\cite{li2026mars}. Dựa trên định lượng sụp đổ của TCP không BBR từ Liu et al.~\cite{liu2025http3proxy}, điểm cơ sở của trạm $i$ được tính:
+\begin{equation}
+  S_{\text{base}}(i) = \text{SRTT}_i^{\text{ms}} \cdot \big(1 + 10 \cdot p_i \cdot \eta(i)\big) \cdot \big(1 + q_i + \max(0, s_i)\big),
+\end{equation}
+trong đó $\eta(i) \in \{1{,}0;\; 1{,}15;\; 1{,}50;\; 2{,}00\}$ ứng với \texttt{quic}, \texttt{tcp-bbr}, \texttt{tcp} (mặc định của đường hầm WebTunnel hiện tại) và \texttt{tcp-cubic}; nhánh $\eta(\text{quic}) = 1{,}0$ đóng vai trò tham số mở rộng dự phòng cho tầng MPQUIC/UDP Datagram tương lai trong khi toàn bộ lưu lượng WebTunnel hiện hành chạy trên TCP/TLS~1.3, còn vai trò chuyển tiếp được tách riêng khỏi loại giao vận. Bộ chọn đa đường tối thiểu hóa chi phí biên dùng hệ số tương quan mất gói Pearson $\rho_{c,u}$ đồng bộ thời gian 100~ms và hình phạt trùng ASN:
+\begin{equation}
+\begin{split}
+  \text{Cost}(c \mid U) =&\; S_{\text{base}}(c) \cdot \beta_{\text{deg}}(c) \\
+  &\cdot \Big(1 + 3\max\!\big(0, \max_{u \in U}\rho_{c,u}\big) \\
+  &\qquad + 0{,}5\,\mathbb{I}[\text{ASN}_c \in \text{ASN}(U)]\Big),
+\end{split}
+\end{equation}
+với $\beta_{\text{deg}}(c) = 2{,}5$ nếu trạm suy giảm chất lượng. Nhịp tim nền áp dụng jitter $[T_{\text{hb}}(1-j), T_{\text{hb}}(1+j)]$ ($j = 0{,}20$); khi bật chế độ tiết kiệm nhịp tim trên đường đang truyền tải, hệ thống bỏ qua các nhịp dày nhưng \textbf{vẫn cưỡng bức thăm dò tối thiểu mỗi chu kỳ thưa $\le 2T_{\text{hb}}$}, đồng thời tiêu thụ $q_i$ cõng trên khung dữ liệu khi bỏ qua nhịp dày và phát tín hiệu đánh thức thăm dò tức thời (giới hạn tần suất) ngay khi có mất gói hoặc tụt thông lượng ($\hat{G}_i < 0{,}70\,\hat{B}_i$) để bộ điều phối MARS và kiểm chứng Byzantine cập nhật không bị trễ nhịp.
+
+\subsubsection{Kiểm chứng hàng đợi Byzantine khép kín và chuyển mạch dự phòng}
+Thông số độ đầy hàng đợi thực $q_i \in [0, 1]$ của phòng Relay được lượng tử hóa 16~bit trên tiêu đề 7~byte của khung \texttt{PONG} lẫn các khung dữ liệu chuyển tiếp. Để tránh tranh chấp thứ tự khóa giữa các luồng thăm dò song song gây cách ly nhầm nút khỏe, toàn bộ kết quả thăm dò được thu thập đồng thời rồi đánh giá tuần tự dưới một pha khóa đồng bộ duy nhất, đối chiếu $q_i$ cùng thông lượng tốt đo thực (\emph{goodput}) $\hat{G}_i$ vào bộ kiểm chứng Byzantine. Để tránh báo động giả dưới mất gói WAN nhẹ ($\le 15\%$ do Adaptive-FEC hấp thụ trong khi hàng đợi cục bộ tại Relay vẫn rảnh), tín hiệu tắc nghẽn suy từ mất gói đặt độ lệch chuẩn hóa $c_{p,i} = \text{clamp}_{[0{,}1]}\big((p_i - 0{,}15)/0{,}22\big)$ bên cạnh tín hiệu suy giảm thông lượng $c_{B,i} = \text{clamp}_{[0{,}1]}(1 - \hat{G}_i/\hat{B}_i)$ (nếu $c_{\text{obs}} = \max(c_{p,i}, c_{B,i}) \le 0{,}25$ thì coi $q_{\text{eff}}$ phản hồi bình thường để tránh phạt oan dao động nhẹ). Với sai lệch $d_i = \max(0, c_{\text{obs}} - q_i)$, điểm EWMA cập nhật $z_i \leftarrow 0{,}55\,d_i + 0{,}45\,z_i$ nếu $d_i \ge 0{,}25$ (ngược lại $0{,}85\,z_i$), và trạm bị đẩy vào cách ly backoff mũ ($15\text{ s}\cdot 2^{\min(k_s-1, 3)}$ kèm jitter $\pm 25\%$) khi:
+\begin{equation}
+  \text{isNaN}(q_i) \lor q_i \notin [0, 1] \;\lor\; \text{severe}(q_i, d_i, c_{B,i}, c_{p,i}) \;\lor\; z_i \ge z_{\text{thr}},
+\end{equation}
+trong đó $z_{\text{thr}} = 0{,}38$ theo cấu hình chuẩn và điều kiện tức thời $\text{severe}$ kích hoạt khi $q_i < 0{,}20 \land \big(d_i \ge 0{,}75 \lor (d_i \ge 0{,}45 \land (c_{B,i} \ge 0{,}80 \lor c_{p,i} \ge 0{,}90))\big)$. Đặc biệt, nhằm ngăn tự cô lập nút sống cuối cùng (cả ở cấu hình 1-Relay dưới mất gói thật trên \texttt{tc netem} lẫn nút sống sót duy nhất trong lưới $M \ge 2$ Relay) khi đường \texttt{Ping} vẫn thông, nếu mọi trạm khả dụng đồng thời rơi vào ngưỡng cách ly sau pha đánh giá lô, hệ thống giải cứu tất định nút có tỷ lệ mất gói thấp nhất (phá hòa bằng thông lượng đo thực cao nhất rồi đến điểm cơ sở $S_{\text{base}}$ thấp nhất) về trạng thái suy giảm kèm phạt $q_{\text{eff}} = 1{,}0$, đồng thời bộ chọn đa đường cũng duy trì nhánh dự phòng tới nút còn liên lạc được thay vì xóa trắng tập chọn. Ngược lại, khi trạm đang dùng có $q_i \ge 0{,}85 \land s_i > 0{,}10$~\cite{dopmann2022predictor}, hệ thống chuyển mạch chủ động.
+
+\subsubsection{Phân bổ công bằng max-min, điều phối MARS và cửa sổ trượt AIMD}
+Bộ giải phân bổ công bằng max-min tính nghiệm phân bổ cho $M$ nhu cầu $\{d_1, \dots, d_M\}$ dưới trần $C_{\text{cap}}$ (có thể cấu hình trực tiếp ở đầu gửi hoặc lấy theo tổng nhu cầu khả dụng) trong $O(M \log M)$, kết hợp điều chỉnh tốc độ MARS (5 nhánh $\{0{,}90; 0{,}95; 1{,}00; 1{,}02; 1{,}05\}$ theo $(q_i, s_i)$, kẹp trần $1{,}2\hat{B}_i$ hoặc $1{,}3\hat{B}_i$ nếu là trạm chuyển tiếp thuần, và chỉ kẹp đáy $0{,}5\hat{B}_i$ khi $q_i < 0{,}5$). Tỷ lệ phân bổ $A_i$ chuẩn hóa theo $\bar{A}$ chuyển thành trọng số $w_i = \text{clamp}_{[1{,}8]}\big(\text{round}((S_{\max}/S_{\text{base}}(i))\cdot (A_i/\bar{A}))\big)$, còn cửa sổ trượt AIMD (trong $[2, 4W]$) giảm nhân $0{,}85\,\text{cwnd}$ khi mất gói thật hay $q_i \ge 0{,}80 \land s_i > 0{,}10$, ngược lại tăng cộng $1/\text{cwnd}$ khi đường khỏe có $q_i < 0{,}50$.

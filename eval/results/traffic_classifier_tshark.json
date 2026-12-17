@@ -1,0 +1,54 @@
+{
+  "capture_tool": "tshark",
+  "classes": {
+    "WebTunnel_Shaped_512B": {
+      "n_flows": 15,
+      "tcp_len_mean": 530.13,
+      "tcp_len_sd": 317.17,
+      "tls_rec_mean": 505.74,
+      "tls_rec_sd": 100.02,
+      "tls_rec_entropy_bits": 0.5127
+    },
+    "WebTunnel_Unshaped": {
+      "n_flows": 15,
+      "tcp_len_mean": 4799.8,
+      "tcp_len_sd": 4376.5,
+      "tls_rec_mean": 3792.52,
+      "tls_rec_sd": 4352.84,
+      "tls_rec_entropy_bits": 4.7238
+    },
+    "Real_NGINX_TLS13": {
+      "nginx_bin": "/usr/sbin/nginx",
+      "n_flows": 15,
+      "tcp_len_mean": 5759.58,
+      "tcp_len_sd": 7229.63,
+      "tls_rec_mean": 3603.7,
+      "tls_rec_sd": 6355.76,
+      "tls_rec_entropy_bits": 3.665
+    }
+  },
+  "classifier_and_ks_vs_nginx": {
+    "WebTunnel_Shaped_512B_vs_Real_NGINX": {
+      "ks_stat_tls_record": 0.5976,
+      "ks_p_value": 9.886793175810475e-77,
+      "logreg_5fold_cv": {
+        "cv_folds": 5,
+        "accuracy_pct": 100.0,
+        "tpr_pct": 100.0,
+        "fpr_pct": 0.0,
+        "roc_auc": 1.0
+      }
+    },
+    "WebTunnel_Unshaped_vs_Real_NGINX": {
+      "ks_stat_tls_record": 0.3184,
+      "ks_p_value": 2.2373983720464862e-14,
+      "logreg_5fold_cv": {
+        "cv_folds": 5,
+        "accuracy_pct": 100.0,
+        "tpr_pct": 100.0,
+        "fpr_pct": 0.0,
+        "roc_auc": 1.0
+      }
+    }
+  }
+}

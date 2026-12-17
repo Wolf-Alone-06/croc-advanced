@@ -1,0 +1,255 @@
+{
+  "runtime_versions": {
+    "python": "Python 3.14.10",
+    "os_arch": "linux/x86_64",
+    "go": "go version go1.27.4 linux/amd64",
+    "nginx": "nginx/1.30.6",
+    "curl": "curl 8.23.0 (x86_64-pc-linux-gnu) libcurl/8.23.0 OpenSSL/3.6.5 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.23.3 libssh2/1.11.1 nghttp2/1.71.0 ngtcp2/1.24.0 nghttp3/1.17.0 mit-krb5/1.22.1 OpenLDAP/2.6.14",
+    "openssl": "OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)"
+  },
+  "client_ja3_ja4": {
+    "1_CROC_Client_Dial_IP": {
+      "record_len": 231,
+      "legacy_ver_hex": "0x0303",
+      "max_tls_ver": "13",
+      "cipher_count": 3,
+      "ext_count": 10,
+      "has_grease": false,
+      "alpns": [],
+      "ja3_str": "771,4865-4866-4867,11-65281-23-18-5-10-13-50-43-51,29-23,0",
+      "ja3_md5": "65a242179b2ed081551cced0142b94e5",
+      "ja4": "t13i031000_55b375c5d22e_b36ed9cfacdc",
+      "tool_version": "go version go1.27.4 linux/amd64"
+    },
+    "2_CROC_TLSConfig_SNI": {
+      "record_len": 258,
+      "legacy_ver_hex": "0x0303",
+      "max_tls_ver": "13",
+      "cipher_count": 3,
+      "ext_count": 11,
+      "has_grease": false,
+      "alpns": [],
+      "ja3_str": "771,4865-4866-4867,0-11-65281-23-18-5-10-13-50-43-51,29-23,0",
+      "ja3_md5": "3095a69893b4f2ea6b6caf493ae093f0",
+      "ja4": "t13d031100_55b375c5d22e_b36ed9cfacdc",
+      "tool_version": "go version go1.27.4 linux/amd64"
+    },
+    "3_curl_OpenSSL": {
+      "record_len": 1503,
+      "legacy_ver_hex": "0x0303",
+      "max_tls_ver": "13",
+      "cipher_count": 3,
+      "ext_count": 12,
+      "has_grease": false,
+      "alpns": [
+        "h2",
+        "http/1.1"
+      ],
+      "ja3_str": "771,4866-4867-4865,0-11-10-16-22-23-49-13-43-45-51-27,4588-29-23-30-24-25-256-257,0",
+      "ja3_md5": "d2279c5fb1c230d49ab9ba1c9834374e",
+      "ja4": "t13d0312h2_55b375c5d22e_e035b0d0e93b",
+      "tool_version": "curl 8.23.0 (x86_64-pc-linux-gnu) libcurl/8.23.0 OpenSSL/3.6.5 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.23.3 libssh2/1.11.1 nghttp2/1.71.0 ngtcp2/1.24.0 nghttp3/1.17.0 mit-krb5/1.22.1 OpenLDAP/2.6.14"
+    },
+    "4_openssl_s_client": {
+      "record_len": 1485,
+      "legacy_ver_hex": "0x0303",
+      "max_tls_ver": "13",
+      "cipher_count": 3,
+      "ext_count": 11,
+      "has_grease": false,
+      "alpns": [],
+      "ja3_str": "771,4866-4867-4865,0-11-10-35-22-23-13-43-45-51-27,4588-29-23-30-24-25-256-257,0",
+      "ja3_md5": "ef46789b7c57b43474f39ea6c55231f9",
+      "ja4": "t13d031100_55b375c5d22e_199193a2bd39",
+      "tool_version": "OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)"
+    },
+    "5_python_stdlib_ssl": {
+      "record_len": 1685,
+      "legacy_ver_hex": "0x0303",
+      "max_tls_ver": "13",
+      "cipher_count": 91,
+      "ext_count": 11,
+      "has_grease": false,
+      "alpns": [],
+      "ja3_str": "771,4866-4867-4865-49196-49200-163-159-52393-52392-52394-49325-49311-49245-49249-49239-49235-167-49195-49199-162-158-49324-49310-49244-49248-49238-49234-166-49327-49326-49315-49314-49188-49192-107-106-49267-49271-196-195-109-197-49187-49191-103-64-49266-49270-190-189-108-191-49162-49172-57-56-136-135-49177-58-137-49161-49171-51-50-154-153-69-68-49176-52-155-70-157-49309-49233-156-49308-49232-49313-49312-61-192-60-186-53-132-47-150-65-255,0-11-10-35-22-23-13-43-45-51-27,4588-29-23-30-24-25-256-257,0",
+      "ja3_md5": "8230ec99306445c532ac814af25e4e91",
+      "ja4": "t13d911100_0d5420ba6086_ec21bdc2dd35",
+      "tool_version": "Python 3.14.10"
+    }
+  },
+  "server_ja3s_ja4s": {
+    "1_CROC_WebTunnelServer_Go_TLS": {
+      "server_hello_with_alpn": {
+        "record_len": 127,
+        "legacy_ver_hex": "0x0303",
+        "negotiated_tls_ver": "13",
+        "selected_cipher_hex": "0x1301",
+        "ext_ids": [
+          "0x002b",
+          "0x0033"
+        ],
+        "ja3s_str": "771,4865,43-51",
+        "ja3s_md5": "f4febc55ea12b31ae17cfb7e614afda8",
+        "ja4s": "t130200_1301_a56c5b993250"
+      },
+      "server_hello_chacha_pref": {
+        "record_len": 127,
+        "legacy_ver_hex": "0x0303",
+        "negotiated_tls_ver": "13",
+        "selected_cipher_hex": "0x1303",
+        "ext_ids": [
+          "0x002b",
+          "0x0033"
+        ],
+        "ja3s_str": "771,4867,43-51",
+        "ja3s_md5": "475c9302dc42b2751db9edcac3b74891",
+        "ja4s": "t130200_1303_a56c5b993250"
+      },
+      "server_hello_no_alpn": {
+        "record_len": 127,
+        "legacy_ver_hex": "0x0303",
+        "negotiated_tls_ver": "13",
+        "selected_cipher_hex": "0x1301",
+        "ext_ids": [
+          "0x002b",
+          "0x0033"
+        ],
+        "ja3s_str": "771,4865,43-51",
+        "ja3s_md5": "f4febc55ea12b31ae17cfb7e614afda8",
+        "ja4s": "t130200_1301_a56c5b993250"
+      },
+      "encrypted_extensions_alpn_h2_or_h1": "http/1.1",
+      "encrypted_extensions_alpn_h1_only": "http/1.1",
+      "alpn_tls13_note": "Under RFC 8446 Sec 4.2/4.3.1, ServerHello carries 0x002b+0x0033 only while ALPN (0x0010) is encrypted inside EncryptedExtensions; passive cleartext JA4S shows 00.",
+      "alert_tls12_legacy": {
+        "alert": true,
+        "alert_level": 2,
+        "alert_desc": 70,
+        "alert_name": "protocol_version"
+      },
+      "alert_unsupported_cipher": {
+        "alert": true,
+        "alert_level": 2,
+        "alert_desc": 40,
+        "alert_name": "handshake_failure"
+      },
+      "tool_version": "go version go1.27.4 linux/amd64"
+    },
+    "2_Real_NGINX_HTTP1": {
+      "server_hello_with_alpn": {
+        "record_len": 127,
+        "legacy_ver_hex": "0x0303",
+        "negotiated_tls_ver": "13",
+        "selected_cipher_hex": "0x1301",
+        "ext_ids": [
+          "0x002b",
+          "0x0033"
+        ],
+        "ja3s_str": "771,4865,43-51",
+        "ja3s_md5": "f4febc55ea12b31ae17cfb7e614afda8",
+        "ja4s": "t130200_1301_a56c5b993250"
+      },
+      "server_hello_chacha_pref": {
+        "record_len": 127,
+        "legacy_ver_hex": "0x0303",
+        "negotiated_tls_ver": "13",
+        "selected_cipher_hex": "0x1303",
+        "ext_ids": [
+          "0x002b",
+          "0x0033"
+        ],
+        "ja3s_str": "771,4867,43-51",
+        "ja3s_md5": "475c9302dc42b2751db9edcac3b74891",
+        "ja4s": "t130200_1303_a56c5b993250"
+      },
+      "server_hello_no_alpn": {
+        "record_len": 127,
+        "legacy_ver_hex": "0x0303",
+        "negotiated_tls_ver": "13",
+        "selected_cipher_hex": "0x1301",
+        "ext_ids": [
+          "0x002b",
+          "0x0033"
+        ],
+        "ja3s_str": "771,4865,43-51",
+        "ja3s_md5": "f4febc55ea12b31ae17cfb7e614afda8",
+        "ja4s": "t130200_1301_a56c5b993250"
+      },
+      "encrypted_extensions_alpn_h2_or_h1": "http/1.1",
+      "encrypted_extensions_alpn_h1_only": "http/1.1",
+      "alpn_tls13_note": "Under RFC 8446 Sec 4.2/4.3.1, ServerHello carries 0x002b+0x0033 only while ALPN (0x0010) is encrypted inside EncryptedExtensions; passive cleartext JA4S shows 00.",
+      "alert_tls12_legacy": {
+        "alert": true,
+        "alert_level": 2,
+        "alert_desc": 70,
+        "alert_name": "protocol_version"
+      },
+      "alert_unsupported_cipher": {
+        "alert": true,
+        "alert_level": 2,
+        "alert_desc": 40,
+        "alert_name": "handshake_failure"
+      },
+      "nginx_http2_enabled": false,
+      "tool_version": "nginx/1.30.6"
+    },
+    "3_Real_NGINX_HTTP2": {
+      "server_hello_with_alpn": {
+        "record_len": 127,
+        "legacy_ver_hex": "0x0303",
+        "negotiated_tls_ver": "13",
+        "selected_cipher_hex": "0x1301",
+        "ext_ids": [
+          "0x002b",
+          "0x0033"
+        ],
+        "ja3s_str": "771,4865,43-51",
+        "ja3s_md5": "f4febc55ea12b31ae17cfb7e614afda8",
+        "ja4s": "t130200_1301_a56c5b993250"
+      },
+      "server_hello_chacha_pref": {
+        "record_len": 127,
+        "legacy_ver_hex": "0x0303",
+        "negotiated_tls_ver": "13",
+        "selected_cipher_hex": "0x1303",
+        "ext_ids": [
+          "0x002b",
+          "0x0033"
+        ],
+        "ja3s_str": "771,4867,43-51",
+        "ja3s_md5": "475c9302dc42b2751db9edcac3b74891",
+        "ja4s": "t130200_1303_a56c5b993250"
+      },
+      "server_hello_no_alpn": {
+        "record_len": 127,
+        "legacy_ver_hex": "0x0303",
+        "negotiated_tls_ver": "13",
+        "selected_cipher_hex": "0x1301",
+        "ext_ids": [
+          "0x002b",
+          "0x0033"
+        ],
+        "ja3s_str": "771,4865,43-51",
+        "ja3s_md5": "f4febc55ea12b31ae17cfb7e614afda8",
+        "ja4s": "t130200_1301_a56c5b993250"
+      },
+      "encrypted_extensions_alpn_h2_or_h1": "h2",
+      "encrypted_extensions_alpn_h1_only": "http/1.1",
+      "alpn_tls13_note": "Under RFC 8446 Sec 4.2/4.3.1, ServerHello carries 0x002b+0x0033 only while ALPN (0x0010) is encrypted inside EncryptedExtensions; passive cleartext JA4S shows 00.",
+      "alert_tls12_legacy": {
+        "alert": true,
+        "alert_level": 2,
+        "alert_desc": 70,
+        "alert_name": "protocol_version"
+      },
+      "alert_unsupported_cipher": {
+        "alert": true,
+        "alert_level": 2,
+        "alert_desc": 40,
+        "alert_name": "handshake_failure"
+      },
+      "nginx_http2_enabled": true,
+      "tool_version": "nginx/1.30.6"
+    }
+  }
+}

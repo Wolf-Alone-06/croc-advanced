@@ -1,0 +1,77 @@
+\appendix
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\section{Tham số cài đặt, kiểm chứng phần mềm và phân tích độ nhạy}
+\label{sec:appendix}
+
+\subsection{Tham số cài đặt mặc định trong mã nguồn}
+Bảng~\ref{tab:params} tổng hợp các hằng số và tham số mặc định trong mã nguồn CROC\_ADVANCED để giữ phần thân bài gọn và dễ theo dõi.
+
+\begin{table*}[t]
+\centering
+\caption{Tham số cài đặt mặc định của hệ thống CROC\_ADVANCED}
+\label{tab:params}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\hsize=0.85\hsize}Y >{\hsize=1.10\hsize}Y >{\hsize=0.80\hsize\centering\arraybackslash}X >{\hsize=1.25\hsize}Y}
+\toprule
+\textbf{Phân hệ} & \textbf{Tham số cấu hình} & \textbf{Giá trị mặc định} & \textbf{Vai trò kiểm soát an toàn và ngụy trang} \\
+\midrule
+Dẫn xuất khóa DDR & PBKDF2 / Muối triển khai / Entropy & $600.000$; $\ge 128$~b \newline \texttt{-{}-ddr-salt} & Sinh $K_{\text{PRK}}$ lưu đệm 1 lần khi gia nhập; hợp nhất CPace-inspired + ML-KEM \\
+PAKE trên Curve25519 & Số học 5 limb / Ánh xạ điểm sinh & Radix-$2^{51}$; Elligator2 & Hằng thời gian không dùng \texttt{math/big}; gắn định danh phiên \\
+Đệm cụm vé DDR & Kích thước cụm / Trần bản rõ & $512$~B / $1.384$~B (đệm $\ge 16$~B) & Đệm cụm đồng nhất $528$~B AEAD ($591$~B wire) cho mọi $M\le 4$ \\
+Phòng vệ SSRF HTTP & Chặn IP nội bộ / Kiểm tra chuyển hướng & Bật mặc định (\texttt{true}) & Kiểm tra IP thực sau phân giải DNS, chặn \texttt{302} nội bộ \& tắt TLS Ticket \\
+Phòng vệ DNS/DoH & Thẻ \texttt{0xC2} / EDNS0 / Chỉ đọc / Thu hồi & $16$~B MAC; $128$~B; \emph{fail-closed} & Lọc $O(N)$; đệm \texttt{0x000C}; chặn publish chỉ đọc (\texttt{RequirePrimaryDNS}) \& chịu thu hồi $\ge 1$ kênh \\
+Bắt tay lai hậu lượng tử & Khung sẵn sàng / Chấp nhận / Giới hạn & $1.249$ / $1.121$~B; tối đa $\mathbf{4}$ lần & Lai \texttt{CPace-inspired + ML-KEM-768}; cố định kích thước bản ghi TLS \\
+Máy chủ WebTunnel & Ngụy trang / Keep-Alive / Đường dẫn & \texttt{nginx/1.30.6}, $1.000$, $16$/IP & Xoay đường dẫn $300$~s (hoặc \texttt{-{}-wt-path}), tắt TLS Ticket, đóng sạch khi tắt \\
+Định hình lưu lượng & Kích thước ô / Ưu tiên / Khung giả & $512$~B ($\le 32$~KiB); \texttt{0x8000}; \newline \texttt{-{}-chaff-interval} & Bộ đệm tiền cấp phát đọc/ghi (\texttt{0 allocs/op}); \texttt{PING} $<2$~ms; chaff tùy chọn \\
+Chuyển tiếp phòng Relay & Phòng / IP / Bộ đệm / 3 hàng đợi & $1.024$ ph., $64$/IP, $4$~MiB, $15$~s & 3 làn (\texttt{1} PONG / \texttt{64} ưu tiên / \texttt{128} dữ liệu); $q$ khung+byte; janitor + \texttt{Close} \\
+Mã hóa khối & Bảng tra \texttt{GF(256)} / Bitset / Hệ số $\alpha$ & $64$~KiB; $1.024$~bit; $\alpha=2{,}0$ & Nhân \texttt{GF(256)} $O(1)$ + bitset trượt ở cả mã hóa và giải mã \\
+Đo lường & Hệ số $\eta(\text{tcp})$ / Nhịp thưa / EWMA & $\eta=1{,}5$; $\le 2T_{\text{hb}}$; $0{,}75/0{,}25$ & Lô probe tất định, đánh thức sớm khi tụt tốt/mất gói, dùng $q$ cõng khi skip \\
+Phân tách đường & Ngưỡng tách đường chậm (\texttt{slowIdx}) & $\ge 2{,}2\cdot\text{RTT}_{\min}$ \& $+15$~ms & Đưa dữ liệu lên tập nhanh, rải backup parity qua tập chậm; fallback nút sống \\
+Điều khiển truyền tải & Cửa sổ / PQ / Trần phát / Ghi đích & $[2, 4W]$ / bật / \texttt{-{}-sender-cap} / \texttt{-{}-overwrite} & Chặn hạ cấp PQ, gộp mảnh khác parity, ACK/Done song song (RTO $[1{,}2;\; 4]$~s, 6 lần, redial $\le 1{,}5$~s) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Kiểm chứng chất lượng phần mềm và hướng dẫn tái lập (Artifact)}
+Trên hệ thống Linux \texttt{amd64} (\texttt{go 1.27.4}), toàn bộ mã nguồn đạt kiểm tra tĩnh \texttt{go vet ./...} không cảnh báo và đạt $\mathbf{144/144}$ ca kiểm thử \texttt{Test*} PASS dưới \texttt{-race} (\texttt{0} FAIL, \texttt{0} SKIP): \texttt{pkg/ddr} ($\mathbf{86{,}9\%}$), \texttt{pkg/relay\_mesh} ($\mathbf{87{,}0\%}$), \texttt{pkg/rendezvous} ($\mathbf{86{,}6\%}$), \texttt{cmd/croc\_advanced} ($\mathbf{83{,}8\%}$) và dịch vụ kiểm thử cụm VM \texttt{eval/vmlab/ddr\_worker\_server} ($\mathbf{89{,}5\%}$). Lệnh \texttt{croc\_advanced demo} truyền khép kín $32.787$~byte qua 3 Relay \texttt{ShapedConn} 512~B kèm E2EE giải mã chính xác trong $9{,}49$~ms (\texttt{Parity=1}, \texttt{CR=0,86}), còn \texttt{croc\_advanced benchmark} ghi nhận $282{,}35$~ms dẫn xuất DDR và $716{,}46\;\mu$s mã hóa/giải mã RS \texttt{GF(256)} $64$~KiB (\texttt{eval/results/cli\_demo\_bench.txt}).
+
+Kho lưu trữ ẩn danh phục vụ tái lập đặt tại \url{https://anonymous.4open.science/r/croc-advanced-anon} kèm các lệnh chuẩn:
+\begin{itemize}\raggedright
+  \item Kiểm thử \texttt{-race} và độ phủ: \texttt{go vet ./... \&\& go test -v -count=1 -race -cover ./...}
+  \item Thực nghiệm E1, E2, E4: \texttt{go run ./eval/eval\_prober.go} và \texttt{go test -run=None -bench=BenchmarkFetchVerifiedTicket\_ -count=20 ./pkg/ddr}.
+  \item Vân tay TLS và phân tích gói \texttt{tshark} (E3): \texttt{python3 eval/measure\_ja3\_ja4.py} và \texttt{python3 eval/eval\_traffic\_classifier.py}.
+  \item Thực nghiệm M1--M5: \texttt{go run ./eval/eval\_relay\_mesh.go -m1-trials 30}.
+  \item Đối chứng nhân Linux \texttt{tc netem} ($N=10$, trần $24$~Mbps) và hậu xử lý thống kê: \texttt{./eval/run\_netem\_eval.sh \&\& python3 eval/analyze\_results.py}.
+  \item Cụm phân tán $6$ máy ảo KVM/libvirt (\texttt{VM-E1}--\texttt{VM-E4}): \texttt{eval/vmlab/provision\_vms.sh}, \texttt{eval/vmlab/deploy\_vmlab.sh} và \texttt{eval/vmlab/run\_vmlab\_eval.sh}.
+\end{itemize}
+
+\subsection{Phân tích độ nhạy tham số điều phối}
+Bảng~\ref{tab:sensitivity} trình bày độ nhạy thực nghiệm của ngưỡng phát hiện Byzantine $z_{\text{thr}}$ trên $5$ hạt giống ($60$ nút tấn công $+ 120$ nút trung thực có nghẽn tạm thời mỗi hạt giống) cùng cơ sở lựa chọn các hằng số điều khiển chính:
+\begin{itemize}
+  \item \textbf{Ngưỡng lệch $d_i \ge 0{,}25$ và trọng số EWMA $(0{,}55;\; 0{,}45)$:} Cho phép bỏ qua dao động ước lượng băng thông/RTT tự nhiên dưới $25\%$, trong khi khi độ lệch vượt ngưỡng, trọng số $0{,}55$ cho mẫu mới giúp $z_i$ vượt $0{,}38$ chỉ sau $1\text{--}2$ chu kỳ thăm dò nhịp tim nếu $d_i$ cao.
+  \item \textbf{Thời gian cách ly khởi điểm $15$~s và backoff mũ:} Đủ dài để loại bỏ trạm bị nghẽn kéo dài hoặc phá hoại khỏi tập phát trong một phiên truyền trung bình, nhưng vẫn tự phục hồi qua backoff khi nút trung thực hết nghẽn tạm thời.
+  \item \textbf{Hệ số dự phòng $\alpha = 2{,}0$ và $\tau = 1/3$:} $\alpha = 2{,}0$ bù trừ phương sai phân bố nhị thức khi số mảnh mất trên một khối nhỏ lệch trên giá trị kỳ vọng $\hat{L}$, còn $\tau = 1/3$ theo thiết kế gốc của MARS~\cite{li2026mars} ưu tiên xu hướng $2$ mẫu gần nhất trong cửa sổ $4$ mẫu.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Độ nhạy điểm vận hành Byzantine theo ngưỡng $z_{\text{thr}}$ (5 seeds, tắt nhánh \texttt{severe})}
+\label{tab:sensitivity}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{>{\hsize=0.9\hsize\centering\arraybackslash}X >{\hsize=0.9\hsize\centering\arraybackslash}X >{\hsize=0.9\hsize\centering\arraybackslash}X >{\hsize=1.3\hsize}Y}
+\toprule
+\textbf{Ngưỡng $z_{\text{thr}}$} & \textbf{TPR (\%)} & \textbf{FPR (\%)} & \textbf{Nhận xét đánh đổi} \\
+\midrule
+$0{,}05$ & $100{,}00$ & $3{,}33$ & Báo động giả cao khi nghẽn nhẹ \\
+$0{,}10$ & $100{,}00$ & $0{,}50$ & Vẫn lọt $3/600$ nút trung thực \\
+$0{,}15$ & $99{,}67$ & $0{,}33$ & Gần đạt TPR tối đa, FPR $2/600$ \\
+$0{,}20$ & $84{,}33$ & $0{,}33$ & Nhạy hơn với gray-hole $22\text{--}30\%$ \\
+$0{,}25\text{--}0{,}30$ & $83{,}33$ & $\mathbf{0{,}00}$ & Không báo động giả \\
+$\mathbf{0{,}38}$ (mặc định) & $\mathbf{83{,}00}$ & $\mathbf{0{,}00}$ & Điểm bảo thủ $0/600$ FPR \\
+$0{,}45$ & $57{,}67$ & $0{,}00$ & Bỏ sót nhiều gray-hole mức trung bình \\
+$0{,}55\text{--}0{,}90$ & $39{,}67\text{--}24{,}67$ & $0{,}00$ & Chỉ bắt được sinkhole nặng \\
+\bottomrule
+\end{tabularx}
+\end{table}

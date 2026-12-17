@@ -1,0 +1,409 @@
+\section{Thực nghiệm và đánh giá}
+
+\subsection{Thiết lập thực nghiệm và đối chứng}
+
+Toàn bộ các kịch bản đo kiểm hướng hệ thống (E1--E4, M1--M5), phân tích gói bắt thực tế qua \texttt{tshark} và thực nghiệm mạng nhân Linux \texttt{tc netem} được thực thi trên máy trạm Linux \texttt{amd64} với đúng phiên bản công cụ cài đặt trên hệ thống (\texttt{go1.27.4}, \texttt{/usr/sbin/nginx 1.30.6}, \texttt{OpenSSL 3.6.5}, \texttt{curl 8.23.0}, \texttt{Python 3.14.10}, \texttt{tshark} và \texttt{croc 11.6.4}). Chi tiết kiểm chứng phần mềm (kiểm tra tĩnh, bộ kiểm thử đồng thời \texttt{-race} và độ bao phủ từng gói), phân tích độ nhạy tham số cùng danh sách lệnh tái lập kho lưu trữ ẩn danh được trình bày đầy đủ tại Phụ lục~\ref{sec:appendix}.
+
+\begin{table*}[t]
+\centering
+\caption{Kết quả thực nghiệm E1 (vi đo lường $N=20$/$N=5$ với decoy $528$~B) và E2 (đối chứng E-DoH \& wire-level với \texttt{nginx/1.30.6} tĩnh)}
+\label{tab:h1_e1e2}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{>{\hsize=1.32\hsize}Y >{\hsize=0.72\hsize\centering\arraybackslash}X >{\hsize=0.52\hsize\centering\arraybackslash}X >{\hsize=0.74\hsize\centering\arraybackslash}X >{\hsize=1.70\hsize}Y}
+\toprule
+\multicolumn{5}{c}{\textbf{Phần A --- Vi đo lường E1 (\textnormal{PBKDF2 600k, vé 528~B, đóng gói ô 512~B})}} \\
+\midrule
+\textbf{Phép đo vi mô} & \textbf{Mean $\pm$ SD} & \textbf{Median} & \textbf{Min .. Max} & \textbf{Bộ nhớ / 95\% CI / Kiểm định Holm--Bonferroni} \\
+\midrule
+Dẫn xuất khóa DDR (PBKDF2 600k) & $396{,}12 \pm 2{,}76$~ms & $395{,}70$~ms & $392{,}66..400{,}23$~ms & $5.077$~B/op ($77$ allocs); 95\% CI $[392{,}70;\; 399{,}54]$~ms \\
+Mã hóa/giải mã vé 512~B AEAD & $17{,}74 \pm 0{,}05$~$\mu$s & $17{,}74$~$\mu$s & $17{,}70..17{,}82$~$\mu$s & $6.440$~B/op ($41$ allocs); 95\% CI $[17{,}69;\; 17{,}80]$~$\mu$s \\
+Đọc \& ghép vé tại vị trí 0 (528~B) & $187{,}78 \pm 5{,}13$~$\mu$s & $185{,}69$~$\mu$s & $183{,}20..203{,}52$~$\mu$s & $57.063$~B/op ($524$ allocs); 95\% CI $[185{,}38;\; 190{,}18]\;\mu$s \\
+Đọc \& ghép vé tại vị trí 15 (528~B) & $185{,}26 \pm 1{,}41$~$\mu$s & $185{,}25$~$\mu$s & $183{,}29..188{,}46$~$\mu$s & \emph{Pos0 vs Pos15}: $p_{\text{raw}}=0{,}0455$, $p_{\text{bonf}}=0{,}1366$, $p_{\text{holm}}=\mathbf{0{,}0911}$ \\
+Đọc \& ghép vé độ dài biến thiên & $184{,}42 \pm 1{,}27$~$\mu$s & $184{,}74$~$\mu$s & $181{,}82..186{,}63$~$\mu$s & \emph{vs Pos0}: $p_{\text{holm}}=\mathbf{0{,}0287}$ ($\Delta 3{,}4\;\mu$s JIT); \emph{vs Pos15}: $p_{\text{holm}}=\mathbf{0{,}0911}$ \\
+Kiểm tra đường dẫn xoay vòng & $38{,}66 \pm 0{,}25$~$\mu$s & $38{,}67$~$\mu$s & $38{,}30..38{,}99$~$\mu$s & $12.218$~B/op ($127$ allocs; $\approx 25.860$~req/s/core) \\
+Đóng gói ô định hình 512~B & $\mathbf{267{,}9 \pm 1{,}3}$~ns & $267{,}3$~ns & $266{,}3..269{,}4$~ns & $\mathbf{0}$~B/op ($\mathbf{0}$~allocs/op; bộ đệm tiền cấp phát) \\
+\midrule
+\multicolumn{5}{c}{\textbf{Phần B --- Thực nghiệm E2: Prober A (7 truy vấn/phiên, $N=30$) và Prober B (thử cắt Keep-Alive, $N=10$)}} \\
+\midrule
+\textbf{Mục tiêu thử nghiệm trên \texttt{127.0.0.1}} & \textbf{Prober A: Lộ EOF} & \textbf{Prober A: Khớp} & \textbf{Prober B: Vượt 105} & \textbf{Điểm cắt Keep-Alive ($\text{Mean} \pm \text{SD}$)} \\
+\midrule
+0. Go \texttt{http.ServeMux} Baseline (chuẩn) & $0{,}0\%$ ($0/30$) & $100{,}0\%$ ($30/30$) & $10/10$ ($100{,}0\%$) & $1050{,}0 \pm 0{,}0$ (không ngắt mốc $1.000$; $5{,}21\pm 0{,}74$~ms) \\
+1. Fixed-Timeout Single-Request Baseline & $100{,}0\%$ ($30/30$) & $0{,}0\%$ ($0/30$) & $0/10$ ($0{,}0\%$) & $1{,}0 \pm 0{,}0$ ($1..1$; $4{,}22\pm 0{,}73$~ms) \\
+2. WebTunnel Mặc định ($1000, J=0$) & $\mathbf{0{,}0\%}$ ($0/30$) & $\mathbf{100{,}0\%}$ ($30/30$) & $\mathbf{10/10}$ ($100{,}0\%$) & $\mathbf{1000{,}0 \pm 0{,}0}$ ($1000..1000$; $5{,}03\pm 0{,}73$~ms) \\
+3. WebTunnel Jitter ($1000 \pm 120$) & $0{,}0\%$ ($0/30$) & $100{,}0\%$ ($30/30$) & $10/10$ ($100{,}0\%$) & $1014{,}8 \pm 68{,}5$ ($884..1110$; $4{,}93\pm 0{,}68$~ms) \\
+4. Real \texttt{/usr/sbin/nginx 1.30.6} (tĩnh) & $0{,}0\%$ ($0/30$) & $\mathbf{100{,}0\%}$ ($30/30$) & $10/10$ ($100{,}0\%$) & $1000{,}0 \pm 0{,}0$ ($1000..1000$; $3{,}78\pm 1{,}11$~ms) \\
+\bottomrule
+\multicolumn{5}{l}{\scriptsize $^*$NGINX tĩnh phục vụ \texttt{index.html} ($615$~B), \texttt{404} ($153$~B) trên \texttt{/dns-query} và \texttt{405} ($157$~B) trên \texttt{POST /}; khớp 100\% trạng thái \& thứ tự header với Hardened.}
+\end{tabularx}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Kết quả thực nghiệm E3 (vân tay TLS Client JA3/JA4 \& Server JA3S/JA4S/ALPN) và E4 (rò rỉ MI \& vượt DoH lọc \texttt{0xC2})}
+\label{tab:h1_e3e4}
+\scriptsize
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabularx}{\textwidth}{>{\hsize=1.12\hsize}Y >{\hsize=0.44\hsize\centering\arraybackslash}X >{\hsize=0.52\hsize\centering\arraybackslash}X >{\hsize=1.42\hsize}Y >{\hsize=1.50\hsize}Y}
+\toprule
+\multicolumn{5}{c}{\textbf{Phần A --- E3: Đo dấu vân tay TLS Client (\texttt{ClientHello}) và Server (\texttt{ServerHello} / \texttt{EncryptedExtensions ALPN}) qua \textnormal{\texttt{eval/measure\_ja3\_ja4.py}}}} \\
+\midrule
+\textbf{Ngăn xếp TLS đo kiểm (127.0.0.1)} & \textbf{Cỡ (B)} & \textbf{Cipher/Ext} & \textbf{Mã băm JA3 / JA3S (MD5)} & \textbf{JA4 / JA4S, ALPN \& TLS Alert} \\
+\midrule
+Client: \texttt{CROC} kết nối IP trực tiếp & $231$ & $3$ / $10$ & \texttt{65a242179b2ed081551cced0142b94e5} & \texttt{t13i031000\_55b375c5d22e\_b36ed9cfacdc} \\
+Client: \texttt{CROC} kèm SNI tên miền & $258$ & $3$ / $11$ & \texttt{3095a69893b4f2ea6b6caf493ae093f0} & \texttt{t13d031100\_55b375c5d22e\_b36ed9cfacdc} \\
+Client: \texttt{curl 8.23.0} (\texttt{OpenSSL 3.6.5}) & $1.503$ & $3$ / $12$ & \texttt{d2279c5fb1c230d49ab9ba1c9834374e} & \texttt{t13d0312h2\_55b375c5d22e\_e035b0d0e93b} \\
+Client: \texttt{openssl 3.6.5 s\_client} & $1.485$ & $3$ / $11$ & \texttt{ef46789b7c57b43474f39ea6c55231f9} & \texttt{t13d031100\_55b375c5d22e\_199193a2bd39} \\
+Client: \texttt{Python 3.14.10 ssl} & $1.685$ & $91$ / $11$ & \texttt{8230ec99306445c532ac814af25e4e91} & \texttt{t13d911100\_0d5420ba6086\_ec21bdc2dd35} \\
+\textbf{Server: \texttt{WebTunnelServer} (Go 1.27.4)} & $\mathbf{127}$ & \texttt{0x1301}/\texttt{0x1303} & \texttt{f4febc55...} / \texttt{475c9302...} & \texttt{t130200\_\{1301,1303\}\_a56c5b993250}; EE \texttt{http/1.1}; Alert \texttt{70, 40} \\
+\textbf{Server: Real \texttt{nginx/1.30.6} H1 / H2} & $\mathbf{127}$ & \texttt{0x1301}/\texttt{0x1303} & \texttt{f4febc55...} / \texttt{475c9302...} & \texttt{t130200\_\{1301,1303\}\_a56c5b993250}; EE \texttt{http/1.1}/\texttt{h2}; Alert \texttt{70, 40} \\
+\midrule
+\multicolumn{5}{c}{\textbf{Phần B --- E4: Rò rỉ MI DDR ($N=400$, decoy chuẩn hóa $528$~B) và đối chứng bật thẻ mảnh \texttt{0xC2}}} \\
+\midrule
+\textbf{Thử nghiệm DDR} & \textbf{Không \texttt{0xC2} / Chưa đệm} & \textbf{Đệm 512B / \texttt{0xC2}} & \textbf{Thống kê chi tiết} & \textbf{Ý nghĩa định lượng} \\
+\midrule
+MI --- Địa chỉ ngắn (20--30c) + pins & $2{,}0000$~b & $\mathbf{0{,}0000}$~b & $1$ cụm $\mathbf{591{,}00 \pm 0{,}00}$~B (vs $792{,}15\pm 131{,}37$~B) & Loại rò rỉ độ dài cho $M=1..4$ \\
+MI --- Địa chỉ dài/IPv6 (55--70c) + pins & $2{,}0000$~b & $\mathbf{0{,}0000}$~b & $1$ cụm $\mathbf{591{,}00 \pm 0{,}00}$~B (vs $927{,}85\pm 188{,}35$~B) & Ngăn tràn cụm 256$\rightarrow$512~B \\
+\emph{Multi-tot} ($N=100$) \& \emph{Same-tot} & $\mathbf{100/100}$ & --- & Không \texttt{0xC2}, chèn $1..15$ giả / $6..20$ cùng \texttt{tot} & Bộ tổ hợp chịu tải tiêm giả nhẹ \\
+\emph{Overflow} DoH (không \texttt{0xC2}, $N=50$) & $\mathbf{0/50}$ & --- & Bơm $80$ giả ($16$ \texttt{tot=1}+$8$ \texttt{tot=2}+$12$ \texttt{tot=4}) + 4 thật ($30.476$~B) & Nằm trong $65.535$~B DoH, cạn $1.024$ checks \\
+\emph{Overflow} \& \emph{Heavy} DoH (\textbf{\texttt{0xC2}}) & $0/50$ & $\mathbf{50/50}$ / $\mathbf{100/100}$ & Cùng $80$ giả $528$~B ($30.476$~B) / $24..80$ giả \texttt{tot=2,4} & Lọc trong $O(N)$, loại bỏ toàn bộ mảnh giả \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Kết quả thực nghiệm tầng Điểm hẹn và Đường hầm (E1--E4)}
+
+Bảng~\ref{tab:h1_e1e2} và Bảng~\ref{tab:h1_e3e4} trình bày số liệu đo thực tế cho phân hệ Điểm hẹn và Đường hầm:
+
+\subsubsection{Hiệu năng mật mã, cân bằng decoy 528~B và kiểm định Holm--Bonferroni (E1)}
+Với chuẩn OWASP \texttt{600.000} vòng, thao tác dẫn xuất khóa DDR tốn trung bình $396{,}12 \pm 2{,}76$~ms (95\% CI $[392{,}70;\; 399{,}54]$~ms), nhưng nhờ lưu đệm khóa gốc nên chỉ chạy một lần duy nhất cho cả 3 chu kỳ khi đầu nhận gia nhập; còn đóng gói AEAD + HMAC cụm $512$~B mất $17{,}74 \pm 0{,}05\;\mu$s. Thí nghiệm E1 chuẩn hóa toàn bộ vé giả (decoy) trong cả ba nhóm vị trí đầu (\texttt{Pos0}), vị trí 15 (\texttt{Pos15}) lẫn độ dài biến thiên (\texttt{VarLen}) lên đúng kích thước bản mã thật $\mathbf{528}$~B ($N=20$ lượt lặp). Thời gian trung bình đạt $187{,}78 \pm 5{,}13\;\mu$s ở \texttt{Pos0} (trung vị $185{,}69\;\mu$s), $185{,}26 \pm 1{,}41\;\mu$s ở \texttt{Pos15} và $184{,}42 \pm 1{,}27\;\mu$s ở \texttt{VarLen} (đều tiêu tốn $524$ lần cấp phát và $57.063\text{--}57.064$~B/lượt). Kiểm định $t$ Welch hiệu chỉnh Holm--Bonferroni cho thấy \texttt{Pos0 vs Pos15} ($p_{\text{holm}}=0{,}0911$) và \texttt{Pos15 vs VarLen} ($p_{\text{holm}}=0{,}0911$) không khác biệt có ý nghĩa thống kê; riêng \texttt{Pos0 vs VarLen} có $p_{\text{holm}}=0{,}0287$ với chênh lệch trung bình thực tế chỉ $\approx 3{,}37\;\mu$s ($< 1{,}8\%$, chủ yếu do độ lệch chuẩn $5{,}13\;\mu$s ở lô đầu khi làm nóng bộ nhớ đệm CPU/L1; trung vị hai nhóm chỉ cách $0{,}95\;\mu$s). Ngoài ra, phép đo vi mô xác nhận bộ đệm tiền cấp phát đóng gói ô $512$~B đạt $\mathbf{267{,}9 \pm 1{,}3}$~ns với $\mathbf{0}$~B cấp phát trên heap.
+
+\subsubsection{Đối chứng ngụy trang HTTP/1.1 Keep-Alive và wire-level tĩnh (E2)}
+Trước máy quét E-DoH (Prober~A, $N=30$) và thăm dò cắt ngưỡng (Prober~B, $N=10$), máy chủ WebTunnel mặc định đạt $0{,}0\%$ ngắt sớm EOF, khớp $100\%$ chuỗi mã \texttt{[200, 404x4, 405, 200]} và duy trì ngưỡng ngắt Keep-Alive tại $\mathbf{1.000{,}0 \pm 0{,}0}$ truy vấn/kết nối, tương đồng với máy chủ \texttt{/usr/sbin/nginx 1.30.6} tĩnh về mã trạng thái và thứ tự tiêu đề ($5{,}03 \pm 0{,}73$~ms ở Default và $1014{,}8 \pm 68{,}5$ truy vấn ở Jitter~120). Kiểm tra thô ở tầng dây xác nhận trạng thái (\texttt{200/404/405}), \texttt{Server: nginx/1.30.6}, \texttt{Content-Type}, \texttt{Connection} và thứ tự header khớp trên cả 3 đường dẫn, chỉ chênh lệch 3~byte ở thân trang chủ (\texttt{GET /}: $612$ so với $615$~B; \texttt{GET /dns-query}: $\mathbf{153 == 153}$~B; \texttt{POST /}: $\mathbf{157 == 157}$~B).
+
+\subsubsection{Dấu vân tay TLS, phân tích gói \texttt{tshark} và DoH 30,5~KiB (E3--E4)}
+Ở tầng máy chủ (E3), \texttt{WebTunnelServer} dùng ngăn xếp TLS của Go (\texttt{go1.27.4}) cho bản tin \texttt{ServerHello} dài $\mathbf{127}$~B khớp cấu trúc trường mở rộng \texttt{43-51}, mã băm $\text{JA3S} = \texttt{f4febc55ea12b31ae17cfb7e614afda8}$ / $\text{JA4S} = \texttt{t130200\_1301\_a56c5b993250}$ (với ưu tiên AES-128 \texttt{0x1301}) lẫn $\text{JA3S} = \texttt{475c9302dc42b2751db9edcac3b74891}$ / $\text{JA4S} = \texttt{t130200\_1303\_a56c5b993250}$ (khi client ưu tiên ChaCha20 \texttt{0x1303}) giống \texttt{/usr/sbin/nginx 1.30.6} trên cả \texttt{HTTP/1.1} và \texttt{HTTP/2}, đồng thời phát chính xác mã TLS Alert \texttt{70} (\texttt{protocol\_version}) với Client TLS~1.2 và Alert \texttt{40} (\texttt{handshake\_failure}) khi không chung mật mã. Kiểm tra trực tiếp \texttt{EncryptedExtensions} xác nhận phần mở rộng ALPN (\texttt{0x0010}) được mã hóa bên trong \texttt{EncryptedExtensions} (\texttt{http/1.1} so với \texttt{h2}), không nằm ở \texttt{ServerHello} bản rõ nên hậu tố \texttt{JA4S} thụ động luôn là \texttt{00}. Ở phía khách hàng, việc dùng \texttt{User-Agent} trung tính \texttt{Native-TLS1.3} (cùng cố định kích thước bản ghi TLS) bảo đảm nhất quán với \texttt{ClientHello} Go $231$--$258$~B, dù vẫn khác \texttt{curl 8.23.0} ($1.503$~B) và \texttt{openssl 3.6.5} ($1.485$~B).
+
+Để đánh giá khả năng bị phân loại lưu lượng ở tầng bản ghi TLS, chúng tôi bắt $15$ luồng dữ liệu thật ($4\text{--}128$~KiB) bằng \texttt{tshark} trên giao diện loopback: khi bật định hình ô $512$~B, độ dài bản ghi TLS được làm phẳng còn $505{,}74 \pm 100{,}02$~B (entropy $0{,}5127$~bit) so với $3.792{,}52 \pm 4.352{,}84$~B ($4{,}7238$~bit) khi tắt định hình --- che giấu kích thước thông điệp ứng dụng nhưng làm phân phối độ dài khác biệt với lưu lượng tải tệp tĩnh của \texttt{nginx/1.30.6} ($3.603{,}70 \pm 6.355{,}76$~B, $3{,}6650$~bit; $\text{KS}=0{,}5976$, bộ phân loại Logistic Regression 5-fold đạt $\text{AUC}=1{,}0$ trên cả hai chế độ). Tại E4 với toàn bộ decoy $528$~B, kích thước vé giữ nguyên $\mathbf{591{,}00 \pm 0{,}00}$~B ($\text{MI}=\mathbf{0{,}0000}$~bit), xác nhận đúng thuộc tính thiết kế đệm cụm cố định cho mọi $M \le 4$ (không phải hiện tượng ngẫu nhiên); tuy nhiên ở chế độ DoH \emph{fail-closed}, nếu đối thủ chặn đồng thời cả resolver DoH lẫn các điểm cuối Worker KV thì hệ thống chấp nhận mất khả dụng thay vì hạ cấp về UDP/53 bản rõ. Kịch bản tiêm $80$ mảnh giả + $4$ mảnh thật trên gói DoH hợp lệ $\mathbf{30.476}$~B ($\ll 65.535$~B) cho thấy chế độ không MAC cạn trần $1.024$ lượt kiểm tra ($0/50$), còn bật thẻ MAC từng mảnh \texttt{0xC2} đạt $\mathbf{50/50}$ và $\mathbf{100/100}$ ở cả \texttt{tot=2, 4}.
+
+\begin{table*}[t]
+\centering
+\caption{Ma trận ablation M1 trên cùng tổng băng thông thô $3$~MiB/s qua 5 hạt giống độc lập ($30$ khối/hạt giống; $\text{Mean} \pm \text{SD}$, [Seed-level Student-$t$ 95\% CI, $\text{df}=4$], $\text{Mean / p50}$ ms)}
+\label{tab:h2_m1}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\textwidth}{>{\hsize=0.80\hsize}Y >{\hsize=1.00\hsize\centering\arraybackslash}X >{\hsize=1.02\hsize\centering\arraybackslash}X >{\hsize=1.00\hsize\centering\arraybackslash}X >{\hsize=1.18\hsize\centering\arraybackslash}X}
+\toprule
+\textbf{Kịch bản ($k=16$, $45$~ms)} & \textbf{C1: 1-Relay NoFEC} \newline \scriptsize(1st\% / CI95 / Lat) & \textbf{C2: 1-Relay FEC} \newline \scriptsize(1st\% / CI95 / $r$, Lat) & \textbf{C3: 3-Relay NoFEC} \newline \scriptsize(1st\% / CI95 / Lat) & \textbf{C4: 3-Relay Adaptive-FEC} \newline \scriptsize(1st\% / CI95 / ARQ\%, $r$, Lat) \\
+\midrule
+0\% i.i.d. & $100{,}00\pm 0{,}00$ [100,0;100] \newline \scriptsize{$24{,}07$ / $23{,}77$~ms} & $100{,}00\pm 0{,}00$ [100,0;100] \newline \scriptsize{$r=0{,}00$; $23{,}92$ / $23{,}63$~ms} & $100{,}00\pm 0{,}00$ [100,0;100] \newline \scriptsize{$8{,}53$ / $8{,}38$~ms} & $100{,}00\pm 0{,}00$ [100,0;100] \newline \scriptsize{ARQ $100{,}0$; $r=0{,}00$; $\mathbf{8{,}80}$ / $8{,}67$~ms} \\
+\addlinespace[2pt]
+2\% i.i.d. & $76{,}00\pm 8{,}94$ [64,9;87,1] \newline \scriptsize{$35{,}71$ / $24{,}87$~ms} & $\mathbf{88{,}67\pm 3{,}80}$ [83,9;93,4] \newline \scriptsize{$r=1{,}75$; $31{,}59$ / $26{,}60$~ms} & $68{,}67\pm 10{,}70$ [55,4;81,9] \newline \scriptsize{$23{,}12$ / $9{,}17$~ms} & $\mathbf{93{,}33\pm 2{,}36}$ [90,4;96,3] \newline \scriptsize{ARQ $100{,}0$; $r=1{,}02$; $\mathbf{15{,}26}$ / $12{,}23$~ms} \\
+\addlinespace[2pt]
+5\% i.i.d. & $46{,}67\pm 12{,}02$ [31,7;61,6] \newline \scriptsize{$51{,}31$ / $51{,}27$~ms} & $\mathbf{89{,}33\pm 1{,}49}$ [87,5;91,2] \newline \scriptsize{$r=3{,}01$; $32{,}65$ / $27{,}76$~ms} & $52{,}67\pm 8{,}30$ [42,4;63,0] \newline \scriptsize{$33{,}76$ / $20{,}96$~ms} & $\mathbf{92{,}00\pm 2{,}98}$ [88,3;95,7] \newline \scriptsize{ARQ $100{,}0$; $r=2{,}11$; $\mathbf{17{,}68}$ / $14{,}02$~ms} \\
+\addlinespace[2pt]
+10\% i.i.d. & $15{,}33\pm 9{,}01$ [4,2;26,5] \newline \scriptsize{$72{,}42$ / $71{,}62$~ms} & $\mathbf{87{,}33\pm 2{,}79}$ [83,9;90,8] \newline \scriptsize{$r=4{,}44$; $35{,}46$ / $30{,}54$~ms} & $18{,}67\pm 6{,}50$ [10,6;26,7] \newline \scriptsize{$55{,}10$ / $57{,}02$~ms} & $\mathbf{91{,}33\pm 3{,}80}$ [86,6;96,1] \newline \scriptsize{ARQ $\mathbf{100{,}0}$; $r=3{,}85$; $\mathbf{20{,}26}$ / $16{,}67$~ms} \\
+\addlinespace[2pt]
+5\% Burst GE & $72{,}67\pm 5{,}48$ [65,9;79,5] \newline \scriptsize{$40{,}41$ / $25{,}39$~ms} & $\mathbf{86{,}00\pm 1{,}49}$ [84,1;87,9] \newline \scriptsize{$r=2{,}32$; $33{,}83$ / $26{,}89$~ms} & $64{,}67\pm 9{,}01$ [53,5;75,8] \newline \scriptsize{$29{,}13$ / $12{,}56$~ms} & $\mathbf{81{,}33\pm 6{,}91}$ [72,8;89,9] \newline \scriptsize{ARQ $98{,}00$; $r=1{,}85$; $\mathbf{25{,}30}$ / $16{,}77$~ms} \\
+\addlinespace[2pt]
+10\% Burst GE & $57{,}33\pm 9{,}55$ [45,5;69,2] \newline \scriptsize{$49{,}78$ / $35{,}65$~ms} & $\mathbf{79{,}33\pm 4{,}35}$ [73,9;84,7] \newline \scriptsize{$r=3{,}52$; $39{,}13$ / $29{,}49$~ms} & $50{,}67\pm 14{,}98$ [32,1;69,3] \newline \scriptsize{$40{,}96$ / $31{,}03$~ms} & $\mathbf{75{,}33\pm 5{,}06}$ [69,1;81,6] \newline \scriptsize{ARQ $\mathbf{96{,}67}$; $r=3{,}31$; $\mathbf{35{,}80}$ / $25{,}59$~ms} \\
+\addlinespace[2pt]
+Sập 1/3 + 2\% & $76{,}00\pm 8{,}94$ [64,9;87,1] \newline \scriptsize{$35{,}23$ / $25{,}00$~ms} & $\mathbf{94{,}00\pm 1{,}49}$ [92,1;95,9] \newline \scriptsize{$r=2{,}65$; $30{,}20$ / $26{,}36$~ms} & $76{,}67\pm 4{,}71$ [70,8;82,5] \newline \scriptsize{$22{,}25$ / $11{,}84$~ms} & $\mathbf{92{,}00\pm 3{,}80}$ [87,3;96,7] \newline \scriptsize{ARQ $100{,}0$; $r=1{,}32$; $\mathbf{19{,}11}$ / $15{,}58$~ms} \\
+\addlinespace[2pt]
+Sập 1/3 + GE5 & $72{,}67\pm 5{,}48$ [65,9;79,5] \newline \scriptsize{$41{,}14$ / $25{,}92$~ms} & $\mathbf{88{,}67\pm 2{,}98}$ [85,0;92,4] \newline \scriptsize{$r=3{,}32$; $34{,}40$ / $28{,}35$~ms} & $66{,}67\pm 4{,}71$ [60,8;72,5] \newline \scriptsize{$31{,}53$ / $14{,}29$~ms} & $\mathbf{86{,}00\pm 2{,}79}$ [82,5;89,5] \newline \scriptsize{ARQ $98{,}00$; $r=1{,}81$; $\mathbf{27{,}93}$ / $22{,}06$~ms} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar=0.8pt,
+    width=\columnwidth,
+    height=5.2cm,
+    bar width=2.7pt,
+    ylabel={\scriptsize Khôi phục lượt đầu (\%, CI95)},
+    xtick={0,1,2,3,4,5,6,7},
+    xticklabels={0\% iid, 2\% iid, 5\% iid, 10\% iid, 5\% GE, 10\% GE, Sập+2\%, Sập+GE5},
+    x tick label style={font=\scriptsize, rotate=26, anchor=east},
+    ytick={0,20,40,60,80,100},
+    yticklabel style={font=\scriptsize},
+    ymin=0, ymax=125,
+    enlarge x limits=0.09,
+    legend style={at={(0.5,1.02)}, anchor=south, legend columns=2, font=\scriptsize, draw=black!30, fill=white, inner sep=2pt},
+    grid=major,
+    grid style={dashed, gray!25}
+]
+% C1: 1-R NoFEC (Okabe-Ito Light Gray + diagonal hatch)
+\addplot[fill={rgb,255:red,220;green,220;blue,220}, postaction={pattern=north east lines, pattern color=black!65}, draw=black!75,
+    error bars/.cd, y dir=both, y explicit, error bar style={line width=0.55pt, black!80}, error mark options={mark size=0.9pt}]
+table[x=i, y=m, y error plus=hi, y error minus=lo] {
+i m lo hi
+0 100.00 0.00 0.00
+1 76.00 11.11 11.11
+2 46.67 14.92 14.92
+3 15.33 11.18 11.18
+4 72.67 6.80 6.80
+5 57.33 11.85 11.85
+6 76.00 11.11 11.11
+7 72.67 6.80 6.80
+};
+% C2: 1-R FEC (Okabe-Ito Orange + dots pattern)
+\addplot[fill={rgb,255:red,230;green,159;blue,0}, postaction={pattern=crosshatch dots, pattern color=black!45}, draw=black!75,
+    error bars/.cd, y dir=both, y explicit, error bar style={line width=0.55pt, black!80}, error mark options={mark size=1pt}]
+table[x=i, y=m, y error plus=hi, y error minus=lo] {
+i m lo hi
+0 100.00 0.00 0.00
+1 88.67 4.72 4.72
+2 89.33 1.85 1.85
+3 87.33 3.46 3.46
+4 86.00 1.85 1.85
+5 79.33 5.40 5.40
+6 94.00 1.85 1.85
+7 88.67 3.70 3.70
+};
+% C3: 3-R NoFEC (Okabe-Ito Sky Blue + horizontal lines)
+\addplot[fill={rgb,255:red,86;green,180;blue,233}, postaction={pattern=horizontal lines, pattern color=black!50}, draw=black!75,
+    error bars/.cd, y dir=both, y explicit, error bar style={line width=0.55pt, black!80}, error mark options={mark size=1pt}]
+table[x=i, y=m, y error plus=hi, y error minus=lo] {
+i m lo hi
+0 100.00 0.00 0.00
+1 68.67 13.28 13.28
+2 52.67 10.31 10.31
+3 18.67 8.07 8.07
+4 64.67 11.18 11.18
+5 50.67 18.60 18.60
+6 76.67 5.85 5.85
+7 66.67 5.85 5.85
+};
+% C4: 3-R Adaptive-FEC (Okabe-Ito Bluish Green solid bold)
+\addplot[fill={rgb,255:red,0;green,158;blue,115}, draw=black!80,
+    error bars/.cd, y dir=both, y explicit, error bar style={line width=0.6pt, black}, error mark options={mark size=1pt}]
+table[x=i, y=m, y error plus=hi, y error minus=lo] {
+i m lo hi
+0 100.00 0.00 0.00
+1 93.33 2.93 2.93
+2 92.00 3.70 3.70
+3 91.33 4.72 4.72
+4 81.33 8.58 8.58
+5 75.33 6.28 6.28
+6 92.00 4.72 4.72
+7 86.00 3.46 3.46
+};
+\legend{{C1: 1-R NoFEC}, {C2: 1-R FEC}, {C3: 3-R NoFEC}, {C4: 3-R Adaptive-FEC}}
+\end{axis}
+\end{tikzpicture}
+\caption{Tỷ lệ khôi phục khối ở lượt đầu qua 4 cấu hình trên tổng băng thông thô $3$~MiB/s (5 hạt giống $\times 30$, thanh sai số Student-$t$ 95\% CI trên 5 hạt giống $\text{df}=4$). Kết hợp đa Relay với Adaptive-FEC (C4) nâng phục hồi dưới 10\% mất mảnh tầng ứng dụng từ $18{,}67\%$ (C3) lên $91{,}33\%$.}
+\label{fig:m1_chart}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\caption{Thực nghiệm mạng Linux kernel \textnormal{\texttt{tc netem}} (\textnormal{\texttt{unshare -Urn}}, trần $24$~Mbps) và đối sánh CLI E2E $N=10$ lượt ($\text{Mean} \pm \text{SD}$ ms) cạnh \textnormal{\texttt{schollz/croc 11.6.4}} trên cả đường $10$~ms và $60$~ms}
+\label{tab:netem_croc}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabularx}{\textwidth}{>{\hsize=0.80\hsize}Y >{\hsize=0.95\hsize\centering\arraybackslash}X >{\hsize=1.00\hsize\centering\arraybackslash}X >{\hsize=1.00\hsize\centering\arraybackslash}X >{\hsize=1.05\hsize\centering\arraybackslash}X >{\hsize=1.00\hsize\centering\arraybackslash}X >{\hsize=1.00\hsize\centering\arraybackslash}X >{\hsize=1.20\hsize\centering\arraybackslash}X}
+\toprule
+\multicolumn{8}{c}{\textbf{Phần A --- Thông lượng khối \texttt{32 KiB} (\textnormal{\texttt{eval/netem\_bench.go}}, RTT $10/60/15$~ms, trần $24$~Mbps, hạn chót $85$~ms, 100\% toàn vẹn)}} \\
+\midrule
+\textbf{Mất gói IP \texttt{tc netem}} & \multicolumn{2}{c}{\textbf{1-R NoFEC Fast / FEC Fast ($10$~ms)}} & \multicolumn{2}{c}{\textbf{1-R NoFEC Slow ($60$~ms)}} & \multicolumn{3}{c}{\textbf{3-R Adaptive-FEC (\texttt{MDTP/FLUID})}} \\
+\midrule
+0\% mất gói IP & \multicolumn{2}{c}{$11{,}76$ / $11{,}68$~Mbps ($22{,}18$~ms)} & \multicolumn{2}{c}{$51{,}59$~ms ($100\%$ DL; $5{,}07$~Mbps)} & \multicolumn{3}{c}{$25{,}59$~ms (p50 $25{,}45$; $100\%$ DL; $r=0{,}33$; $6{,}41$~Mbps)} \\
+2\% mất gói IP & \multicolumn{2}{c}{$10{,}15$ / $10{,}13$~Mbps ($25{,}67$~ms)} & \multicolumn{2}{c}{$72{,}40$~ms ($100\%$ DL; $3{,}62$~Mbps)} & \multicolumn{3}{c}{$28{,}35$~ms (p50 $26{,}34$; $100\%$ DL; $r=0{,}33$; $5{,}81$~Mbps)} \\
+5\% mất gói IP & \multicolumn{2}{c}{$5{,}43$ / $6{,}56$~Mbps ($46{,}84$~ms)} & \multicolumn{2}{c}{$94{,}27$~ms ($95{,}8\%$ DL; $2{,}70$~Mbps)} & \multicolumn{3}{c}{$41{,}89$~ms (p50 $30{,}55$; $95{,}8\%$ DL; $r=0{,}54$; $4{,}58$~Mbps)} \\
+10\% mất gói IP & \multicolumn{2}{c}{$5{,}89$ / $7{,}71$~Mbps ($41{,}80$~ms)} & \multicolumn{2}{c}{$134{,}56$~ms ($70{,}8\%$ DL; $1{,}56$~Mbps)} & \multicolumn{3}{c}{$52{,}05$~ms (p50 $43{,}48$; $95{,}8\%$ DL; $r=1{,}33$; $3{,}02$~Mbps)} \\
+\midrule
+\multicolumn{8}{c}{\textbf{Phần B --- Đối sánh CLI End-to-End ($N=10$ lượt/ô trên \texttt{/dev/shm}, \textnormal{\texttt{Total $\pm$ SD (Transfer)}} ms, cùng trần $24$~Mbps)}} \\
+\midrule
+\textbf{Cỡ \& Mất} & \textbf{CROC 1R-$10$ms} & \textbf{CROC 1R-$60$ms} & \textbf{3R-Sym$60$ms} & \textbf{3R-Asym} & \textbf{\texttt{croc}-$10$ms} & \textbf{\texttt{croc}-$60$ms} & \textbf{Welch $p$ (3R-A vs \texttt{croc}-10, Tot/Tx)} \\
+\midrule
+512~K @ 0\% & $1.882\pm 21$ ($1.279$; 10/10) & $2.909\pm 37$ ($2.104$; 10/10) & $2.668\pm 35$ ($1.872$; 10/10) & $2.085\pm 19$ ($1.293$; 10/10) & $\mathbf{776\pm 10}$ ($\mathbf{756}$; 10/10) & $1.943\pm 123$ ($1.924$; 10/10) & $0{,}0000$ / $0{,}0000$ \\
+512~K @ 5\% & $6.700\pm 14.039^*$ ($5.868$; 9/10) & $3.892\pm 1.981$ ($2.453$; 10/10) & $3.553\pm 644$ ($2.461$; 10/10) & $2.760\pm 465$ ($1.782$; 10/10) & $\mathbf{1.206\pm 477}$ ($\mathbf{1.186}$; 10/10) & $2.468\pm 262$ ($2.446$; 10/10) & $0{,}0000$ / $0{,}0093$ \\
+512~K @ 10\% & $11.185\pm 18.263^*$ ($10.531$; 8/10) & $3.863\pm 1.271$ ($2.882$; 10/10) & $5.461\pm 1.744$ ($3.848$; 10/10) & $3.935\pm 1.187$ ($2.643$; 10/10) & $\mathbf{1.861\pm 686}$ ($\mathbf{1.840}$; 10/10) & $3.256\pm 777$ ($3.235$; 10/10) & $0{,}0003$ / $0{,}0296$ \\
+2~M @ 0\% & $3.059\pm 20$ ($2.463$; 10/10) & $8.619\pm 13.068^*$ ($7.818$; 9/10) & $3.896\pm 54$ ($3.103$; 10/10) & $2.864\pm 188$ ($2.068$; 10/10) & $\mathbf{1.965\pm 147}$ ($\mathbf{1.945}$; 10/10) & $3.408\pm 492$ ($3.388$; 10/10) & $0{,}0000$ / $0{,}1237$ \\
+2~M @ 5\% & $3.505\pm 478$ ($2.712$; 10/10) & $4.994\pm 607$ ($4.034$; 10/10) & $5.868\pm 2.068$ ($4.757$; 10/10) & $4.194\pm 994$ ($3.073$; 10/10) & $\mathbf{2.423\pm 617}$ ($\mathbf{2.403}$; 10/10) & $3.992\pm 1.096$ ($3.974$; 10/10) & $0{,}0002$ / $0{,}0374$ \\
+2~M @ 10\% & $8.435\pm 13.081^*$ ($7.654$; 9/10) & $6.268\pm 899$ ($5.075$; 10/10) & $11.465\pm 12.754^*$ ($9.978$; 9/10) & $6.294\pm 1.672$ ($3.957$; 10/10) & $\mathbf{3.071\pm 860}$ ($\mathbf{3.050}$; 10/10) & $4.705\pm 1.546$ ($4.686$; 10/10) & $0{,}0001$ / $0{,}0605$ \\
+\bottomrule
+\multicolumn{8}{l}{\scriptsize $^*$Các ô đánh dấu sao có $1$--$2/10$ lượt quá hạn $45$~s (\texttt{sha256\_match=false}); \texttt{3R-Asym}, \texttt{1R-60ms} (ở các ô không sao), \texttt{croc-10ms} và \texttt{croc-60ms} đạt $60/60$ ($100\%$).}
+\end{tabularx}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\columnwidth,
+    height=4.8cm,
+    xlabel={\footnotesize Tỷ lệ báo động giả FPR (\%)},
+    ylabel={\footnotesize Tỷ lệ phát hiện TPR (\%)},
+    xmin=0, xmax=3.6,
+    ymin=0, ymax=114,
+    grid=major,
+    grid style={dashed, gray!25},
+    tick label style={font=\scriptsize},
+    legend style={at={(0.97,0.12)}, anchor=south east, font=\scriptsize, draw=black!30, fill=white, inner sep=2pt}
+]
+\addplot[very thick, color={rgb,255:red,0;green,114;blue,178}, mark=*, mark size=1.9pt, mark options={fill=white, draw={rgb,255:red,0;green,114;blue,178}}] coordinates {
+    (0.0,0.0) (0.0,24.67) (0.0,37.33) (0.0,38.0) (0.0,39.67) (0.0,57.67) (0.0,83.0) (0.0,83.33) (0.33,84.33) (0.33,99.67) (0.50,100.0) (3.33,100.0)
+};
+\addplot[dashed, thick, gray!65, forget plot] coordinates {(0.0,0.0) (3.6,3.6)};
+\addplot[only marks, mark=diamond*, mark size=3.4pt, color={rgb,255:red,213;green,94;blue,0}] coordinates {(0.0,83.0)};
+\addplot[only marks, mark=square*, mark size=2.4pt, color={rgb,255:red,0;green,158;blue,115}, forget plot] coordinates {(0.50,100.0)};
+\node[font=\scriptsize, anchor=west, color={rgb,255:red,213;green,94;blue,0}] at (axis cs:0.15,77) {$z_{\text{thr}}=0{,}38$ (0,00\%, 83,00\%)};
+\node[font=\scriptsize, anchor=west, color={rgb,255:red,0;green,120;blue,85}] at (axis cs:0.65,92) {$z_{\text{thr}}=0{,}10$ (0,50\%, 100\%)};
+\legend{{ROC thuần EWMA ($\text{AUC}=0{,}9995$)}, {Mốc vận hành mặc định}}
+\end{axis}
+\end{tikzpicture}
+\caption{Đường cong ROC phát hiện Byzantine thuần EWMA qua quét ngưỡng $z_{\text{thr}} \in [0{,}05;\; 1{,}15]$ trên 5 hạt giống ($60$ kẻ tấn công + $120$ Relay trung thực mỗi hạt giống, cô lập nhánh EWMA). Tại mốc mặc định $z_{\text{thr}}=0{,}38$, hệ thống giữ $\text{FPR}=0{,}00\%$ ($0/600$) với $\text{TPR}=83{,}00\%$ và đạt $\text{AUC}=0{,}9995$.}
+\label{fig:byzantine_roc}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\caption{Kết quả thực nghiệm M2 (5 seeds), M3 (5 seeds \& ROC thuần EWMA), M4 (vi đo lường $N=5$) và M5 (kiểm chứng cơ chế bổ trợ)}
+\label{tab:h2_m2m4}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{>{\hsize=1.05\hsize}Y >{\hsize=1.05\hsize}Y >{\hsize=0.75\hsize}Y >{\hsize=1.15\hsize}Y}
+\toprule
+\multicolumn{4}{c}{\textbf{Phần A --- M2 \& M3: Thống kê 5 hạt giống (\texttt{20261212..20261216})}} \\
+\midrule
+\textbf{Thử nghiệm} & \textbf{Thiết lập đo kiểm} & \textbf{Baseline} & \textbf{CROC\_ADVANCED ($\text{Mean}\pm\text{SD}$ [Seed 95\% CI])} \\
+\midrule
+M2 --- Chọn 2 Relay & \texttt{r1, r2} AS-A (40\% sập đồng thời) vs \texttt{r3} AS-B (10\%), $1.000$ vòng $\times$ 5 seeds & \texttt{min-RTT} sập kép $\mathbf{39{,}78 \pm 1{,}55\%}$ [$37{,}85;\; 41{,}71\%$] & Chọn chống tương quan ($\rho_{1{,}2}=1{,}00$, $\rho_{1{,}3}=0{,}027\pm 0{,}137$): $\mathbf{96{,}68 \pm 0{,}57\%}$ khả dụng [$95{,}98;\; 97{,}38\%$] \\
+M3a --- Byzantine \texttt{q} & $60$ tấn công ($22\text{--}62\%$ + sinkhole) + $120$ trung thực ($G/G/1/K$); 5 train + 5 OOS seeds & Tin cậy mù ($0\%$ phát hiện) & Train: $\text{TPR}=\mathbf{83{,}00\pm 0{,}75\%}$ [$82{,}07;\; 83{,}93\%$], $\text{FPR}=\mathbf{0{,}00\%}$, $\text{AUC}=\mathbf{0{,}9995}$; OOS: $\text{TPR}=\mathbf{83{,}33\%}$, $\text{FPR}=\mathbf{0{,}00\%}$, $\text{AUC}=\mathbf{0{,}9992}$ \\
+M3b --- Xoay cổng nguồn & Mở $40$ kết nối đồng thời từ \texttt{127.0.0.1} tới WebTunnel & Chiếm toàn bộ $40/40$ phiên & Giữ sống $\mathbf{16/40}$ (trần $16$/IP); đóng ngay $\mathbf{24/40}$ \\
+\midrule
+\multicolumn{4}{c}{\textbf{Phần B --- M4: Vi đo lường thuần Go tầng dữ liệu đa Relay ($N=5$ lần lặp)}} \\
+\midrule
+\textbf{Phép đo vi mô} & \textbf{Thông số khối / luồng} & \textbf{Mean $\pm$ SD (Median)} & \textbf{Min .. Max và cấp phát bộ nhớ} \\
+\midrule
+Mã hóa/giải mã RS \texttt{GF(256)} & $64$~KiB, $k=8, r=4$, bảng $64$~KiB + HMAC, mất 4 mảnh & $\mathbf{1{,}410 \pm 0{,}084}$~ms ($1{,}376$~ms) & $1{,}367..1{,}560$~ms; $244.465$~B/op ($217$ allocs; 95\% CI $[1{,}307;\; 1{,}514]$) \\
+Phân bổ công bằng max-min & 8 luồng truyền đồng thời & $\mathbf{865{,}9 \pm 4{,}0}$~ns ($863{,}9$~ns) & $862{,}6..871{,}7$~ns; $280$~B/op ($5$ allocs) \\
+Lập lịch gửi khối Adaptive-FEC & $16$~KiB, $k=8$, phân bổ + MARS & $\mathbf{146{,}96 \pm 0{,}89}$~$\mu$s ($147{,}05$~$\mu$s) & $145{,}94..147{,}98$~$\mu$s; $49.404$~B/op ($135$ allocs) \\
+\midrule
+\multicolumn{4}{c}{\textbf{Phần C --- M5: Khử mất gói giả (\texttt{M5a}), Hồi quy MARS (\texttt{M5b}) \& Bắt tay Lai PAKE (\texttt{M5c})}} \\
+\midrule
+\textbf{Thử nghiệm} & \textbf{Kịch bản đối chứng} & \textbf{Baseline / Cổ điển} & \textbf{CROC\_ADVANCED} \\
+\midrule
+M5a --- Phantom Loss (microbench) & Nhanh $5$~ms vs chậm $60$~ms, $40$ khối sạch + $10$ rớt thật & Ghi nhận ngay: $\text{PLR}_{\text{slow}}=\mathbf{100\%}$, BW $=0$, \texttt{cwnd}=$2$ & Trì hoãn mảnh muộn: $\text{PLR}_{\text{slow}}=\mathbf{0\%}$, BW $=65{,}99$~KiB/s, $\text{cwnd}=12$, xả $\mathbf{10/10}$ rớt thật \\
+M5b --- MARS Slope & Noise $[0{,}50; 0{,}68; 0{,}47; 0{,}55]$; Ramp $[0{,}50..0{,}92]$ & Độ lệch bước đơn đỉnh $+0{,}1800 > 0{,}10$ & Hồi quy trọng số nén noise về $\mathbf{-0{,}0057}$; bắt ramp ở $\mathbf{+0{,}1335} > 0{,}10$ \\
+M5b --- Kẹp Spike BW & $991{,}7$~KiB/s gặp đột biến $10\times$ & Vọt trực tiếp theo spike giả & Kẹp ngưỡng $1{,}30\times$: đạt $\mathbf{1.066{,}0}$~KiB/s ($1{,}075\times$) \\
+M5c --- CPace + ML-KEM & $20$ phiên \texttt{CPace+ML-KEM-768} vs \texttt{CPace X25519} & CPace cổ điển: $0{,}683$~ms (\texttt{p50} $0{,}640$, \texttt{p95} $0{,}872$~ms); $64$~B & Lai PQ: $\mathbf{1{,}143}$~ms (\texttt{p50} $1{,}115$, \texttt{p95} $1{,}306$~ms); $2.370$~B ($+0$~B vé DDR) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Kết quả thực nghiệm Lưới đa Relay và Đối sánh mạng (M1--M5, \texttt{tc netem} \& \texttt{croc})}
+
+Bảng~\ref{tab:h2_m1}, Hình~\ref{fig:m1_chart}, Bảng~\ref{tab:netem_croc}, Hình~\ref{fig:byzantine_roc} và Bảng~\ref{tab:h2_m2m4} tóm tắt kết quả chạy trên 5 hạt giống độc lập (\texttt{20261212..20261216}), thực nghiệm mạng nhân Linux \texttt{tc netem} và đối sánh CLI đầu cuối ($N=10$):
+
+\begin{itemize}
+  \item \textbf{Tách bạch đóng góp FEC và Đa đường qua ma trận 4 cấu hình (M1):} Mọi mảnh kể cả mảnh bị đánh rơi đều đi qua hàng đợi định hình $512$~B + đường hầm TLS loopback thật trước khi hủy sau nhận, cấu hình C3 và C4 đều phát mảnh song song trên 3 Relay để cân bằng đồng thời hóa, cấu hình 1-Relay dùng quay số lạnh thực khi chuyển dự phòng, ARQ chỉ gửi lại đúng mảnh thiếu và khoảng tin cậy 95\% được tính theo phân phối Student-$t$ trên 5 hạt giống ($\text{df}=4$). Lưu ý bộ tiêm lỗi ở M1 mô phỏng mất mảnh tầng ứng dụng trên WebTunnel loopback (không gồm HoL TCP kernel); trên TCP thật, mất gói IP biến thành trễ/HoL chứ không trực tiếp làm mất mảnh bên trong luồng. Ngoài ra, cả 4 cấu hình chia sẻ chung tổng băng thông thô trên dây $3$~MiB/s (tức cấu hình có FEC chịu thêm chi phí phụ trội parity $r/k \approx 25\%$ ở $10\%$ mất gói). Kết quả cho thấy: (i) ở 0\% mất gói, rải đa đường C3/C4 cắt độ trễ khối từ $23{,}92\text{--}24{,}07$~ms xuống $\mathbf{8{,}53\text{--}8{,}80}$~ms ($2{,}7\times$); (ii) ở mất mảnh 10\% i.i.d., bật FEC trên 1 Relay (C1 $\rightarrow$ C2) nâng khôi phục lượt đầu từ $15{,}33\%$ lên $\mathbf{87{,}33\%}$, còn kết hợp cả 3 Relay + Adaptive-FEC (C4 vs C3) nâng từ $18{,}67\%$ lên $\mathbf{91{,}33\% \pm 3{,}80\%}$ ($\mathbf{100{,}00\%}$ chung cuộc ARQ) đồng thời cắt độ trễ trung bình từ $55{,}10$~ms xuống $\mathbf{20{,}26}$~ms (p50 từ $57{,}02 \rightarrow 16{,}67$~ms). Dưới burst Gilbert-Elliott 10\%, C4 đạt $\mathbf{75{,}33\%}$ lượt đầu / $\mathbf{96{,}67\%}$ chung cuộc so với $50{,}67\%$ (C3) và $57{,}33\%$ (C1). Khi đánh sập $1/3$ Relay + 2\% i.i.d., C4 vẫn giữ $\mathbf{92{,}00\%}$ lượt đầu / $\mathbf{100{,}00\%}$ chung cuộc.
+  \item \textbf{Thực nghiệm kernel \texttt{tc netem} và đối sánh E2E $N=10$ lượt cạnh \texttt{schollz/croc 11.6.4} (Bảng~\ref{tab:netem_croc}):} Trên namespace Linux không đặc quyền \texttt{unshare -Urn} với trần băng thông $24$~Mbps, RTT bất đối xứng ($10/60/15$~ms, hạn chót $85$~ms) và mất gói IP thật 0--10\%, cả 4 chế độ khối $32$~KiB đều khôi phục toàn vẹn 100\% cả $24$ khối. Trên đường nhanh đơn $10$~ms, \texttt{1-Relay Adaptive-FEC} đạt $11{,}68 \rightarrow 7{,}71$~Mbps ($100{,}0\%$ kịp hạn chót tại 10\% mất IP), còn \texttt{3-Relay Adaptive-FEC} (\texttt{MDTP/FLUID}) đạt trung vị $25{,}45\text{--}43{,}48$~ms và $95{,}8\%$ kịp hạn chót tại $10\%$ mất IP (song thông lượng thô $3{,}02$~Mbps thấp hơn $1$-Relay nhanh do gánh đường $60$~ms và phụ trội parity trên TCP). Ở Phần~B đối chiếu trực tiếp hai tiến trình CLI trên \texttt{/dev/shm} qua $N=10$ lượt độc lập cho mỗi ô trên cả đường $10$~ms lẫn $60$~ms (cùng cỡ $512$~KiB \& $2$~MiB, tách pha khởi tạo khỏi pha truyền dữ liệu và chia sẻ cùng trần $24$~Mbps): trên cùng đường nhanh \texttt{croc-10ms}, \texttt{schollz/croc 11.6.4} khởi tạo rất nhanh ($19\text{--}21$~ms vì không chạy PBKDF2 600k/ML-KEM/SPKI) và thắng có ý nghĩa thống kê tổng thời gian E2E của \texttt{3R-Asym} trên toàn bộ $6/6$ ô (kiểm định Welch $p \le 0{,}0003$), đồng thời ở pha truyền thuần $2$~MiB thì \texttt{3R-Asym} chỉ tiệm cận \texttt{croc-10ms} ($2.068$ vs $1.945$~ms @ 0\%, $p=0{,}1237$; $3.957$ vs $3.050$~ms @ 10\%, $p=0{,}0605$). Điều này cho thấy phần lớn lợi thế của \texttt{3R-Asym} khi đối chiếu với \texttt{croc-60ms} ($3.408\text{--}4.705$~ms trên $2$~MiB) bắt nguồn từ sự hiện diện của đường nhanh $10$~ms trong cụm bất đối xứng; tuy nhiên \texttt{3R-Asym} đạt độ ổn định $60/60$ ($100\%$) trong khi các cấu hình đơn đường hoặc đối xứng chậm gặp $1$--$2/10$ lượt quá hạn $45$~s (\texttt{1R-10ms} $8/10$ @ $512$~KiB/$10\%$, \texttt{1R-60ms} $9/10$ @ $2$~MiB/$0\%$, \texttt{3R-Sym60ms} $9/10$ @ $2$~MiB/$10\%$).
+  \item \textbf{Chọn đường chống tương quan, ROC thuần EWMA out-of-sample và microbenchmark (M2--M5):} Trên 5 hạt giống $\times 1.000$ chu kỳ, bộ chọn \texttt{min-RTT} sập kép $39{,}78 \pm 1{,}55\%$ (do hai trạm chung AS được gán $\rho=1{,}00$), trong khi chọn đường chống tương quan đạt khả dụng kép $\mathbf{96{,}68 \pm 0{,}57\%}$ (Seed 95\% CI $[95{,}98;\; 97{,}38\%]$). Phép quét ngưỡng Byzantine $z_{\text{thr}} \in [0{,}05;\; 1{,}15]$ (cô lập nhánh EWMA) trước 6 hồ sơ tấn công $22\text{--}62\%$ và hàng đợi $G/G/1/K$ cho \textbf{$\text{AUC}=\mathbf{0{,}9995}$} (Hình~\ref{fig:byzantine_roc}); tại $z_{\text{thr}}=0{,}38$, tập 5 hạt giống hiệu chỉnh đạt $\text{TPR}=\mathbf{83{,}00 \pm 0{,}75\%}$ ($[82{,}07;\; 83{,}93\%]$) và $\mathbf{FPR=0{,}00\%}$ ($0/600$ báo động giả), còn kiểm chứng \emph{out-of-sample} trên 5 hạt giống mới độc lập (\texttt{20261217..20261221}) đạt $\text{TPR}=\mathbf{83{,}33\%}$, $\text{FPR}=\mathbf{0{,}00\%}$ và $\text{AUC}=\mathbf{0{,}9992}$ (lưu ý $17\%$ kẻ tấn công tinh vi mức nhẹ hoặc báo $q$ khớp goodput vẫn lọt qua). Các vi đo lường ghi nhận giải mã RS \texttt{GF(256)} $64$~KiB mất $\mathbf{1{,}410 \pm 0{,}084}$~ms, phân bổ max-min $865{,}9$~ns, lập lịch gửi khối $146{,}96\;\mu$s; \texttt{M5a} giữ $\text{PLR}_{\text{slow}}=0\%$, BW $65{,}99$~KiB/s, $\text{cwnd}=12$ và bắt $10/10$ rơi thật; còn bắt tay lai PAKE (\emph{CPace-inspired} + \texttt{ML-KEM-768}) mất $\mathbf{1{,}143}$~ms ($+0{,}460$~ms so với cổ điển $0{,}683$~ms; $2.370$~B trên dây và $+0$~B vé DDR).
+\end{itemize}
+
+\subsection{Thực nghiệm cụm phân tán 6 máy ảo KVM/libvirt (\texttt{VM-E1}--\texttt{VM-E4})}
+
+Để kiểm chứng toàn hệ thống qua nhiều nhân Linux độc lập và lưu lượng trên cầu mạng ảo, chúng tôi dựng cụm $6$ máy ảo Ubuntu~24.04 (\texttt{KVM/libvirt}, giao thức cầu nối \texttt{virbr0}): $1$ máy hạ tầng (máy chủ Worker KV HTTPS TLS~1.3 xác thực Bearer/tự thu hồi + trạm chuyển tiếp \texttt{schollz/croc 11.6.4}), $3$ máy Relay độc lập, $1$ máy gửi và $1$ máy nhận. Các kịch bản \texttt{tc netem} gắn bộ lọc \texttt{HTB} trần chung $24$~Mbps trên hai đầu cuối kết hợp quy tắc theo cổng dịch vụ để không nhiễu lưu lượng điều khiển SSH, và các lượt đối chứng \texttt{schollz/croc} đều ép đi qua trạm chuyển tiếp (đã xác thực không có đường tắt LAN trên PCAP). Bảng~\ref{tab:vmlab_e1e3e4} và Bảng~\ref{tab:vmlab_e2} tổng hợp $242$ lượt truyền hoàn chỉnh trên cụm $6$ máy ảo:
+
+\begin{table*}[t]
+\centering
+\caption{Kết quả cụm $6$ máy ảo KVM: mở rộng dòng chảy \& Peak RSS (\texttt{VM-E1}, $N=3$), chịu lỗi trực tiếp (\texttt{VM-E3}, $N=5$) và kiểm toán PCAP \texttt{virbr0} (\texttt{VM-E4})}
+\label{tab:vmlab_e1e3e4}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{>{\hsize=1.20\hsize}Y >{\hsize=0.55\hsize\centering\arraybackslash}X >{\hsize=0.85\hsize\centering\arraybackslash}X >{\hsize=0.85\hsize\centering\arraybackslash}X >{\hsize=1.55\hsize}Y}
+\toprule
+\multicolumn{5}{c}{\textbf{Phần A --- \texttt{VM-E1}: Truyền dòng chảy $512$~KiB--$25$~MiB trên cầu \texttt{virbr0} (bật định hình $512$~B, lai \texttt{PQ+SPKI}, tự thu hồi DDR)}} \\
+\midrule
+\textbf{Cỡ tệp thử nghiệm} & \textbf{Đạt (SHA)} & \textbf{E2E ($\text{Mean} \pm \text{SD}$, ms)} & \textbf{Tx (ms) / Goodput} & \textbf{Peak RSS Gửi / Nhận (MiB) \& Thu hồi} \\
+\midrule
+$512$~KiB ($3$ lượt) & $3/3$ & $982{,}65 \pm 4{,}26$ & $631{,}38$ / $6{,}64$~Mbps & $13{,}54$ / $\mathbf{12{,}79}$~MiB; thu hồi DDR xác nhận \texttt{404} \\
+$2$~MiB ($3$ lượt) & $3/3$ & $1.452{,}41 \pm 72{,}38$ & $1.092{,}40$ / $15{,}40$~Mbps & $15{,}08$ / $\mathbf{13{,}75}$~MiB; thu hồi DDR xác nhận \texttt{404} \\
+$10$~MiB ($3$ lượt) & $3/3$ & $4.047{,}66 \pm 42{,}29$ & $3.650{,}43$ / $22{,}98$~Mbps & $17{,}85$ / $\mathbf{14{,}19}$~MiB; thu hồi DDR xác nhận \texttt{404} \\
+$25$~MiB ($3$ lượt) & $3/3$ & $8.852{,}16 \pm 32{,}18$ & $8.434{,}66$ / $\mathbf{24{,}86}$~Mbps & $21{,}81$ / $\mathbf{14{,}12}$~MiB ($O(1)$ bên nhận qua $50\times$ cỡ) \\
+\midrule
+\multicolumn{5}{c}{\textbf{Phần B --- \texttt{VM-E3}: Đánh sập \texttt{SIGKILL} và hố đen \texttt{iptables DROP} giữa phiên ($10$~MiB, RTT $10/20/15$~ms, mất $2\%$, $N=5$)}} \\
+\midrule
+\textbf{Kịch bản sự cố} & \textbf{Đạt (Wilson)} & \textbf{E2E ($\text{Mean} \pm \text{SD}$, ms)} & \textbf{Pha truyền (ms)} & \textbf{Hành vi chuyển mạch quan sát} \\
+\midrule
+3-Relay khỏe mạnh (nền) & $\mathbf{5/5}$ ($100{,}0\%$) & $6.880{,}83 \pm 1.203{,}84$ & $6.357{,}93 \pm 1.135{,}36$ & Wilson 95\% CI $[56{,}55;\; 100{,}0]\%$; truyền trọn 3 đường \\
+\texttt{SIGKILL} Relay 1 ($t+2$~s) & $\mathbf{5/5}$ ($100{,}0\%$) & $13.639{,}14 \pm 1.013{,}42$ & $13.154{,}83 \pm 1.009{,}43$ & Wilson $[56{,}55;\; 100{,}0]\%$; tự bù qua 2 Relay còn lại \\
+Hố đen \texttt{DROP} Relay 1 ($t+2$~s) & $\mathbf{5/5}$ ($100{,}0\%$) & $14.895{,}14 \pm 2.206{,}23$ & $14.159{,}33 \pm 2.020{,}93$ & Chỉ trễ hơn \texttt{SIGKILL} $1{,}26$~s nhờ giới hạn quay số lại \\
+\texttt{croc 11.6.4} sập Relay ($t+1{,}2$~s) & $\mathbf{0/5}$ ($0{,}0\%$) & $1.687{,}69 \pm 476{,}76$ & $1.639{,}89 \pm 476{,}96$ & Wilson $[0{,}0;\; 43{,}45]\%$; ngắt phiên ngay khi mất Relay \\
+\midrule
+\multicolumn{5}{c}{\textbf{Phần C --- \texttt{VM-E4}: Kiểm toán \texttt{tshark} trên \texttt{virbr0} ($2$~MiB tên tệp nhạy cảm, RTT $10/60/15$~ms, $24$~Mbps)}} \\
+\midrule
+\textbf{Chế độ định hình} & \textbf{TLS 1.3 / Rò rỉ} & \textbf{Số bản ghi App Data} & \textbf{Phân bố độ dài (B)} & \textbf{Tỷ lệ $529$~B \& Tương quan 3 luồng} \\
+\midrule
+Bật ô $512$~B (định hình) & $4/4$ / $\mathbf{0}$~byte & $11.050$ ($2{,}596$~s) & $528{,}19 \pm 18{,}71$ (IQR $529..529$) & Mode $529$~B đạt $\mathbf{99{,}78\%}$ ($11.026/11.050$); chồng lấn $\mathbf{0{,}9168}$ \\
+Tắt định hình ô & $4/4$ / $\mathbf{0}$~byte & $1.112$ ($2{,}435$~s) & $4.788{,}25 \pm 7.233{,}28$ (med $86$) & Mode $86$~B ($26{,}62\%$), max $16.401$~B; chồng lấn $\mathbf{0{,}9114}$ \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Thực nghiệm \texttt{VM-E2}: Đối sánh WAN \texttt{tc netem} trên $6$ máy ảo KVM (trần chung $24$~Mbps HTB, $N=5$ lượt/ô, E2E $\text{Mean}\pm\text{SD}$ ms)}
+\label{tab:vmlab_e2}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabularx}{\textwidth}{>{\hsize=0.72\hsize}Y >{\hsize=1.10\hsize\centering\arraybackslash}X >{\hsize=0.88\hsize\centering\arraybackslash}X >{\hsize=1.22\hsize\centering\arraybackslash}X >{\hsize=0.92\hsize\centering\arraybackslash}X >{\hsize=0.96\hsize\centering\arraybackslash}X >{\hsize=1.20\hsize\centering\arraybackslash}X}
+\toprule
+\textbf{Cỡ \& Mất} & \textbf{CROC 1R-$10$ms} \newline \scriptsize(Bật / Tắt định hình) & \textbf{1R-$60$ms} \newline \scriptsize(Bật định hình) & \textbf{3R-Asym ($10/60/15$)} \newline \scriptsize(Bật / Tx / Tắt; Mbps) & \textbf{\texttt{croc}-$10$ms} \newline \scriptsize(E2E / Mbps) & \textbf{\texttt{croc}-$60$ms} \newline \scriptsize(E2E / Mbps) & \textbf{Welch $p$ (\texttt{3R-Bật} vs \texttt{c10}/\texttt{c60}, E2E; Tx)} \\
+\midrule
+$2$~M @ $0\%$ & $2.302\pm 12$ / $1.914\pm 43$ & $3.000\pm 48$ & $2.622\pm 122$ ($1.982$; Tắt $2.457$; $8{,}49$) & $\mathbf{1.275\pm 17}$ ($13{,}69$) & $2.355\pm 44$ ($7{,}26$) & $0{,}0000$/$0{,}0058$; \newline $0{,}0001$/$\mathbf{0{,}0021}$ \\
+\addlinespace[2pt]
+$2$~M @ $2\%$ & $2.669\pm 127$ / $2.229\pm 198$ & $7.136\pm 2.276$ & $2.801\pm 152$ ($2.175$; Tắt $2.563$; $7{,}75$) & $\mathbf{1.608\pm 452}$ ($11{,}38$) & $3.414\pm 899$ ($5{,}25$) & $0{,}0027$/$0{,}2037$; \newline $0{,}0356$/$\mathbf{0{,}0401}$ \\
+\addlinespace[2pt]
+$2$~M @ $5\%$ & $4.000\pm 466$ / $3.551\pm 557$ & $18.253\pm 4.073$ & $4.135\pm 578$ ($3.261$; Tắt $4.803$; $5{,}20$) & $\mathbf{2.348\pm 559}$ ($7{,}69$) & $4.791\pm 1.181$ ($3{,}73$) & $0{,}0011$/$0{,}3083$; \newline $0{,}0166$/$\mathbf{0{,}0458}$ \\
+\addlinespace[2pt]
+$2$~M @ $10\%$ & $6.090\pm 997$ / $5.550\pm 761^*$ & $38.486\pm 8.982$ & $10.918\pm 6.024$ ($9.828$; Tắt $8.487$; $2{,}11$) & $\mathbf{3.200\pm 1.334}$ ($5{,}97$) & $8.203\pm 2.274$ ($2{,}18$) & $0{,}0441$/$0{,}3880$; \newline $0{,}0624$/$0{,}5777$ \\
+\addlinespace[2pt]
+$10$~M @ $0\%$ & $7.117\pm 111$ / $5.002\pm 51$ & $7.731\pm 71$ & $7.861\pm 981$ ($7.211$; Tắt $6.898$; $11{,}81$) & $\mathbf{4.283\pm 9}$ ($19{,}79$) & $5.334\pm 19$ ($15{,}86$) & $0{,}0012$/$0{,}0045$; \newline $0{,}0025$/$0{,}0117$ \\
+\addlinespace[2pt]
+$10$~M @ $2\%$ & $8.406\pm 522$ / $8.089\pm 694$ & $47.114\pm 11.502$ & $9.755\pm 2.280$ ($9.078$; Tắt $11.118$; $9{,}61$) & $\mathbf{4.617\pm 579}$ ($18{,}55$) & $13.846\pm 6.008$ ($6{,}84$) & $0{,}0060$/$0{,}2124$; \newline $0{,}0086$/$0{,}1591$ \\
+\bottomrule
+\multicolumn{7}{l}{\scriptsize $^*$Toàn bộ ô đạt $5/5$ ($100\%$) toàn vẹn SHA-256 trong giới hạn $60$~s ($2$~MiB) / $90$~s ($10$~MiB), riêng \texttt{1R-10ms} (tắt định hình) tại $2$~M @ $10\%$ đạt $4/5$.}
+\end{tabularx}
+\end{table*}
+
+\begin{itemize}
+  \item \textbf{Bộ nhớ dòng chảy và khả năng mở rộng (\texttt{VM-E1}):} Trên cả bốn mức kích thước ($512$~KiB--$25$~MiB), $12/12$ lượt truyền đều khớp SHA-256 và tự thu hồi vé DDR ngay sau gia nhập. Peak RSS của tiến trình nhận duy trì gần như hằng số ($12{,}79 \rightarrow 14{,}12$~MiB) khi dung lượng tệp tăng $50\times$, còn goodput đạt $\mathbf{24{,}86 \pm 0{,}09}$~Mbps tại $25$~MiB nhờ cơ chế đọc/ghi từng khối theo cửa sổ trượt.
+  \item \textbf{Chuyển mạch sống khi Relay sập hoặc rơi vào hố đen (\texttt{VM-E3}):} Khi máy trạm Relay~1 bị ngắt đột ngột (\texttt{SIGKILL}) hoặc chặn gói hoàn toàn ở cả hai chiều (\texttt{iptables DROP}) ngay tại giây thứ $2$ của phiên truyền $10$~MiB dưới $2\%$ mất gói, CROC\_ADVANCED vẫn hoàn tất $\mathbf{5/5}$ lượt cho cả hai kịch bản ($13{,}64$~s và $14{,}90$~s so với $6{,}88$~s khi khỏe mạnh), nhờ tách biệt timeout khối mơ hồ khỏi bộ đếm ngoại tuyến Relay và phát khung điều khiển song song có giới hạn quay số lại; ngược lại \texttt{schollz/croc 11.6.4} ngắt hẳn ($\mathbf{0/5}$) ngay khi Relay bị tắt.
+  \item \textbf{Đối sánh WAN đa máy ảo và cái giá của định hình $512$~B (\texttt{VM-E2} \& \texttt{VM-E4}):} Trên đường $2$~MiB không mất gói, bật định hình ô $512$~B làm tăng thời gian tổng thêm $18{,}9\%$ ở 1-Relay ($1{,}91 \rightarrow 2{,}30$~s) và $6{,}7\%$ ở 3-Relay ($2{,}46 \rightarrow 2{,}62$~s); trên $10$~MiB tăng tương ứng $42{,}3\%$ và $14{,}0\%$. Bắt gói \texttt{tshark} trên cầu \texttt{virbr0} xác nhận $0$~byte rò rỉ tên tệp nhạy cảm hay tải rõ, $4/4$ đầu cuối dùng TLS~1.3 và $\mathbf{99{,}78\%}$ bản ghi dữ liệu ứng dụng khớp chính xác $529$~B ($512$~B ô + $17$~B tiêu đề/thẻ TLS~1.3) khi bật định hình, nhưng cũng đo được độ chồng lấn thời gian giữa $3$ luồng Relay là $\mathbf{0{,}9168}$. Khi mất gói $2\text{--}5\%$ trên $2$~MiB, pha truyền \texttt{3R-Asym} vượt \texttt{croc-60ms} có ý nghĩa thống kê ($p_{\text{tx}} \le 0{,}0458$) và trên $10$~MiB @ $2\%$ đạt trung bình $9{,}75$~s so với $13{,}85$~s của \texttt{croc-60ms} ($47{,}11$~s trên \texttt{1R-Slow}); tuy nhiên trên cùng đường nhanh $10$~ms, \texttt{croc-10ms} vẫn nhanh hơn ở cả $6/6$ điều kiện đo ($p \le 0{,}0441$), còn ở mức mất gói TCP $10\%$ trên $2$~MiB thì \texttt{3R-Asym} ($10{,}92$~s) chịu nhiễu lớn hơn do HoL TCP đa luồng cộng phụ trội parity.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Tổng hợp 5 trục rủi ro hiệu lực khoa học (\emph{Threats to Validity}) và biện pháp giảm nhẹ}
+\label{tab:threats}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\hsize=0.95\hsize}Y >{\hsize=0.45\hsize\centering\arraybackslash}X >{\hsize=1.60\hsize}Y}
+\toprule
+\textbf{Nguy cơ hiệu lực} & \textbf{Mức độ} & \textbf{Biện pháp giảm nhẹ đã triển khai \& Giới hạn còn lại} \\
+\midrule
+Môi trường lab vs WAN thực địa & Trung bình & Đã mở rộng từ \texttt{unshare -Urn} lên cụm $6$ máy ảo KVM/libvirt ($512$~KiB--$25$~MiB, $24$~Mbps HTB, sập/hố đen thật, PCAP \texttt{virbr0}); tuy nhiên $6$ VM vẫn chạy trên cùng một cầu nối vật lý (khối $10$~MiB giới hạn ở $0\text{--}2\%$ sau sự cố kernel máy chủ) và chưa đo LTE/5G hay BGP đa nhà mạng. \\
+\midrule
+Ranh giới mật khẩu DDR \& Kháng lượng tử & Trung bình & PAKE \emph{CPace-inspired} ($5\times 51$-bit, giới hạn $4$ thử sai) ngăn dò ngoại tuyến trên Relay và \texttt{ML-KEM-768} bảo vệ \emph{Harvest Now, Decrypt Later} cho khóa phiên; tuy nhiên vé DDR ngoài dùng PBKDF2 600k muối cố định nên vẫn cần mật khẩu tự sinh $\ge 128$~bit và \emph{CPace-inspired} Curve25519 không chống đối thủ lượng tử phá logarit rời rạc trực tuyến ngay lúc bắt tay. \\
+\midrule
+Giới hạn xóa bộ nhớ của Go runtime/GC & Trung bình & Dùng hàng rào chống tối ưu hóa xóa bộ nhớ, ghi đè thanh ghi 5~limb của \emph{CPace-inspired} và truyền mảng byte tránh bản sao dư thừa; tuy nhiên các đối tượng khóa nội bộ trong thư viện chuẩn Go không lộ vùng nhớ để xóa trước chu kỳ thu gom rác (GC). \\
+\midrule
+Vân tay TLS, Phân loại \& Tương quan đa luồng & Trung bình--Cao & Máy chủ WebTunnel khớp \texttt{JA3S}/\texttt{JA4S}, ALPN và TLS Alert với \texttt{nginx/1.30.6} trước máy quét đơn giản; tuy nhiên \texttt{ClientHello} Go chuẩn ($231\text{--}258$~B) khác trình duyệt nếu thiếu \texttt{uTLS}, bản ghi cố định $529$~B trên dây ($99{,}78\%$ đo ở \texttt{virbr0}) bị bộ phân loại 5-fold phân biệt khỏi tải tĩnh NGINX ($\text{AUC}=1{,}0$), và $3$ luồng song song tới $3$ Relay đạt độ chồng lấn thời gian $0{,}9168$ tạo bề mặt tương quan kiểu \emph{MUFFLER}~\cite{seo2025muffler}. \\
+\midrule
+Phạm vi chống phát lại \& Ngưỡng Byzantine & Thấp & Bộ nhớ chống phát lại cố định $O(1)$ qua hai cửa sổ bit trượt $1.024$~bit (mã hóa \& giải mã) và cắt tỉa hàng đợi theo cửa sổ, chỉ tồn tại trong RAM tiến trình đơn phiên. Đối thủ gray-hole cực nhẹ ($d_i < 0{,}25$) không kích hoạt cách ly nhưng bị điều chỉnh trọng số giảm lưu lượng. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Đánh giá hiệu lực và giới hạn (Threats to Validity)}
+
+\textbf{Hiệu lực ngoại tại (External Validity):} Thực nghiệm \texttt{tc netem} trên cả \texttt{unshare -Urn} lẫn cụm $6$ máy ảo KVM độc lập ($6$ nhân Linux riêng qua \texttt{virbr0}, trần HTB $24$~Mbps, kích thước $512$~KiB--$25$~MiB) giúp tái lập được mất gói tầng IP, độ trễ bất đối xứng và kịch bản ngắt/hố đen Relay trực tiếp, nhưng vẫn cùng chia sẻ một máy chủ vật lý nên chưa phản ánh nhiễu định tuyến liên mạng (BGP), bộ đệm biến thiên của mạng di động LTE/5G thực địa và lưu lượng chéo từ nhiều người dùng đồng thời (phép đo $10$~MiB trên \texttt{VM-E2} dừng ở mức $0\text{--}2\%$ mất gói do sự cố kernel của máy chủ trong quá trình thử nghiệm). Trong phép đối chiếu với \texttt{schollz/croc 11.6.4}, chúng tôi chủ động giữ minh bạch chi phí khởi tạo ($\approx 0{,}38\text{--}1{,}53$~s trên cụm VM) của DDR + PBKDF2 600k + ML-KEM-768 khiến hệ thống gốc nhanh hơn về tổng thời gian E2E khi dùng cùng đường nhanh $10$~ms, còn \texttt{3R-Asym} phát huy lợi thế khi né đường chậm $60$~ms ($2\text{--}5\%$ mất gói) và duy trì hoàn tất $5/5$ khi một trạm trung chuyển gặp sự cố.
+
+\textbf{Hiệu lực cấu trúc và an toàn (Construct \& Security Validity):} Thử nghiệm bắt gói \texttt{tshark} trên loopback lẫn \texttt{virbr0} chỉ ra một đánh đổi thực tế: ép ô đồng nhất $512$~B ngăn rò rỉ kích thước thông điệp ứng dụng bên trong đường hầm ($\text{MI}=0{,}0000$~bit ở vé và $99{,}78\%$ bản ghi $529$~B trên dây), nhưng chính sự đồng nhất đó khiến bộ phân loại thống kê 5-fold phân biệt được luồng đường hầm với tải tệp tĩnh NGINX ($\text{AUC}=1{,}0$), đồng thời phân luồng song song qua $3$ Relay cho độ chồng lấn $0{,}9168$. Về mật mã, các đối tượng khóa nội bộ trong thư viện chuẩn Go không cho phép xóa vùng nhớ trước chu kỳ thu gom rác (GC). Toàn bộ năm trục rủi ro và biện pháp giảm nhẹ được hệ thống hóa tại Bảng~\ref{tab:threats}.

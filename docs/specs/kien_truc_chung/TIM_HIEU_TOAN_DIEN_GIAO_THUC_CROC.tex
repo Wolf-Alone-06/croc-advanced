@@ -1,0 +1,2572 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ==============================================================================
+% GÓI ĐỊNH DẠNG NGÔN NGỮ VÀ PHÔNG CHỮ TIẾNG VIỆT
+% ==============================================================================
+\usepackage[utf8]{vietnam}
+\AtBeginDocument{
+  \renewcommand{\contentsname}{\texorpdfstring{Mục Lục}{Muc Luc}}
+  \renewcommand{\listtablename}{\texorpdfstring{Danh Sách Bảng}{Danh Sach Bang}}
+  \renewcommand{\listfigurename}{\texorpdfstring{Danh Sách Hình Vẽ}{Danh Sach Hinh Ve}}
+  \def\textasciigrave{\char96\relax} % Triệt tiêu hoàn toàn font bitmap PK khi xử lý backtick trong Verbatim
+}
+\usepackage{mathptmx} % Phông chữ Times chuẩn học thuật (Đồng bộ 100% với main.tex / main.pdf)
+\usepackage[a4paper,top=25mm,bottom=25mm,left=30mm,right=20mm,headheight=15pt]{geometry}
+
+% ==============================================================================
+% GÓI TOÁN HỌC VÀ KÝ HIỆU
+% ==============================================================================
+\usepackage{amsmath,amssymb,amsfonts}
+
+% ==============================================================================
+% GÓI GIÃN DÒNG VÀ ĐỊNH DẠNG ĐOẠN VĂN
+% ==============================================================================
+\usepackage{setspace}
+\onehalfspacing % Giãn dòng 1.5 tiêu chuẩn luận văn/tiểu luận
+
+\usepackage{indentfirst}
+\setlength{\parindent}{1.27cm} % Thụt đầu dòng 1.27cm
+\setlength{\parskip}{6pt}      % Khoảng cách giữa các đoạn văn
+
+% ==============================================================================
+% GÓI BẢNG BIỂU VÀ ĐỒ HỌA
+% ==============================================================================
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{caption}
+\captionsetup[table]{font=small,labelfont=bf,skip=6pt}
+\captionsetup[figure]{font=small,labelfont=bf,skip=6pt}
+\hbadness=10000
+\hfuzz=2pt
+
+% ==============================================================================
+% GÓI MÃ NGUỒN VÀ HỘP VĂN BẢN (FANCYVRB + TCOLORBOX)
+% ==============================================================================
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% ==============================================================================
+% GÓI ĐỒ HỌA VECTOR TIKZ CHUYÊN NGHIỆP CHUẨN IEEE/ACM
+% ==============================================================================
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,calc,fit,backgrounds}
+
+% ==============================================================================
+% BẢNG MÀU CHUẨN OVERLEAF / MAIN.TEX
+% ==============================================================================
+\definecolor{primaryblue}{RGB}{16, 44, 87}
+\definecolor{accentblue}{RGB}{41, 128, 185}
+\definecolor{lightbg}{RGB}{245, 247, 250}
+\definecolor{softgreen}{RGB}{39, 174, 96}
+\definecolor{softred}{RGB}{192, 57, 43}
+\definecolor{softamber}{RGB}{211, 84, 0}
+\definecolor{darkslate}{RGB}{44, 62, 80}
+\definecolor{codebg}{RGB}{248, 249, 250}
+\definecolor{codeframe}{RGB}{200, 205, 210}
+
+\newtcolorbox{codebox}[2][]{
+    enhanced,
+    colback=codebg,
+    colframe=primaryblue,
+    arc=2mm,
+    boxrule=0.8pt,
+    title={\small\textbf{#2}},
+    coltitle=white,
+    attach boxed title to top left={yshift=-2mm,xshift=4mm},
+    boxed title style={colback=primaryblue,arc=1mm,boxrule=0pt},
+    breakable,
+    left=3mm,right=3mm,top=3mm,bottom=3mm,
+    #1
+}
+
+\newtcolorbox{infobox}[2][]{
+    enhanced,
+    colback=blue!3!white,
+    colframe=primaryblue!80!black,
+    arc=2mm,
+    boxrule=0.8pt,
+    title={\small\textbf{#2}},
+    coltitle=white,
+    attach boxed title to top left={yshift=-2mm,xshift=4mm},
+    boxed title style={colback=primaryblue!80!black,arc=1mm,boxrule=0pt},
+    breakable,
+    left=3mm,right=3mm,top=3mm,bottom=3mm,
+    #1
+}
+
+% ==============================================================================
+% GÓI LIÊN KẾT VÀ TIÊU ĐỀ MỤC
+% ==============================================================================
+\usepackage[unicode=true]{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryblue,
+    citecolor=red!70!black,
+    urlcolor=accentblue,
+    pdftitle={Bản Khảo Cứu Toàn Diện và Đặc Tả Kỹ Thuật Giao Thức Croc},
+    pdfauthor={Dự án CROC_ADVANCED},
+    pdfsubject={Đặc tả Kỹ thuật Nền tảng Hệ thống P2P Swarming & Multi-Relay}
+}
+
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{primaryblue}\centering}
+  {\MakeUppercase{\chaptertitlename}\ \thechapter}{10pt}{\LARGE\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\bfseries\color{primaryblue}\large}
+  {\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\bfseries\color{primaryblue}\normalsize}
+  {\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\bfseries\normalsize}
+  {\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% ==============================================================================
+% GÓI TIÊU ĐỀ TRANG VÀ CHÂN TRANG (FANCYHDR)
+% ==============================================================================
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}Học phần: Nghiên cứu Mạng \& Giao thức P2P}
+\fancyhead[R]{\small\color{gray}Chuyên đề: Phân tích Toàn diện Giao thức Croc}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+\usepackage{tocbibind}
+
+\begin{document}
+% ------------------------------------------------------------------------------
+% TRANG BÌA CHÍNH THỨC CHUẨN ĐẠI HỌC QUỐC GIA HÀ NỘI / FIT - UET
+% ------------------------------------------------------------------------------
+\hypersetup{pageanchor=false}\begin{titlepage}
+    \begin{center}
+        \setstretch{1.15}
+        {\large\textbf{BỘ GIÁO DỤC VÀ ĐÀO TẠO — ĐẠI HỌC QUỐC GIA HÀ NỘI}}\\[4pt]
+        {\large\textbf{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}}\\[4pt]
+        {\textbf{KHOA CÔNG NGHỆ THÔNG TIN — FIT}}\\[14pt]
+        
+        \rule{\textwidth}{1.5pt}\\[20pt]
+        
+        {\large\textbf{BÁO CÁO ĐẶC TẢ KỸ THUẬT VÀ KHẢO CỨU NỀN TẢNG}}\\[8pt]
+        {\Large\textbf{GIAO THỨC TRUYỀN DỮ LIỆU ĐIỂM-ĐIỂM VÀ MẬT MÃ NHÓM}}\\[4pt]
+        {\large\textbf{(HỆ THỐNG CROC\_ADVANCED)}}\\[28pt]
+        
+        {\normalsize\textbf{ĐỀ TÀI:}}\\[12pt]
+        {\LARGE\textbf{\color{primaryblue}NGHIÊN CỨU TOÀN DIỆN GIAO THỨC TRUYỀN TỆP CROC, MẬT MÃ SPAKE2 VÀ THIẾT KẾ HỆ THỐNG CROC\_ADVANCED CHỊU LỖI ĐA RELAY}}\\[35pt]
+        
+        \vfill
+        
+        \begin{table}[h]
+            \centering
+            \setstretch{1.2}
+            \begin{tabular}{lll}
+                \textbf{Học phần nghiên cứu:} & \multicolumn{2}{l}{An toàn Mạng và Giao thức Phân tán} \\
+                \textbf{Dự án phát triển:} & \multicolumn{2}{l}{Hệ thống CROC\_ADVANCED (P2P Swarming \& Multi-Relay)} \\
+                \textbf{Tài liệu tham chiếu gốc:} & \multicolumn{2}{l}{\texttt{schollz/croc} (Zack Scholl, Ngôn ngữ Go)} \\
+                \textbf{Cấp độ kỹ thuật:} & \multicolumn{2}{l}{Chuyên sâu Mật mã Ứng dụng \& Hệ thống Phân tán} \\
+                \textbf{Trạng thái đặc tả:} & \multicolumn{2}{l}{Bản Hoàn Thiện Sản Xuất (Master Specification)} \\
+                \textbf{Đơn vị nghiên cứu:} & \multicolumn{2}{l}{Khoa Công nghệ Thông tin — Trường ĐH Công nghệ (UET)} \\
+            \end{tabular}
+        \end{table}
+        
+        \vfill
+        \rule{\textwidth}{1pt}\\[10pt]
+        {\large\textbf{Hà Nội, Năm 2026}}
+    \end{center}
+\end{titlepage}\hypersetup{pageanchor=true}
+
+% ------------------------------------------------------------------------------
+% LỜI CAM ĐOAN
+% ------------------------------------------------------------------------------
+\chapter*{Lời Cam Đoan}
+\addcontentsline{toc}{chapter}{Lời Cam Đoan}
+
+Tôi xin cam đoan rằng toàn bộ nội dung trong bản báo cáo đặc tả kỹ thuật và khảo cứu nền tảng này là công trình nghiên cứu nghiêm túc, độc lập và trung thực dưới sự định hướng học thuật của Giảng viên phụ trách.
+
+Mọi mô hình toán học (Trao đổi khóa xác thực bằng mật khẩu SPAKE2 trên đường cong Elliptic NIST P-256, Hàm dẫn xuất khóa HKDF-SHA256, Cây Merkle SHA-256 xác thực toàn vẹn khối dữ liệu 1 MB), kiến trúc đục lỗ NAT TCP đồng thời (RFC 793, RFC 5389) và phân tầng dữ liệu song song đa luồng được xây dựng dựa trên mã nguồn thực tế của dự án \texttt{schollz/croc} và các tiêu chuẩn bảo mật quốc tế IETF / NIST. Mọi tài liệu tham khảo và trích dẫn đều được ghi nhận đầy đủ, minh bạch theo quy chuẩn học thuật IEEE.
+
+\vspace{1.5cm}
+\begin{flushright}
+    \textit{Hà Nội, năm 2026}\\[6pt]
+    \textbf{Nhóm Kỹ sư Nghiên cứu Dự án CROC\_ADVANCED}
+\end{flushright}
+
+\newpage
+
+% ------------------------------------------------------------------------------
+% LỜI CẢM ƠN
+% ------------------------------------------------------------------------------
+\chapter*{Lời Cảm Ơn}
+\addcontentsline{toc}{chapter}{Lời Cảm Ơn}
+
+Nhóm nghiên cứu xin bày tỏ lòng biết ơn chân thành nhất tới các Thầy, Cô giáo và các chuyên gia an toàn thông tin thuộc Khoa Công nghệ Thông tin – Trường Đại học Công nghệ (ĐHQG Hà Nội) đã truyền thụ những nền tảng tri thức quý báu về mật mã ứng dụng, kiến trúc mạng ngang hàng P2P và an ninh hệ thống phân tán.
+
+Chúng tôi cũng xin trân trọng cảm ơn nhà phát triển Zack Scholl cùng cộng đồng nguồn mở \texttt{schollz/croc} đã kiến tạo một công cụ truyền tệp tuyệt vời, truyền cảm hứng mạnh mẽ để nhóm nghiên cứu phát triển tiếp lên phiên bản nâng cao \texttt{CROC\_ADVANCED} với các đột phá về Swarming 1-to-N và mạng Relay chịu lỗi.
+
+\vspace{1.5cm}
+\begin{flushright}
+    \textit{Hà Nội, năm 2026}\\[6pt]
+    \textbf{Nhóm Kỹ sư Nghiên cứu Dự án CROC\_ADVANCED}
+\end{flushright}
+
+\newpage
+
+% ------------------------------------------------------------------------------
+% TÓM TẮT BÁO CÁO ĐẶC TẢ (EXECUTIVE SUMMARY)
+% ------------------------------------------------------------------------------
+\chapter*{Tóm Tắt Báo Cáo Đặc Tả}
+\addcontentsline{toc}{chapter}{Tóm Tắt Báo Cáo Đặc Tả}
+
+Tài liệu này là bản đặc tả kỹ thuật nền tảng và khảo cứu toàn diện về nguyên lý hoạt động, cơ chế mật mã học, kiến trúc đục lỗ NAT TCP và phân tầng dữ liệu của giao thức truyền tệp mã nguồn mở nổi tiếng \texttt{schollz/croc} (tác giả Zack Scholl, viết bằng ngôn ngữ Go). Đồng thời, tài liệu phân tích sâu sắc các giới hạn cốt tử của phiên bản nguyên bản và vạch ra bản thiết kế kiến trúc tiến hóa lên hệ thống thế hệ mới \textbf{CROC\_ADVANCED}.
+
+Bản đặc tả tập trung làm sáng tỏ 4 trục nội dung công nghệ cốt lõi:
+\begin{enumerate}
+    \item \textbf{Mật mã PAKE và Bắt tay An toàn:} Cơ chế trao đổi khóa xác thực bằng mật khẩu SPAKE2 trên đường cong Elliptic NIST P-256 (\texttt{secp256r1}), chứng minh đại số khả năng chống tấn công Kẻ Đứng Giữa (MitM) tuyệt đối ngay cả khi máy chủ Relay bị xâm nhập, và cơ chế bảo vệ trước tấn công vét cạn từ điển ngoại tuyến.
+    \item \textbf{Đục lỗ NAT TCP Đồng thời \& Chuyển mạch Relay Chịu lỗi:} Cơ chế phân loại NAT theo RFC 3489 / RFC 4787 / RFC 5389, kỹ thuật kích hoạt gói TCP SYN đồng thời từ hai phía theo trạng thái RFC 793, và cơ chế bắc cầu dữ liệu dự phòng qua Relay khi gặp tường lửa doanh nghiệp chặn cổng.
+    \item \textbf{Kiến trúc Tầng Dữ liệu Hiệu Năng Cao:} Pipeline chia khối dữ liệu (64 KB -- 1 MB), nén Snappy thời gian thực, mã hóa xác thực AES-256-GCM với quản lý Nonce đơn điệu 12 bytes, ghép kênh song song qua 4 đến 16 kết nối TCP để bão hòa đường truyền gigabit.
+    \item \textbf{Tiến hóa Kiến trúc CROC\_ADVANCED:} Khắc phục triệt để 6 giới hạn cốt tử của Croc (đơn hướng 1-to-1, cổng 9009 cố định, điểm sụp đổ đơn lẻ SPOF, thiếu vắng Swarming, không có cây Merkle, chữ ký giao thức lộ rõ) thông qua 4 trụ cột mới: 1-to-N Group PAKE, Multi-Relay Resilient Mesh, P2P Swarming BitTorrent-style với Cây Merkle, và Rendezvous che giấu qua Cloudflare Workers / DNS Decentralized Rendezvous (DDR).
+\end{enumerate}
+
+\newpage
+
+% ------------------------------------------------------------------------------
+% MỤC LỤC VÀ DANH MỤC
+% ------------------------------------------------------------------------------
+\tableofcontents
+\newpage
+
+\listoftables
+\newpage
+
+\listoffigures
+\newpage
+
+% ------------------------------------------------------------------------------
+% DANH MỤC TỪ VIẾT TẮT VÀ THUẬT NGỮ
+% ------------------------------------------------------------------------------
+\chapter*{Danh Mục Từ Viết Tắt và Thuật Ngữ}
+\addcontentsline{toc}{chapter}{Danh Mục Từ Viết Tắt và Thuật Ngữ}
+
+\begin{longtable}{p{2.6cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{6.4cm}}
+\toprule
+\textbf{Từ viết tắt} & \textbf{Thuật ngữ Tiếng Anh Đầy đủ} & \textbf{Giải thích Thuật ngữ Tiếng Việt} \\
+\midrule
+\endhead
+\textbf{PAKE} & Password-Authenticated Key Exchange & Giao thức Thỏa thuận Khóa Xác thực bằng Mật khẩu \\
+\textbf{SPAKE2} & Simple PAKE, Version 2 (RFC 9382) & Giao thức SPAKE2 trên Đường cong Elliptic \\
+\textbf{NUMS} & Nothing-Up-My-Sleeve & Hằng số Mật mã Công khai Không Cửa sau \\
+\textbf{NAT} & Network Address Translation (RFC 3022) & Biên dịch Địa chỉ Mạng \\
+\textbf{STUN} & Session Traversal Utilities for NAT (RFC 5389) & Tiện ích Thăm dò Mạng qua Thiết bị NAT \\
+\textbf{AEAD} & Authenticated Encryption with Associated Data & Mã hóa Xác thực kèm Dữ liệu Bổ sung \\
+\textbf{AES-GCM} & AES Galois/Counter Mode (NIST SP 800-38D) & Thuật toán Mã hóa Khối Xác thực Chế độ Đếm \\
+\textbf{HKDF} & HMAC-based Extract-and-Expand KDF (RFC 5869) & Hàm Dẫn xuất Khóa dựa trên HMAC \\
+\textbf{HMAC} & Hash-based Message Authentication Code & Mã Xác thực Thông điệp dựa trên Hàm Băm \\
+\textbf{SHA-256} & Secure Hash Algorithm 256-bit (FIPS 180-4) & Hàm Băm An toàn Tiêu chuẩn NIST \\
+\textbf{TreeKEM} & Tree-based Key Encapsulation Mechanism & Cơ chế Đóng gói Khóa dạng Cây (RFC 9420 MLS) \\
+\textbf{MLS} & Messaging Layer Security (RFC 9420) & Tiêu chuẩn An toàn Tầng Thông điệp Nhóm \\
+\textbf{Merkle Tree} & Merkle Hash Tree (Ralph Merkle 1987) & Cây Băm Nhị phân Xác thực Toàn vẹn Khối \\
+\textbf{DDR} & DNS Decentralized Rendezvous & Điểm hẹn Phân tán qua Bản ghi TXT DNSSEC \\
+\textbf{P2P} & Peer-to-Peer & Mạng Ngang hàng Phân tán Trực tiếp \\
+\textbf{SPOF} & Single Point of Failure & Điểm Sụp đổ Đơn lẻ trong Hệ thống \\
+\textbf{TTL} & Time-to-Live & Thời gian Tồn tại Hợp lệ của Bản tin / Phiên \\
+\bottomrule
+\end{longtable}
+
+\newpage
+
+\chapter{TỔNG QUAN BỐI CẢNH VÀ TRIẾT LÝ THIẾT KẾ}
+
+
+
+\section{Những thách thức cốt tử trong truyền dữ liệu điểm-điểm (P2P) qua Internet công cộng}
+
+
+Trong kiến trúc mạng Internet toàn cầu hiện đại, việc truyền trực tiếp một tệp tin dung lượng lớn từ một máy tính cá nhân $A$ đến một máy tính cá nhân $B$ mà không dựa vào máy chủ lưu trữ trung gian là một trong những bài toán phức tạp nhất của kỹ thuật mạng và mật mã học. Mặc dù giao thức IP sơ khai được thiết kế theo mô hình kết nối đầu cuối đối xứng (End-to-End Principle), thực tế hạ tầng mạng ngày nay đặt ra 4 rào cản kỹ thuật khổng lồ:
+
+
+\subsection{Rào cản Biên dịch Địa chỉ Mạng (NAT) và Tường lửa Doanh nghiệp}
+
+Do sự cạn kiệt của không gian địa chỉ IPv4, đại đa số các thiết bị người dùng cuối (máy trạm, máy tính xách tay, thiết bị di động) không sở hữu địa chỉ IPv4 công khai (Public IP). Chúng được định tuyến bên trong mạng nội bộ (LAN) sử dụng các dải địa chỉ riêng theo tiêu chuẩn RFC 1918 (\texttt{10.0.0.0/8}, \texttt{172.16.0.0/12}, \texttt{192.168.0.0/16}) thông qua các thiết bị định tuyến biên dịch địa chỉ mạng (Network Address Translation – NAT).
+
+\begin{itemize}
+  \item \textbf{Hành vi chặn kết nối chiều vào (Inbound Dropping):} Thiết bị NAT duy trì bảng trạng thái (State Table) để theo dõi các luồng kết nối khởi tạo từ bên trong ra bên ngoài (Outbound Traffic). Bất kỳ gói tin nào gửi từ Internet vào mạng nội bộ mà không khớp với một phiên Outbound đang hoạt động đều bị NAT âm thầm loại bỏ (Drop) hoặc gửi phản hồi TCP RST / ICMP Unreachable.
+  \item \textbf{Tường lửa kiểm tra trạng thái sâu (Stateful Inspection Firewalls / NGFW):} Tại các mạng doanh nghiệp, cơ quan chính phủ hoặc trường học, các tường lửa thế hệ mới (Next-Generation Firewalls) chặn toàn bộ lưu lượng không thuộc các cổng tiêu chuẩn (như cổng 80 HTTP, 443 HTTPS), cô lập hoàn toàn các máy trạm với thế giới bên ngoài.
+\end{itemize}
+
+
+\subsection{Rủi ro bảo mật và quyền riêng tư từ các dịch vụ lưu trữ trung gian đám mây}
+
+Để giải quyết bài toán truyền file, người dùng thường buộc phải sử dụng các dịch vụ lưu trữ đám mây của bên thứ ba (Google Drive, Dropbox, Microsoft OneDrive, WeTransfer). Mô hình này bộc lộ các yếu điểm nghiêm trọng:
+
+\begin{enumerate}
+  \item \textbf{Vi phạm nguyên tắc Zero-Trust:} Dữ liệu người dùng được lưu trữ tạm thời hoặc vĩnh viễn trên máy chủ của nhà cung cấp. Nhà cung cấp dịch vụ nắm giữ khóa giải mã (hoặc dữ liệu không được mã hóa đầu cuối), mở ra nguy cơ quét nội dung tự động, bị cơ quan thực thi pháp luật trát lệnh yêu cầu bàn giao, hoặc bị rò rỉ khi tài khoản bị tấn công.
+  \item \textbf{Rò rỉ siêu dữ liệu (Metadata Leakage):} Máy chủ đám mây ghi nhận chi tiết: thời gian truyền, kích thước tệp, tên tệp, địa chỉ IP của các bên tham gia, loại thiết bị và tần suất giao tiếp.
+  \item \textbf{Chi phí độ trễ và tiêu hao băng thông gấp đôi (Double Latency \& Bandwidth):} Người gửi phải tải toàn bộ tệp tin lên máy chủ (Upload Phase), sau đó người nhận mới bắt đầu tải từ máy chủ về (Download Phase). Tổng thời gian truyền ít nhất bằng $T_{\text{upload}} + T_{\text{download}}$, làm tăng gấp đôi độ trễ so với kết nối đường ống trực tiếp.
+\end{enumerate}
+
+
+\subsection{Hạn chế của các giao thức truyền thống và công cụ hiện hành}
+
+
+
+
+\begin{table}[htbp]
+\centering
+\small
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.2cm} X X}
+\toprule
+\textbf{Giao thức / Công cụ} & \textbf{Cơ chế hoạt động} & \textbf{Nhược điểm chí tử} \\
+\midrule
+\textbf{FTP / Plain HTTP} & Truyền văn bản rõ qua cổng TCP mở tĩnh. & Không có mã hóa, dữ liệu truyền rõ trên mạng, yêu cầu một bên phải có Public IP và cấu hình Port Forwarding thủ công. \\
+\textbf{SCP / SFTP / Rsync} & Chạy trên nền SSH (Cổng 22 mặc định). & Đòi hỏi một bên phải vận hành SSH Daemon liên tục; yêu cầu cấp phát tài khoản hệ điều hành, cấu hình SSH Keys; không thể tự vượt qua NAT kép hoặc Symmetric NAT. \\
+\textbf{Magic-Wormhole (Python)} & Tiên phong sử dụng giao thức SPAKE2 qua máy chủ Rendezvous bằng WebSocket. & Được viết bằng Python đơn luồng; tốc độ truyền tệp lớn bị nghẽn ở mức 20–40 MB/s do chi phí xử lý runtime của Python; không hỗ trợ truyền đa luồng TCP song song để bão hòa băng thông mạng cáp quang hiện đại. \\
+\textbf{WebRTC Data Channels} & Đục lỗ NAT bằng ICE / STUN / TURN và truyền dữ liệu qua SCTP trên DTLS. & Cực kỳ cồng kềnh; đòi hỏi trao đổi mô tả phiên phức tạp (SDP Exchange); phụ thuộc vào thư viện trình duyệt nặng nề; thông lượng truyền tệp lớn (hàng chục GB) qua SCTP thường không ổn định và suy giảm hiệu năng khi có tỷ lệ rớt gói nhỏ. \\
+\bottomrule
+\end{tabularx}
+\caption{So sánh các công cụ truyền dữ liệu truyền thống với thách thức P2P hiện đại}
+\label{tab:compare_legacy}
+\end{table}
+
+
+
+
+\section{Triết lý thiết kế và sứ mệnh của Zack Scholl (\texttt{schollz/croc})}
+
+
+Nhà phát triển Zack Scholl đã thiết kế và công bố \texttt{croc} (viết hoàn toàn bằng ngôn ngữ Go) với một mục tiêu tối thượng: \textbf{"Truyền tệp dễ dàng, an toàn và nhanh nhất có thể giữa hai máy tính bất kỳ trên hành tinh"}.
+
+Kiến trúc của \texttt{schollz/croc} được xây dựng vững chắc trên 4 trụ cột triết lý:
+
+\begin{enumerate}
+  \item \textbf{Trải nghiệm Người Dùng Tối Giản (Zero-Configuration UX):} Người gửi chỉ cần thực thi một lệnh duy nhất: \texttt{croc send $<$tệp$>$}. Hệ thống tự động sinh ra một cụm mật mã ngắn thân thiện với con người (Code phrase, ví dụ: \texttt{7-lemon-rocket-car}). Người nhận chỉ cần gõ \texttt{croc 7-lemon-rocket-car} trên bất kỳ thiết bị nào (Linux, macOS, Windows, Android). Không cần tạo tài khoản, không cần cấu hình IP, không cần mở cổng Router.
+  \item \textbf{Mã Hóa Đầu Cuối Tuyệt Đối (End-to-End Encryption – E2EE):} Mã hóa phiên được thiết lập thông qua giao thức thỏa thuận khóa xác thực bằng mật khẩu (Password-Authenticated Key Exchange – PAKE), cụ thể là thuật toán SPAKE2 trên đường cong Elliptic NIST P-256. Máy chủ chuyển tiếp trung gian (Relay Server) đóng vai trò ghép nối ban đầu nhưng \textbf{hoàn toàn không thể giải mã dữ liệu} và \textbf{hoàn toàn không thể thực hiện tấn công Kẻ Đứng Giữa (MitM)}.
+  \item \textbf{Ưu Tiên Kết Nối Trực Tiếp Điểm-Điểm (Direct P2P Priority):} Croc chủ động thăm dò mạng nội bộ (LAN) bằng Multicast UDP và thực thi kỹ thuật đục lỗ NAT TCP đồng thời (Simultaneous TCP Hole Punching) qua máy chủ STUN. Chỉ khi mọi nỗ lực kết nối trực tiếp thất bại (do gặp Symmetric NAT hoặc tường lửa chặn), Croc mới chuyển sang chế độ chuyển tiếp qua Relay (Relay Fallback).
+  \item \textbf{Tối Đa Hóa Hiệu Năng và Bão Hòa Băng Thông (High Throughput Engine):} Khai thác tối đa mô hình xử lý đồng thời dựa trên Goroutines và Channels của Go. Tệp tin được chia nhỏ thành các khối (chunks) từ 64 KB đến 1 MB, nén tức thời bằng thuật toán Snappy của Google, mã hóa xác thực bằng AES-256-GCM, và truyền song song qua 4 đến 16 kênh TCP đồng thời, dễ dàng bão hòa đường truyền mạng gigabit.
+\end{enumerate}
+
+
+\subsection{Phân tầng chức năng: Mặt phẳng Điều khiển vs Mặt phẳng Dữ liệu}
+
+Croc phân định rõ ràng giữa hai mặt phẳng:
+
+\begin{itemize}
+  \item \textbf{Mặt phẳng Điều khiển (Control / Signaling Plane):} Sử dụng các kết nối WebSocket hoặc TCP kết nối tới Relay Server để đăng ký phòng (Room registration), trao đổi bản tin bắt tay mật mã SPAKE2, và trao đổi danh sách địa chỉ mạng ứng viên (Candidate IP/Port).
+  \item \textbf{Mặt phẳng Dữ liệu (Data Plane):} Khi bắt tay mật mã thành công, hai máy khách thiết lập một hoặc nhiều kênh truyền nhị phân trực tiếp (P2P TCP) hoặc kênh truyền nhị phân bắc cầu qua Relay. Dữ liệu trên Data Plane được đóng gói thành các khung nhị phân độc lập mang mã xác thực toàn vẹn (AEAD Authentication Tag).
+\end{itemize}
+
+
+
+\section{Sơ đồ kiến trúc tổng thể của hệ thống Croc nguyên bản}
+
+
+Sơ đồ dưới đây minh họa toàn bộ kiến trúc phân tầng, phân định rõ ranh giới giữa Mặt phẳng Điều khiển (Signaling) và Mặt phẳng Dữ liệu (Data Plane) trong phiên truyền tệp của Croc:
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\small,
+    headerbar/.style={text=white, font=\sffamily\small\bfseries, rounded corners=3pt, align=center, inner sep=4.5pt},
+    bodycard/.style={line width=1pt, fill=white, rounded corners=3pt, align=left, inner sep=5pt, font=\sffamily\scriptsize},
+    flowarrow/.style={-{Stealth[length=6pt,width=4pt]}, line width=1.1pt, color=darkslate},
+    pillbadge/.style={draw=darkslate!35, fill=white, rounded corners=3.5pt, inner sep=2.5pt, font=\sffamily\scriptsize\bfseries, text=darkslate}
+]
+
+% 1. TOP: RELAY SERVER
+\node[headerbar, fill=softamber!90!black, text width=9.5cm] (h_relay) at (0, 3.8) {
+    MÁY CHỦ CHUYỂN TIẾP (RELAY SERVER -- CỔNG 9009)
+};
+\node[bodycard, draw=softamber!90!black, below=0pt of h_relay, text width=9.5cm] (relay) {
+    $\bullet$ Quản lý phòng ghép cặp tạm thời (\textit{Room Hub / Pair ID}) theo TTL 3 phút.\\
+    $\bullet$ Báo hiệu SPAKE2 và chuyển tiếp danh sách ứng viên mạng (\textit{NAT Candidates}).\\
+    $\bullet$ Cầu nối socket TCP dự phòng hai chiều (\textit{Relay Fallback Piping Proxy}).
+};
+
+% 2. BOTTOM-LEFT: SENDER ALICE
+\node[headerbar, fill=primaryblue, text width=5.6cm] (h_alice) at (-4.75, -0.8) {
+    MÁY GỬI (SENDER / ALICE)
+};
+\node[bodycard, draw=primaryblue, below=0pt of h_alice, text width=5.6cm] (alice) {
+    $\bullet$ Lệnh: \texttt{croc send <tệp>}\\
+    $\bullet$ Sinh ngẫu nhiên Room ID + Passcode 3 từ\\
+    $\bullet$ Khởi tạo PAKE (NIST P-256) \& gửi điểm $X$\\
+    $\bullet$ Phân khối (64 KB -- 1 MB) + Nén Snappy\\
+    $\bullet$ Mã hóa AES-256-GCM + Nonce đơn điệu\\
+    $\bullet$ Worker Pool TCP song song (4 -- 16 luồng)
+};
+
+% 3. BOTTOM-RIGHT: RECEIVER BOB
+\node[headerbar, fill=softgreen!80!black, text width=5.6cm] (h_bob) at (4.75, -0.8) {
+    MÁY NHẬN (RECEIVER / BOB)
+};
+\node[bodycard, draw=softgreen!80!black, below=0pt of h_bob, text width=5.6cm] (bob) {
+    $\bullet$ Lệnh: \texttt{croc <passcode>}\\
+    $\bullet$ Phân tách Room ID và tham gia phòng\\
+    $\bullet$ Bắt tay SPAKE2 và dẫn xuất $K_{session}, K_{auth}$\\
+    $\bullet$ Nhận khối và tái lắp ráp (\textit{Out-of-order})\\
+    $\bullet$ Giải mã AES-256-GCM + Giải nén Snappy\\
+    $\bullet$ Xác thực SHA-256 + Ghi đĩa nguyên tử
+};
+
+% ARROWS
+\draw[flowarrow, draw=accentblue, dashed] (h_alice.north) --
+    node[pillbadge, midway, left=4pt, align=right] {Kênh Báo hiệu\\\& Ghép cặp PAKE} (relay.south -| h_alice.north);
+
+\draw[flowarrow, draw=accentblue, dashed] (h_bob.north) --
+    node[pillbadge, midway, right=4pt, align=left] {Kênh Báo hiệu\\\& Ghép cặp PAKE} (relay.south -| h_bob.north);
+
+\draw[flowarrow, draw=softgreen!85!black, line width=1.5pt, <->] (alice.east) -- (bob.west)
+    node[pillbadge, midway, above=3pt, text width=3.3cm, align=center] {\textcolor{softgreen!85!black}{\textbf{Kênh P2P Trực Tiếp}}\\\scriptsize\textcolor{softgreen!85!black}{(TCP Đồng Thời)}};
+
+\end{tikzpicture}
+\caption{Sơ đồ Kiến trúc Phân tầng Tổng thể của Giao thức Croc (Control Plane vs Data Plane)}
+\label{fig:arch_overview}
+\end{figure}
+
+
+
+
+\chapter{VÒNG ĐỜI TOÀN DIỆN CỦA MỘT PHIÊN TRUYỀN TỆP (LIFECYCLE \& STATE MACHINES)}
+
+
+Một phiên làm việc của \texttt{croc} được điều phối bởi các máy trạng thái hữu hạn (Finite State Machines – FSM) chạy độc lập nhưng đồng bộ hóa chặt chẽ giữa 3 thực thể: \textbf{Máy gửi (Sender)}, \textbf{Máy nhận (Receiver)}, và \textbf{Máy chủ chuyển tiếp (Relay Server)}.
+
+
+
+\section{Máy trạng thái của Thực thể Gửi (Sender State Machine)}
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\small,
+    headerbar/.style={text=white, font=\sffamily\scriptsize\bfseries, rounded corners=2.5pt, align=center, inner sep=3.5pt},
+    bodycard/.style={line width=0.8pt, fill=white, rounded corners=2.5pt, align=left, inner sep=4pt, font=\sffamily\scriptsize},
+    flowarrow/.style={-{Stealth[length=5pt,width=3.5pt]}, line width=1pt, color=darkslate},
+    pillbadge/.style={draw=darkslate!35, fill=white, rounded corners=2.5pt, inner sep=2pt, font=\sffamily\tiny\bfseries, text=darkslate}
+]
+
+% Phase 1: Init & Relay
+\node[headerbar, fill=primaryblue, text width=6.2cm] (h_p1) at (-3.6, 2.8) {
+    GIAI ĐOẠN 1: KHỞI TẠO \& ĐĂNG KÝ PHÒNG
+};
+\node[bodycard, draw=primaryblue, below=0pt of h_p1, text width=6.2cm] (p1) {
+    \textbf{1. STATE\_INIT:} Đọc tệp, tính kích thước \& số Chunks.\\
+    \textbf{2. STATE\_GEN\_CODE:} Sinh Room ID + Passcode (43 bits).\\
+    \textbf{3. STATE\_CONN\_RELAY:} Kết nối socket tới Relay:9009.\\
+    \textbf{4. STATE\_REG\_ROOM:} Gửi \texttt{\{"room":"<ID>"\}}.\\
+    \textbf{5. STATE\_AWAIT\_PEER:} Treo đọc socket chờ Bob.
+};
+
+% Phase 2: SPAKE2 & Discovery
+\node[headerbar, fill=accentblue!85!black, text width=6.2cm] (h_p2) at (3.6, 2.8) {
+    GIAI ĐOẠN 2: BẮT TAY MẬT MÃ SPAKE2
+};
+\node[bodycard, draw=accentblue!85!black, below=0pt of h_p2, text width=6.2cm] (p2) {
+    \textbf{6. STATE\_PAKE\_INIT:} Sinh $x$, gửi điểm che giấu $X = x\cdot G + w\cdot M$.\\
+    \textbf{7. STATE\_PAKE\_VERIFY:} Nhận $Y$, tính $K = (xy)\cdot G$, HKDF sinh $K_{session}, K_{auth}$, trao đổi bản tin $Auth_S, Auth_R$.\\
+    \textbf{8. STATE\_PROBE\_NET:} STUN lấy IP:Port, gửi Candidates.
+};
+
+% Phase 3: Hole punch branch (Relative to bottom of p1 & p2)
+\coordinate (mid_p12) at ($(p1.south)!0.5!(p2.south)$);
+\node[headerbar, fill=softamber!90!black, text width=13.4cm, below=0.65cm of mid_p12] (h_p3) {
+    GIAI ĐOẠN 3: ĐỤC LỖ NAT TCP ĐỒNG THỜI \& RẼ NHÁNH KÊNH TRUYỀN
+};
+\node[bodycard, draw=softamber!90!black, below=0pt of h_p3, text width=13.4cm] (p3) {
+    \textbf{9. STATE\_HOLE\_PUNCH:} Kích hoạt gửi gói TCP SYN đồng thời tới Bob (thời hạn 3 giây).\\
+    \begin{center}
+    \begin{tabular}{p{5.8cm} p{5.8cm}}
+    \textbf{Nhánh A: DATA\_P2P\_DIRECT (Thành công)} & \textbf{Nhánh B: DATA\_RELAY\_PIPE (Thất bại / Quá hạn)} \\
+    \scriptsize Thiết lập kênh P2P trực tiếp; đóng socket Relay. & \scriptsize Dùng Relay làm cầu nối socket chuyển tiếp nhị phân. \\
+    \end{tabular}
+    \end{center}
+};
+
+% Phase 4: Transfer & Terminate (Relative to p3)
+\node[headerbar, fill=softgreen!80!black, text width=13.4cm, below=0.65cm of p3] (h_p4) {
+    GIAI ĐOẠN 4: TRUYỀN DỮ LIỆU ĐA LUỒNG \& KẾT THÚC
+};
+\node[bodycard, draw=softgreen!80!black, below=0pt of h_p4, text width=13.4cm] (p4) {
+    \textbf{10. STATE\_SEND\_META:} Gửi Metadata (Tên file, Size, SHA-256) $\to$ Chờ Bob phản hồi Accept.\\
+    \textbf{11. STATE\_XFER\_CHUNKS:} Worker Pool (4--16 Goroutines): Nén Snappy + Mã hóa AES-256-GCM.\\
+    \textbf{12. STATE\_TERMINATE:} Nhận ACK 100\% từ Bob $\to$ Đóng toàn bộ sockets, xóa sạch khóa trong RAM.
+};
+
+% Arrows
+\draw[flowarrow] (h_p1.east) -- node[pillbadge, above=2pt] {Báo hiệu \& Ghép cặp} (h_p2.west);
+\draw[flowarrow] (p1.south) -- (h_p3.north -| p1.south);
+\draw[flowarrow] (p2.south) -- (h_p3.north -| p2.south);
+\draw[flowarrow] (p3.south) -- (h_p4.north);
+
+\end{tikzpicture}
+\caption{Sơ đồ Luồng Chuyển Trạng Thái của Thực Thể Gửi (Sender State Machine Flow)}
+\label{fig:sender_fsm_diag}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.2cm} X >{\bfseries\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+\textbf{Trạng Thái (State)} & \textbf{Sự Kiện Kích Hoạt} & \textbf{Thao Tác Thực Thi \& Hành Vi Giao Thức} & \textbf{Trạng Thái Kế Tiếp} \\
+\midrule
+STATE\_INIT & Lệnh \texttt{croc send} & Đọc tệp tin nguồn từ đĩa cứng, kiểm tra quyền truy cập, tính toán tổng dung lượng và số lượng khối dữ liệu. & STATE\_GEN\_CODE \\
+\addlinespace
+STATE\_GEN\_CODE & Đọc tệp thành công & Sinh ngẫu nhiên Room ID (1--3 chữ số) và 3 từ vựng mnemonic (Code phrase), tính 43-bit entropy. & STATE\_CONN\_RELAY \\
+\addlinespace
+STATE\_CONN\_RELAY & Có mật mã phiên & Mở kết nối TCP socket tới Relay Server (Cổng 9009 mặc định). & STATE\_REG\_ROOM \\
+\addlinespace
+STATE\_REG\_ROOM & Socket đã mở & Gửi bản tin JSON đăng ký phòng: \texttt{\{"room": "<ID>"\}}. & STATE\_AWAIT\_PEER \\
+\addlinespace
+STATE\_AWAIT\_PEER & Đã đăng ký phòng & Treo socket chờ Receiver tham gia (\textit{Blocking Read}), nhận tín hiệu \texttt{PeerJoined}. & STATE\_PAKE\_INIT \\
+\addlinespace
+STATE\_PAKE\_INIT & Peer đã vào phòng & Sinh số vô hướng ngẫu nhiên $x$, tính điểm che giấu $X = x\cdot G + w\cdot M$, gửi $X$ qua Relay. & STATE\_PAKE\_VERIFY \\
+\addlinespace
+STATE\_PAKE\_VERIFY & Nhận điểm $Y$ từ Bob & Hủy che giấu $Y' = Y - w\cdot N$, tính $K = x\cdot Y'$, dẫn xuất $K_{session}, K_{auth}$ qua HKDF. Trao đổi $Auth_S, Auth_R$. & STATE\_PROBE\_NET \\
+\addlinespace
+STATE\_PROBE\_NET & PAKE xác thực hợp lệ & Truy vấn STUN lấy Local IP và Public IP:Port. Gửi danh sách Candidates mã hóa cho Bob. & STATE\_HOLE\_PUNCH \\
+\addlinespace
+STATE\_HOLE\_PUNCH & Đã có Candidates & Kích hoạt đục lỗ TCP SYN đồng thời tới Public IP của Bob (thời hạn timeout 3 giây). & DATA\_P2P\_DIRECT hoặc DATA\_RELAY \\
+\addlinespace
+DATA\_P2P / RELAY & Đục lỗ xong / Timeout & Thiết lập kênh truyền dữ liệu (P2P trực tiếp hoặc cầu nối Relay socket). Đóng socket điều khiển nếu P2P. & STATE\_SEND\_META \\
+\addlinespace
+STATE\_SEND\_META & Kênh dữ liệu sẵn sàng & Gửi Metadata tệp tin (Tên, Size, Chunks, SHA-256). Chờ Bob gửi phản hồi Accept. & STATE\_XFER\_CHUNKS \\
+\addlinespace
+STATE\_XFER\_CHUNKS & Nhận Accept từ Bob & Khởi tạo Worker Pool (4--16 Goroutines): Đọc tệp, nén Snappy, mã hóa AES-256-GCM, gửi song song. & STATE\_TERMINATE \\
+\addlinespace
+STATE\_TERMINATE & Đã gửi 100\% \& có ACK & Gửi thông điệp kết thúc, đóng toàn bộ sockets, xóa sạch khóa phiên trong RAM (\textit{Zeroize}). & CLOSED \\
+\bottomrule
+\end{tabularx}
+\caption{Bảng đặc tả chuyển trạng thái máy gửi (Sender Finite State Machine)}
+\label{tab:sender_fsm_table}
+\end{table}
+
+
+
+
+\section{Máy trạng thái của Thực thể Nhận (Receiver State Machine)}
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\small,
+    headerbar/.style={text=white, font=\sffamily\scriptsize\bfseries, rounded corners=2.5pt, align=center, inner sep=3.5pt},
+    bodycard/.style={line width=0.8pt, fill=white, rounded corners=2.5pt, align=left, inner sep=4pt, font=\sffamily\scriptsize},
+    flowarrow/.style={-{Stealth[length=5pt,width=3.5pt]}, line width=1pt, color=darkslate},
+    pillbadge/.style={draw=darkslate!35, fill=white, rounded corners=2.5pt, inner sep=2pt, font=\sffamily\tiny\bfseries, text=darkslate}
+]
+
+% Phase 1: Parse & Join
+\node[headerbar, fill=primaryblue, text width=6.2cm] (h_rp1) at (-3.6, 2.8) {
+    GIAI ĐOẠN 1: PHÂN TÍCH LỆNH \& VÀO PHÒNG
+};
+\node[bodycard, draw=primaryblue, below=0pt of h_rp1, text width=6.2cm] (rp1) {
+    \textbf{1. STATE\_INIT:} Nhập lệnh: \texttt{croc <passcode>}.\\
+    \textbf{2. STATE\_PARSE\_CODE:} Tách Room ID và chuỗi bí mật $pw$.\\
+    \textbf{3. STATE\_CONN\_RELAY:} Kết nối socket tới Relay:9009.\\
+    \textbf{4. STATE\_JOIN\_ROOM:} Gửi \texttt{\{"room":"<ID>"\}} xin vào phòng.
+};
+
+% Phase 2: SPAKE2 & Candidates
+\node[headerbar, fill=accentblue!85!black, text width=6.2cm] (h_rp2) at (3.6, 2.8) {
+    GIAI ĐOẠN 2: XÁC THỰC PAKE \& ĐỤC LỖ
+};
+\node[bodycard, draw=accentblue!85!black, below=0pt of h_rp2, text width=6.2cm] (rp2) {
+    \textbf{5. STATE\_PAKE\_INIT:} Sinh $y$, gửi điểm che giấu $Y = y\cdot G + w\cdot N$.\\
+    \textbf{6. STATE\_PAKE\_VERIFY:} Nhận $X$, tính $K = (xy)\cdot G$, đối chiếu $Auth_S$. Nếu sai: Hủy phiên ngay!\\
+    \textbf{7. STATE\_PROBE\_NET:} STUN lấy IP, gửi Candidates.\\
+    \textbf{8. STATE\_HOLE\_PUNCH:} Gửi gói SYN thực hiện đục lỗ TCP đồng thời.
+};
+
+% Phase 3: Receive & Verify (Relative to rp1 & rp2)
+\coordinate (mid_rp12) at ($(rp1.south)!0.5!(rp2.south)$);
+\node[headerbar, fill=softgreen!80!black, text width=13.4cm, below=0.65cm of mid_rp12] (h_rp3) {
+    GIAI ĐOẠN 3: TIẾP NHẬN KHỐI, GIẢI MÃ \& GHI TỆP TẠM
+};
+\node[bodycard, draw=softgreen!80!black, below=0pt of h_rp3, text width=13.4cm] (rp3) {
+    \textbf{9. STATE\_RECV\_META:} Nhận Metadata $\to$ Hiển thị \texttt{"Ok to receive? (y/N)"}.\\
+    \textbf{10. STATE\_RECV\_CHUNKS:} Tạo tệp tạm \texttt{.<file>.croc.tmp}. Workers tiếp nhận khối: Giải mã AES-256-GCM, giải nén Snappy, ghi vào đúng offset của tệp tạm.
+};
+
+% Phase 4: Hash verification & Atomic Rename (Relative to rp3)
+\node[headerbar, fill=softred!85!black, text width=13.4cm, below=0.65cm of rp3] (h_rp4) {
+    GIAI ĐOẠN 4: KIỂM TRA BĂM TOÀN VẸN \& ĐỔI TÊN NGUYÊN TỬ
+};
+\node[bodycard, draw=softred!85!black, below=0pt of h_rp4, text width=13.4cm] (rp4) {
+    \textbf{11. STATE\_VERIFY\_HASH:} Tính SHA-256 toàn bộ tệp tạm vừa ghi trên đĩa, so khớp với Metadata.\\
+    \begin{center}
+    \begin{tabular}{p{5.8cm} p{5.8cm}}
+    \textbf{Trùng khớp 100\% (COMMIT\_FILE):} & \textbf{Sai lệch băm (DISCARD\_FILE):} \\
+    \scriptsize Đổi tên nguyên tử (\texttt{os.Rename}) thành tệp chính thức. & \scriptsize Hủy bỏ tệp tạm ngay lập tức, cảnh báo toàn vẹn dữ liệu. \\
+    \end{tabular}
+    \end{center}
+    \textbf{12. STATE\_TERMINATE:} Gửi ACK hoàn tất cho Sender $\to$ Xóa sạch RAM và đóng socket.
+};
+
+% Arrows
+\draw[flowarrow] (h_rp1.east) -- node[pillbadge, above=2pt] {Báo hiệu \& Ghép cặp} (h_rp2.west);
+\draw[flowarrow] (rp1.south) -- (h_rp3.north -| rp1.south);
+\draw[flowarrow] (rp2.south) -- (h_rp3.north -| rp2.south);
+\draw[flowarrow] (rp3.south) -- (h_rp4.north);
+
+\end{tikzpicture}
+\caption{Sơ đồ Luồng Chuyển Trạng Thái của Thực Thể Nhận (Receiver State Machine Flow)}
+\label{fig:receiver_fsm_diag}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.2cm} X >{\bfseries\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+\textbf{Trạng Thái (State)} & \textbf{Sự Kiện Kích Hoạt} & \textbf{Thao Tác Thực Thi \& Hành Vi Giao Thức} & \textbf{Trạng Thái Kế Tiếp} \\
+\midrule
+STATE\_INIT & Nhập \texttt{croc <code\_phrase>} & Khởi tạo môi trường client, phân tích cú pháp chuỗi dòng lệnh người dùng nhập vào. & STATE\_PARSE\_CODE \\
+\addlinespace
+STATE\_PARSE\_CODE & Đã nhận passcode & Tách tiền tố số làm Room ID, toàn bộ chuỗi làm mật khẩu bí mật $pw$. & STATE\_CONN\_RELAY \\
+\addlinespace
+STATE\_CONN\_RELAY & Có Room ID \& mật khẩu & Mở kết nối TCP socket tới Relay Server (Cổng 9009 mặc định). & STATE\_JOIN\_ROOM \\
+\addlinespace
+STATE\_JOIN\_ROOM & Socket đã mở & Gửi bản tin JSON xin tham gia phòng: \texttt{\{"room": "<ID>"\}}. & STATE\_PAKE\_INIT \\
+\addlinespace
+STATE\_PAKE\_INIT & Relay ghép cặp thành công & Sinh số vô hướng ngẫu nhiên $y$, tính điểm che giấu $Y = y\cdot G + w\cdot N$, gửi $Y$ qua Relay. & STATE\_PAKE\_VERIFY \\
+\addlinespace
+STATE\_PAKE\_VERIFY & Nhận điểm $X$ từ Alice & Hủy che giấu $X' = X - w\cdot M$, tính $K = y\cdot X'$, dẫn xuất $K_{session}, K_{auth}$ qua HKDF. Gửi $Auth_R$, đối chiếu $Auth_S$. Nếu sai: Hủy phiên ngay! & STATE\_PROBE\_NET \\
+\addlinespace
+STATE\_PROBE\_NET & PAKE xác thực hợp lệ & Truy vấn STUN, trao đổi Network Candidates mã hóa với Alice. & STATE\_HOLE\_PUNCH \\
+\addlinespace
+STATE\_HOLE\_PUNCH & Đã có Candidates & Gửi gói TCP SYN đồng thời tới Public IP của Alice để mở ánh xạ Router. & DATA\_P2P\_DIRECT hoặc DATA\_RELAY \\
+\addlinespace
+DATA\_P2P / RELAY & Đục lỗ xong / Timeout & Thiết lập kênh dữ liệu tiếp nhận (trực tiếp P2P hoặc cầu nối qua Relay). & STATE\_RECV\_META \\
+\addlinespace
+STATE\_RECV\_META & Kênh dữ liệu sẵn sàng & Nhận Metadata (Tên file, kích thước, SHA-256). Hiển thị xác nhận: \texttt{Ok to receive? (y/N)}. & STATE\_RECV\_CHUNKS \\
+\addlinespace
+STATE\_RECV\_CHUNKS & Người dùng chọn \texttt{'y'} & Tạo tệp tạm \texttt{.<file>.croc.tmp}. Workers nhận khối: Giải mã AES-GCM, giải nén Snappy, ghi vào offset. & STATE\_VERIFY\_HASH \\
+\addlinespace
+STATE\_VERIFY\_HASH & Đã nhận đủ 100\% khối & Băm SHA-256 toàn bộ tệp tạm vừa ghi trên đĩa, đối chiếu với Metadata gốc. & COMMIT\_FILE hoặc DISCARD\_FILE \\
+\addlinespace
+COMMIT / DISCARD & Kết quả đối chiếu băm & Khớp: Đổi tên nguyên tử (\texttt{os.Rename}) thành tệp chính thức. Sai: Hủy tệp tạm ngay lập tức. & STATE\_TERMINATE \\
+\addlinespace
+STATE\_TERMINATE & Hoàn tất ghi / hủy tệp & Gửi ACK xác nhận cho Sender, giải phóng tài nguyên, xóa sạch khóa trong RAM. & CLOSED \\
+\bottomrule
+\end{tabularx}
+\caption{Bảng đặc tả chuyển trạng thái máy nhận (Receiver Finite State Machine)}
+\label{tab:receiver_fsm_table}
+\end{table}
+
+
+
+
+\section{Máy trạng thái của Máy chủ Chuyển tiếp (Relay Server State Machine)}
+
+
+Relay Server là một tiến trình dịch vụ độc lập viết bằng Go, lắng nghe mặc định tại cổng TCP \texttt{9009} (và tùy chọn WebSocket cổng \texttt{9009/ws}).
+
+\begin{itemize}
+  \item \textbf{Quản lý Phòng (Room Hub):} Relay duy trì một bảng băm an toàn luồng (\texttt{sync.Map}) ánh xạ giữa \texttt{RoomID} và cấu trúc \texttt{Room}:
+  \item Khi máy khách đầu tiên kết nối và gửi bản tin \texttt{{"room": "7"}}: Relay khởi tạo phòng \texttt{7}, gán socket này làm \texttt{client1}, và khởi động bộ đếm thời gian sống (TTL Timer, mặc định 3 phút). Nếu hết thời gian TTL mà không có máy thứ hai tham gia, phòng bị hủy và đóng socket để giải phóng tài nguyên.
+  \item Khi máy khách thứ hai kết nối và yêu cầu vào phòng \texttt{7}: Relay gán socket này làm \texttt{client2}, hủy bộ đếm thời gian TTL, và gửi bản tin xác nhận ghép cặp thành công (\texttt{{"status": "paired"}}) tới cả hai bên.
+  \item \textbf{Chế độ Chuyển tiếp Dữ liệu Hai chiều (Bidirectional Piping Proxy):}
+\end{itemize}
+Ngay sau khi ghép cặp, Relay không phân tích cú pháp bất kỳ gói tin nào nữa. Relay khởi chạy hai Goroutines độc lập thực thi hàm nối dữ liệu nhị phân:
+\begin{codebox}{Cơ Chế Chuyển Tiếp Dữ Liệu Socket Nhị Phân của Relay Server (pkg/relay/relay.go)}
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.0,samepage=false]
+  go io.Copy(client1, client2)
+  go io.Copy(client2, client1)
+\end{Verbatim}
+\end{codebox}
+Mọi byte dữ liệu từ Alice được chuyển tiếp trực tiếp sang Bob và ngược lại mà không bị can thiệp hay lưu vết vào bộ nhớ đệm của Relay.
+
+
+
+\section{Biểu đồ tuần tự phân giải phiên chuẩn (End-to-End Sequence Diagram)}
+
+
+Sơ đồ tuần tự dưới đây thể hiện toàn bộ quá trình trao đổi thông điệp chi tiết từ đầu đến cuối phiên:
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\small,
+    actorbox/.style={text=white, font=\sffamily\footnotesize\bfseries, rounded corners=3pt, align=center, inner sep=4.5pt},
+    lifeline/.style={draw=darkslate!40, dashed, line width=0.8pt},
+    msgarrow/.style={-{Stealth[length=5pt,width=3.5pt]}, line width=1pt},
+    pillbadge/.style={draw=darkslate!30, fill=white, rounded corners=2.5pt, inner sep=2pt, font=\sffamily\scriptsize\bfseries, text=darkslate, align=center},
+    phasebanner/.style={draw=primaryblue!30, fill=primaryblue!6, rounded corners=2.5pt, text=primaryblue, font=\sffamily\scriptsize\bfseries, align=center, inner sep=3.5pt, line width=0.7pt}
+]
+
+% Coordinates for 3 Actors
+\def\xAlice{0}
+\def\xRelay{6.2}
+\def\xBob{12.4}
+
+% Actor Headers
+\node[actorbox, fill=primaryblue, text width=3.2cm] (actA) at (\xAlice, 0) {MÁY GỬI (ALICE)};
+\node[actorbox, fill=softamber!90!black, text width=4.0cm] (actR) at (\xRelay, 0) {RELAY SERVER (CỔNG 9009)};
+\node[actorbox, fill=softgreen!80!black, text width=3.2cm] (actB) at (\xBob, 0) {MÁY NHẬN (BOB)};
+
+% Lifelines down to y = -19.2
+\draw[lifeline] (actA.south) -- (\xAlice, -19.2);
+\draw[lifeline] (actR.south) -- (\xRelay, -19.2);
+\draw[lifeline] (actB.south) -- (\xBob, -19.2);
+
+% PHASE 1: KẾT NỐI RELAY & GHÉP CẶP PHÒNG
+\node[phasebanner, text width=13.0cm] at (\xRelay, -0.9) {GIAI ĐOẠN 1: KẾT NỐI RELAY \& GHÉP CẶP PHÒNG (ROOM HUB)};
+\draw[msgarrow, draw=accentblue] (\xAlice, -1.6) -- node[pillbadge, above=1pt] {1. TCP Connect \& JSON \texttt{\{"room":"7"\}}} (\xRelay, -1.6);
+\draw[msgarrow, draw=accentblue] (\xBob, -2.4) -- node[pillbadge, above=1pt] {2. Nhập passcode $\to$ TCP Connect (9009) \& JSON \texttt{\{"room":"7"\}}} (\xRelay, -2.4);
+\draw[msgarrow, draw=softgreen!80!black] (\xRelay, -3.2) -- node[pillbadge, above=1pt] {Bản tin xác nhận ghép cặp (\texttt{PAIRED Event})} (\xAlice, -3.2);
+\draw[msgarrow, draw=softgreen!80!black] (\xRelay, -3.2) -- node[pillbadge, above=1pt] {Bản tin xác nhận ghép cặp (\texttt{PAIRED Event})} (\xBob, -3.2);
+
+% PHASE 2: BẮT TAY MẬT MÃ SPAKE2
+\node[phasebanner, text width=13.0cm] at (\xRelay, -4.1) {GIAI ĐOẠN 2: BẮT TAY MẬT MÃ XÁC THỰC SPAKE2 (RFC 9383)};
+\draw[msgarrow, draw=primaryblue] (\xAlice, -4.8) -- node[pillbadge, above=1pt] {Điểm mù $X = x\cdot G + w\cdot M$ (Relay chuyển tiếp)} (\xBob, -4.8);
+\draw[msgarrow, draw=primaryblue] (\xBob, -5.6) -- node[pillbadge, above=1pt] {Điểm mù $Y = y\cdot G + w\cdot N$ (Relay chuyển tiếp)} (\xAlice, -5.6);
+\node[pillbadge, draw=primaryblue!40, fill=blue!3!white, text=primaryblue, text width=3.8cm] at (\xAlice, -6.6) {Khử mù: $Y' = Y - w\cdot N$\\Tính $K = x\cdot Y' = (xy)\cdot G$\\Dẫn xuất $K_{session}, K_{auth}$};
+\node[pillbadge, draw=primaryblue!40, fill=blue!3!white, text=primaryblue, text width=3.8cm] at (\xBob, -6.6) {Khử mù: $X' = X - w\cdot M$\\Tính $K = y\cdot X' = (xy)\cdot G$\\Dẫn xuất $K_{session}, K_{auth}$};
+\draw[msgarrow, draw=primaryblue] (\xAlice, -7.5) -- node[pillbadge, above=1pt] {Bản tin Key Confirmation $Auth_S$} (\xBob, -7.5);
+\draw[msgarrow, draw=accentblue] (\xBob, -8.3) -- node[pillbadge, above=1pt] {Bản tin Key Confirmation $Auth_R$ (Xác thực 2 chiều thành công)} (\xAlice, -8.3);
+
+% PHASE 3: THĂM DÒ MẠNG & ĐỤC LỖ NAT TCP
+\node[phasebanner, text width=13.0cm] at (\xRelay, -9.2) {GIAI ĐOẠN 3: THĂM DÒ MẠNG \& ĐỤC LỖ NAT TCP ĐỒNG THỜI (RFC 793)};
+\draw[msgarrow, draw=darkslate] (\xAlice, -9.9) -- node[pillbadge, above=1pt] {Trao đổi STUN Candidates (Mã hóa bằng $K_{session}$)} (\xBob, -9.9);
+\draw[msgarrow, draw=softred!85!black, line width=1.1pt, <->] (\xAlice, -10.7) -- node[pillbadge, above=1pt, draw=softred!50, text=softred!90!black] {CẢ HAI GỬI GÓI TCP SYN ĐỒNG THỜI TỚI IP:PORT NHAU} (\xBob, -10.7);
+
+% P2P vs Relay Branch Box
+\node[pillbadge, draw=softgreen!80!black, fill=softgreen!8, text=softgreen!90!black, text width=5.6cm] at (\xAlice+2.8, -11.7) {
+    \textbf{Nhánh A: Đục Lỗ Thành Công}\\
+    Thiết lập Socket P2P trực tiếp\\
+    Đóng socket Relay để giải phóng mạng
+};
+\node[pillbadge, draw=softamber!85!black, fill=softamber!8, text=softamber!90!black, text width=5.6cm] at (\xBob-2.8, -11.7) {
+    \textbf{Nhánh B: Đục Lỗ Thất Bại (Timeout 3s)}\\
+    Chuyển mạch dự phòng Relay Proxy\\
+    Relay thực thi \texttt{io.Copy} nối nhị phân
+};
+
+% PHASE 4: TRUYỀN TẢI DỮ LIỆU
+\node[phasebanner, text width=13.0cm] at (\xRelay, -12.7) {GIAI ĐOẠN 4: TRUYỀN DỮ LIỆU ĐA LUỒNG MÃ HÓA AES-256-GCM};
+\draw[msgarrow, draw=primaryblue] (\xAlice, -13.4) -- node[pillbadge, above=1pt] {Metadata (Tên tệp, Kích thước, Số Chunks, SHA-256)} (\xBob, -13.4);
+\draw[msgarrow, draw=softgreen!80!black] (\xBob, -14.1) -- node[pillbadge, above=1pt] {Người dùng đồng ý tải tin: \texttt{\{"status":"ok"\}}} (\xAlice, -14.1);
+\draw[msgarrow, draw=primaryblue, line width=1.4pt] (\xAlice, -15.0) -- node[pillbadge, above=1pt, draw=primaryblue!60, text=primaryblue] {Song song 4--16 Workers: Chunks [Nonce 96-bit $\parallel$ AES-GCM Ciphertext $\parallel$ Tag 16B]} (\xBob, -15.0);
+
+% PHASE 5: TOÀN VẸN SHA-256 & KẾT THÚC
+\node[phasebanner, text width=13.0cm] at (\xRelay, -15.8) {GIAI ĐOẠN 5: XÁC THỰC TOÀN VẸN SHA-256 \& KẾT THÚC PHIÊN};
+\node[pillbadge, draw=primaryblue!40, fill=blue!3!white, text=primaryblue, text width=5.5cm] at (\xBob-2.5, -16.7) {
+    Xác minh: $\text{SHA-256}(\text{Tệp tạm}) == \text{Metadata.Hash}$\\
+    $\implies$ \textbf{Đổi tên nguyên tử (\texttt{os.Rename}) thành công!}
+};
+\draw[msgarrow, draw=softgreen!80!black] (\xBob, -17.9) -- node[pillbadge, above=1pt] {Thông báo hoàn tất 100\% tệp tin an toàn} (\xAlice, -17.9);
+
+% Actor Footers
+\node[actorbox, fill=darkslate, text width=3.2cm] at (\xAlice, -18.9) {ĐÓNG PHIÊN (RAM CLEARED)};
+\node[actorbox, fill=darkslate, text width=4.0cm] at (\xRelay, -18.9) {HỦY PHÒNG (ROOM DESTROYED)};
+\node[actorbox, fill=darkslate, text width=3.2cm] at (\xBob, -18.9) {HOÀN TẤT (FILE SAVED)};
+
+\end{tikzpicture}
+\caption{Biểu đồ Tuần tự Phân giải Toàn diện Phiên Truyền Tệp Chuẩn End-to-End giữa Sender, Relay và Receiver}
+\label{fig:seq_e2e}
+\end{figure}
+
+
+
+
+\section{Chi tiết 5 giai đoạn vận hành tuần tự}
+
+
+
+\subsection{Giai đoạn 1: Sinh Mật mã Phiên (Passcode Generation)}
+
+\begin{enumerate}
+  \item \textbf{Không gian Entropy:} Mật mã phiên gồm 2 phần:
+\end{enumerate}
+\begin{itemize}
+  \item Phần tiền tố (Room ID): Một số nguyên dương ngẫu nhiên từ 1 đến 3 chữ số ($1 \le \text{RoomID} \le 999$).
+  \item Phần cụm từ vựng (Mnemonic Words): Croc tích hợp một danh sách gồm 2.048 từ tiếng Anh thông dụng, dễ phát âm, không gây nhầm lẫn khi đọc qua điện thoại. Hệ thống bốc ngẫu nhiên 3 từ vựng ghép với nhau bằng dấu gạch ngang (ví dụ: \texttt{lemon-rocket-car}).
+  \item Tổng entropy của 3 từ vựng:
+\end{itemize}
+
+
+\begin{equation}
+\text{Entropy} = 3 \times \log_2(2048) = 3 \times 11 = 33 \text{ bits}
+\end{equation}
+
+
+Khi kết hợp với Room ID (khoảng 10 bits), tổng không gian tìm kiếm đạt khoảng $43 \text{ bits}$. Độ dài này đủ ngắn để con người đọc thuộc lòng trong 5 giây, nhưng hoàn toàn bất khả thi để kẻ tấn công trên mạng dò đoán trực tuyến trong giới hạn số lần thử cho phép.
+
+\begin{enumerate}
+  \item \textbf{Khởi tạo dữ liệu tệp tin:} Phía Sender đọc tệp nguồn từ hệ thống tệp, truy xuất kích thước chính xác, và chia nhỏ dung lượng theo số lượng khối dự kiến.
+\end{enumerate}
+
+
+\subsection{Giai đoạn 2: Báo hiệu và Ghép cặp qua Relay (Signaling Phase)}
+
+\begin{enumerate}
+  \item Sender kết nối tới Relay Server qua cổng TCP 9009 (hoặc WebSocket).
+  \item Sender gửi chuỗi JSON đăng ký: \texttt{{"room": "7"}}. Relay ghi nhận phòng \texttt{7} và kích hoạt đồng hồ TTL.
+  \item Người nhận kích hoạt lệnh \texttt{croc 7-lemon-rocket-car}. Phần mềm phân giải chuỗi ký tự:
+\end{enumerate}
+\begin{itemize}
+  \item Trích xuất ký tự số đứng trước dấu gạch ngang đầu tiên làm Room ID: \texttt{"7"}.
+  \item Giữ nguyên toàn bộ chuỗi \texttt{"7-lemon-rocket-car"} làm mật khẩu đầu vào $pw$ cho bộ máy mật mã SPAKE2.
+\end{itemize}
+\begin{enumerate}
+  \item Receiver kết nối tới Relay, gửi bản tin xin gia nhập: \texttt{{"room": "7"}}.
+  \item Relay đối chiếu thấy phòng \texttt{7} đã có đủ 2 bên tham gia. Relay phản hồi tín hiệu xác nhận ghép cặp và kích hoạt cầu nối dữ liệu hai chiều.
+\end{enumerate}
+
+
+\subsection{Giai đoạn 3: Bắt tay Mật mã SPAKE2 và Xác nhận Khóa (PAKE \& Key Confirmation)}
+
+Đây là giai đoạn then chốt bảo vệ an ninh tuyệt đối cho phiên truyền. Hai máy tính trao đổi các điểm công khai đã được che giấu $X$ và $Y$ qua Relay. Cả hai phía độc lập hủy che giấu để tính ra cùng một điểm bí mật chung $K$ trên đường cong Elliptic NIST P-256. Từ điểm $K$, cả hai dẫn xuất khóa phiên $K_{\text{session}}$ và gửi bản tin xác thực khóa (Key Confirmation) để chứng minh hai bên sở hữu cùng một mật khẩu $pw$ trước khi bước vào truyền dữ liệu thực tế.
+
+
+\subsection{Giai đoạn 4: Thăm dò mạng và Đục lỗ NAT TCP đồng thời}
+
+\begin{enumerate}
+  \item Hai máy gửi bản tin truy vấn tới máy chủ STUN (mặc định sử dụng \texttt{stun.l.google.com:19302} hoặc chính máy chủ Relay).
+  \item Mỗi bên thu thập được:
+\end{enumerate}
+\begin{itemize}
+  \item Địa chỉ IP nội bộ trên tất cả các card mạng (LAN Interfaces: ví dụ \texttt{192.168.1.10}, \texttt{10.0.0.5}).
+  \item Địa chỉ IP công khai và số cổng công khai do NAT Router ánh xạ ra ngoài (External Reflexive Endpoint: ví dụ \texttt{203.0.113.50:45892}).
+\end{itemize}
+\begin{enumerate}
+  \item Danh sách ứng viên này được mã hóa bằng $K_{\text{session}}$ và trao đổi an toàn qua Relay.
+  \item \textbf{Quy trình thử nghiệm kết nối:}
+\end{enumerate}
+\begin{itemize}
+  \item \textbf{Ưu tiên 1 (Cùng mạng LAN):} Nếu phát hiện địa chỉ Local IP của hai bên cùng nằm trong một subnet mặt nạ mạng (Subnet Mask), hai máy thử kết nối thẳng qua IP nội bộ.
+  \item \textbf{Ưu tiên 2 (TCP Simultaneous Hole Punching):} Nếu khác mạng, hai bên đồng thời gửi gói tin \texttt{TCP SYN} trực tiếp tới địa chỉ công khai của nhau theo kỹ thuật đục lỗ đồng thời.
+  \item \textbf{Ưu tiên 3 (Relay Fallback):} Nếu sau 3 giây đục lỗ không thành công, hai máy giữ nguyên kết nối tới Relay và chuyển toàn bộ lưu lượng dữ liệu qua kênh chuyển tiếp của Relay.
+\end{itemize}
+
+
+\subsection{Giai đoạn 5: Truyền dữ liệu Mã hóa Đa luồng TCP}
+
+\begin{enumerate}
+  \item Sender gửi bản tin Metadata chứa: Tên tệp tin, kích thước byte, tổng số chunks, kích thước mỗi chunk, và mã băm SHA-256 của toàn bộ tệp tin gốc.
+  \item Receiver nhận Metadata, hiển thị câu hỏi xác nhận cho người dùng (Accept Prompt).
+  \item Người dùng đồng ý, Receiver gửi lại tín hiệu \texttt{{"status": "ok"}} và mở tệp tạm \texttt{.tên\_tệp.croc.tmp} trên đĩa cứng với cờ cấp phát không gian trước (Pre-allocation).
+  \item Phía Sender khởi tạo Worker Pool (mặc định 4 đến 16 Goroutines):
+\end{enumerate}
+\begin{itemize}
+  \item Mỗi Worker đọc một khối dữ liệu từ đĩa.
+  \item Nén khối dữ liệu bằng thuật toán Snappy.
+  \item Sinh Nonce đơn điệu 96-bit duy nhất, mã hóa khối bằng thuật toán AES-256-GCM.
+  \item Đóng gói tiêu đề khối (Chunk Index, Payload Size, Nonce, Auth Tag) và gửi qua các kết nối TCP song song.
+\end{itemize}
+\begin{enumerate}
+  \item Receiver nhận các khối qua Worker Pool, giải mã AES-256-GCM, giải nén Snappy, và ghi khối vào đúng vị trí byte offset trong tệp tạm thời.
+  \item Khi nhận đủ 100\% khối, Receiver đọc toàn bộ tệp tạm, tính mã băm SHA-256 đối chiếu với mã băm ban đầu. Nếu trùng khớp 100\%, tệp tạm được đổi tên thành tên tệp chính thức bằng thao tác đổi tên nguyên tử (\texttt{atomic rename}).
+\end{enumerate}
+
+
+
+\chapter{GIẢI MÃ TOÁN HỌC VÀ CƠ CHẾ MẬT MÃ PAKE (SPAKE2 TRÊN NIST P-256)}
+
+
+Trọng tâm an ninh mang tính nền tảng của \texttt{schollz/croc} là việc triển khai giao thức \textbf{SPAKE2 (Simple Password-Authenticated Key Exchange)} chuẩn hóa theo \textbf{RFC 9382}. Đây là cơ chế giải quyết triệt để mâu thuẫn giữa tính tiện dụng (mật khẩu ngắn, dễ nhớ cho con người) và tính an toàn mật mã đỉnh cao (khóa mã hóa đối xứng 256-bit chống mọi dạng nghe lén).
+
+
+
+\section{Nền tảng lý thuyết: Tại sao PAKE là chìa khóa giải quyết bài toán mật khẩu yếu?}
+
+
+
+\subsection{Hạn chế chết người của Diffie-Hellman truyền thống trước tấn công MitM}
+
+Trong giao thức trao đổi khóa Diffie-Hellman cổ điển (hoặc ECDH):
+
+\begin{itemize}
+  \item Alice gửi cho Bob khóa công khai $A = g^a$.
+  \item Bob gửi cho Alice khóa công khai $B = g^b$.
+  \item Cả hai tính khóa chung $K = g^{ab}$.
+\end{itemize}
+
+Nếu Alice và Bob trao đổi qua một Relay trung gian không tin cậy mà không có chứng chỉ số X.509 hay hạ tầng khóa công khai (PKI):
+
+\begin{itemize}
+  \item Relay đứng ở giữa dễ dàng mạo danh Bob để bắt tay với Alice ($K_{AR} = g^{ar}$), đồng thời mạo danh Alice để bắt tay với Bob ($K_{RB} = g^{rb}$).
+  \item Relay giải mã toàn bộ dữ liệu từ Alice bằng $K_{AR}$, đọc trộm hoặc sửa đổi, rồi mã hóa lại bằng $K_{RB}$ gửi cho Bob. Alice và Bob hoàn toàn không hay biết mình đang bị nghe lén (Tấn công Kẻ Đứng Giữa – Man-in-the-Middle - MitM).
+\end{itemize}
+
+
+\subsection{Nguy cơ tấn công vét cạn từ điển ngoại tuyến (Offline Dictionary Attack)}
+
+Nếu Alice và Bob cố gắng bảo vệ khóa Diffie-Hellman bằng cách mã hóa bản tin bắt tay bằng mật khẩu yếu $pw$:
+
+\begin{itemize}
+  \item Kẻ tấn công ghi lại toàn bộ các gói tin bắt tay trên mạng.
+  \item Về máy tính của mình, kẻ tấn công chạy một vòng lặp thử hàng tỷ từ vựng trong từ điển: Với mỗi mật khẩu $pw'$, kẻ tấn công giải mã gói tin và kiểm tra xem cấu trúc dữ liệu có hợp lệ hay không.
+  \item Với tốc độ tính toán của GPU hiện đại (hàng tỷ phép băm mỗi giây), một mật khẩu ngắn 3 từ tiếng Anh sẽ bị bẻ gãy chỉ trong vòng vài phút mà không cần gửi bất kỳ gói tin nào tới Alice hay Bob.
+\end{itemize}
+
+
+\subsection{Sứ mệnh đột phá của PAKE}
+
+Giao thức PAKE được thiết kế để thỏa mãn 2 đặc tính an ninh tuyệt đối:
+
+\begin{enumerate}
+  \item \textbf{Kháng hoàn toàn Tấn công Từ điển Ngoại tuyến (Offline Attack Resistance):} Kẻ nghe lén lưu giữ toàn bộ lưu lượng trên mạng không thể thực hiện bất kỳ phép thử nghiệm nào trên máy tính của mình để xác minh xem một mật khẩu giả định $pw'$ là đúng hay sai.
+  \item \textbf{Giới hạn Tấn công Từ điển Trực tuyến (Online Attack Limitation):} Kẻ tấn công muốn đoán mật khẩu buộc phải trực tiếp tham gia vào một phiên bắt tay với một thực thể hợp lệ. Trong mỗi phiên, kẻ tấn công chỉ được đoán duy nhất một lần. Nếu đoán sai, quá trình bắt tay thất bại ngay lập tức, phiên bị hủy bỏ, và hệ thống ghi nhận cảnh báo.
+\end{enumerate}
+
+
+
+\section{Thuật toán SPAKE2 chi tiết trên đường cong Elliptic NIST P-256 (secp256r1)}
+
+
+Thư viện \texttt{schollz/pake/v3} tích hợp trong Croc triển khai thuật toán SPAKE2 trên đường cong Elliptic chuẩn \textbf{NIST P-256 (secp256r1)}.
+
+
+\subsection{Không gian tham số đường cong P-256}
+
+Đường cong Elliptic P-256 được định nghĩa bởi phương trình Weierstrass trên trường hữu hạn $\mathbb{F}_p$:
+
+
+\begin{equation}
+y^2 \equiv x^3 - 3x + b \pmod p
+\end{equation}
+
+
+với các tham số chuẩn hóa:
+
+\begin{itemize}
+  \item Số nguyên tố xác định trường hữu hạn:
+\end{itemize}
+
+
+\begin{equation}
+p = 2^{256} - 2^{224} + 2^{192} + 2^{96} - 1
+\end{equation}
+
+
+
+\begin{itemize}
+  \item Hệ số $b$:
+\end{itemize}
+
+
+\begin{equation}
+b = \text{0x5ac635d8 aa3a93e7 b3ebbd55 769886bc 651d06b0 cc53b0f6 3bce3c3e 27d2604b}
+\end{equation}
+
+
+
+\begin{itemize}
+  \item Điểm sinh chuẩn (Base Generator Point): $G = (G_x, G_y)$.
+  \item Cấp số nguyên tố của điểm sinh $G$:
+\end{itemize}
+
+
+\begin{equation}
+n = \text{0xffffffff 00000000 ffffffff ffffffff bce6faad a7179e84 f3b9cac2 fc632551}
+\end{equation}
+
+
+
+\begin{itemize}
+  \item Hệ số đồng dư (Cofactor): $h = 1$ (loại bỏ hoàn toàn rủi ro nhóm con nhỏ cofactor).
+\end{itemize}
+
+
+\subsection{Thiết lập hai điểm che giấu công khai $M$ và $N$ (NUMS Points)}
+
+SPAKE2 yêu cầu hai điểm cố định đặc biệt $M$ và $N$ nằm trên đường cong P-256. Hai điểm này phải là điểm \textbf{NUMS (Nothing-Up-My-Sleeve)}, nghĩa là chúng được sinh ra từ việc băm các chuỗi văn bản xác định công khai sao cho:
+
+
+\begin{equation}
+\text{Không một ai trên thế giới biết được các giá trị vô hướng } m, n \text{ thỏa mãn } M = m \cdot G \text{ hay } N = n \cdot G
+\end{equation}
+
+
+Nếu có ai biết được $m$ hoặc $n$, kẻ đó có thể phá vỡ cơ chế che giấu của SPAKE2.
+Trong RFC 9382 và mã nguồn của \texttt{schollz/pake}, tọa độ của $M$ và $N$ được dẫn xuất chuẩn hóa thông qua giải thuật băm hằng số thời gian Hash-to-Curve từ các chuỗi định danh:
+
+\begin{itemize}
+  \item Điểm $M$: Dành riêng cho phía Sender (Alice).
+  \item Điểm $N$: Dành riêng cho phía Receiver (Bob).
+  \item Hai điểm $M$ và $N$ hoàn toàn độc lập tuyến tính với $G$.
+\end{itemize}
+
+
+\subsection{Các bước thực thi toán học của thuật toán SPAKE2}
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\small,
+    actorbox/.style={text=white, font=\sffamily\footnotesize\bfseries, rounded corners=3pt, align=center, inner sep=4.5pt},
+    msgarrow/.style={-{Stealth[length=5pt,width=3.5pt]}, line width=1pt},
+    stepcard/.style={line width=0.8pt, fill=blue!3!white, draw=primaryblue!60, rounded corners=3pt, align=left, inner sep=4.5pt, font=\sffamily\scriptsize},
+    pillbadge/.style={draw=darkslate!30, fill=white, rounded corners=2.5pt, inner sep=2pt, font=\sffamily\scriptsize\bfseries, text=darkslate}
+]
+
+% Headers
+\node[actorbox, fill=primaryblue, text width=5.8cm] (headA) at (0, 0) {MÁY GỬI ALICE ($pw$)};
+\node[actorbox, fill=softgreen!80!black, text width=5.8cm] (headB) at (8.0, 0) {MÁY NHẬN BOB ($pw$)};
+
+% Step 1: Blinding computation
+\node[stepcard, below=0.35cm of headA, text width=5.8cm] (step1A) {
+    \textbf{1. Tính giá trị mở đầu:}\\
+    $\bullet$ $w = \text{SHA-256}(pw) \pmod p$\\
+    $\bullet$ Sinh số ngẫu nhiên bí mật: $x \in_R \mathbb{Z}_p$\\
+    $\bullet$ Tính điểm che giấu:\\
+    \quad $X = x\cdot G + w\cdot M$
+};
+
+\node[stepcard, below=0.35cm of headB, text width=5.8cm] (step1B) {
+    \textbf{1. Tính giá trị mở đầu:}\\
+    $\bullet$ $w = \text{SHA-256}(pw) \pmod p$\\
+    $\bullet$ Sinh số ngẫu nhiên bí mật: $y \in_R \mathbb{Z}_p$\\
+    $\bullet$ Tính điểm che giấu:\\
+    \quad $Y = y\cdot G + w\cdot N$
+};
+
+% Exchange arrows
+\coordinate (mid_step1) at ($(step1A.south)!0.5!(step1B.south)$);
+\draw[msgarrow, draw=primaryblue] ($(mid_step1)+(-4.5, -0.4)$) -- node[pillbadge, above=1pt] {Trao đổi Điểm che giấu $X = x\cdot G + w\cdot M$} ($(mid_step1)+(4.5, -0.4)$);
+\draw[msgarrow, draw=softgreen!80!black] ($(mid_step1)+(4.5, -1.1)$) -- node[pillbadge, above=1pt] {Trao đổi Điểm che giấu $Y = y\cdot G + w\cdot N$} ($(mid_step1)+(-4.5, -1.1)$);
+
+% Step 2: Unblinding & Shared Secret K
+\node[stepcard, text width=5.8cm, below=1.6cm of step1A] (step2A) {
+    \textbf{2. Hủy che giấu \& Tính khóa chung:}\\
+    $\bullet$ Hủy che giấu: $Y' = Y - w\cdot N$\\
+    $\bullet$ Tính: $K = x\cdot Y' = x\cdot(y\cdot G) = (xy)\cdot G$
+};
+
+\node[stepcard, text width=5.8cm, below=1.6cm of step1B] (step2B) {
+    \textbf{2. Hủy che giấu \& Tính khóa chung:}\\
+    $\bullet$ Hủy che giấu: $X' = X - w\cdot M$\\
+    $\bullet$ Tính: $K = y\cdot X' = y\cdot(x\cdot G) = (xy)\cdot G$
+};
+
+% Joint banner
+\coordinate (mid_step2) at ($(step2A.south)!0.5!(step2B.south)$);
+\node[draw=softgreen!80!black, fill=softgreen!10, rounded corners=3pt, text width=13.8cm, align=center, font=\sffamily\footnotesize\bfseries, text=softgreen!90!black, below=0.45cm of mid_step2] (bannerK) {
+    HAI BÊN CÙNG TÍNH ĐƯỢC CHUNG MỘT ĐIỂM BÍ MẬT TRÊN ĐƯỜNG CONG: $K = (xy)\cdot G$
+};
+
+% Step 3: Key derivation & confirmation
+\node[stepcard, text width=5.8cm, below=0.45cm of bannerK.south -| step2A] (step3A) {
+    \textbf{3. Dẫn xuất khóa \& Xác thực:}\\
+    $\bullet$ $(K_{session}, K_{auth}) = \text{HKDF-SHA256}(K, \dots)$\\
+    $\bullet$ $Auth_S = \text{HMAC}(K_{auth}, \text{"Alice"} \parallel X \parallel Y)$
+};
+
+\node[stepcard, text width=5.8cm, below=0.45cm of bannerK.south -| step2B] (step3B) {
+    \textbf{3. Dẫn xuất khóa \& Xác thực:}\\
+    $\bullet$ $(K_{session}, K_{auth}) = \text{HKDF-SHA256}(K, \dots)$\\
+    $\bullet$ $Auth_R = \text{HMAC}(K_{auth}, \text{"Bob"} \parallel Y \parallel X)$
+};
+
+% Confirmation arrows
+\coordinate (mid_step3) at ($(step3A.south)!0.5!(step3B.south)$);
+\draw[msgarrow, draw=primaryblue] ($(mid_step3)+(-4.5, -0.45)$) -- node[pillbadge, above=1pt] {Bản tin Key Confirmation $Auth_S$} ($(mid_step3)+(4.5, -0.45)$);
+\draw[msgarrow, draw=softgreen!80!black] ($(mid_step3)+(4.5, -1.2)$) -- node[pillbadge, above=1pt] {Bản tin Key Confirmation $Auth_R$} ($(mid_step3)+(-4.5, -1.2)$);
+
+% Final verification banner
+\node[draw=primaryblue, fill=primaryblue!10, rounded corners=3pt, text width=13.8cm, align=center, font=\sffamily\footnotesize\bfseries, text=primaryblue, below=1.8cm of mid_step3] (bannerFinal) {
+    XÁC THỰC THÀNH CÔNG: KHÓA PHIÊN $K_{session}$ SẴN SÀNG ĐỂ MÃ HÓA TỆP TIN AES-256-GCM
+};
+
+\end{tikzpicture}
+\caption{Các Bước Bắt Tay Toán Học Của Thuật Toán SPAKE2 (RFC 9383)}
+\label{fig:spake2_protocol}
+\end{figure}
+
+
+
+
+\section{Chứng minh toán học tính đúng đắn đại số (Algebraic Correctness Proof)}
+
+
+Ta chứng minh rằng dù Alice và Bob tính toán độc lập ở hai đầu mạng, điểm chung $K$ thu được là hoàn toàn trùng khớp nếu và chỉ nếu hai bên cùng sở hữu mật mã $w$.
+
+
+\subsection{Khai triển phía Alice:}
+
+Alice nhận điểm $Y$ từ Bob. Theo giao thức, Bob tính $Y = y \cdot G + w_B \cdot N$ (với $w_B$ là mật khẩu phía Bob).
+Alice hủy che giấu bằng mật khẩu $w_A$ của mình:
+
+
+\begin{equation}
+Y' = Y - w_A \cdot N = (y \cdot G + w_B \cdot N) - w_A \cdot N
+\end{equation}
+
+
+Nếu $w_A = w_B = w$:
+
+
+\begin{equation}
+Y' = y \cdot G + (w - w) \cdot N = y \cdot G + \mathcal{O} = y \cdot G
+\end{equation}
+
+
+Sau đó Alice nhân với số bí mật tạm thời $x$ của mình:
+
+
+\begin{equation}
+K_{\text{Alice}} = x \cdot Y' = x \cdot (y \cdot G) = (x \cdot y) \cdot G
+\end{equation}
+
+
+
+
+\subsection{Khai triển phía Bob:}
+
+Bob nhận điểm $X$ từ Alice. Alice tính $X = x \cdot G + w_A \cdot M$.
+Bob hủy che giấu bằng mật khẩu $w_B$ của mình:
+
+
+\begin{equation}
+X' = X - w_B \cdot M = (x \cdot G + w_A \cdot M) - w_B \cdot M
+\end{equation}
+
+
+Nếu $w_A = w_B = w$:
+
+
+\begin{equation}
+X' = x \cdot G + (w - w) \cdot M = x \cdot G + \mathcal{O} = x \cdot G
+\end{equation}
+
+
+Sau đó Bob nhân với số bí mật tạm thời $y$ của mình:
+
+
+\begin{equation}
+K_{\text{Bob}} = y \cdot X' = y \cdot (x \cdot G) = (y \cdot x) \cdot G
+\end{equation}
+
+
+
+
+\subsection{Kết luận:}
+
+Do phép nhân vô hướng trên nhóm giao hoán của đường cong Elliptic có tính chất kết hợp và giao hoán:
+
+
+\begin{equation}
+(x \cdot y) \cdot G = (y \cdot x) \cdot G
+\end{equation}
+
+
+Do đó:
+
+
+\begin{equation}
+K_{\text{Alice}} \equiv K_{\text{Bob}} = (x \cdot y) \cdot G
+\end{equation}
+
+
+Cả Alice và Bob đã tính toán ra cùng một điểm $K \in E(\mathbb{F}_p)$ duy nhất trên đường cong!
+
+
+
+\section{Cơ chế Xác nhận Khóa Đối ứng (Key Confirmation Handshake)}
+
+
+Sau khi tính toán được điểm chung $K$, hai bên không dùng trực tiếp tọa độ của $K$ làm khóa mã hóa mà đưa qua hàm dẫn xuất khóa \textbf{HKDF (HMAC-based Key Derivation Function - RFC 5869)}:
+
+
+\subsection{Dẫn xuất khóa thông qua HKDF-SHA256}
+
+\begin{enumerate}
+  \item \textbf{Pha Trích xuất (HKDF-Extract):}
+\end{enumerate}
+
+
+\begin{equation}
+\text{PRK} = \text{HKDF-Extract}(\text{salt}=\text{"croc-spake2-p256-v1"}, \text{IKM}=K_x \parallel X \parallel Y)
+\end{equation}
+
+
+trong đó $K_x$ là tọa độ hoành độ 32-byte của điểm chung $K$, và $X, Y$ là chuỗi byte nén của hai điểm công khai trao đổi. Việc liên kết $X$ và $Y$ vào IKM (Input Keying Material) đảm bảo rằng khóa phiên gắn chặt với phiên bắt tay cụ thể này, ngăn chặn các cuộc tấn công phát lại (Replay Attacks).
+
+\begin{enumerate}
+  \item \textbf{Pha Mở rộng (HKDF-Expand):}
+\end{enumerate}
+Bộ máy dẫn xuất sinh ra hai khóa đối xứng 256-bit độc lập:
+
+\begin{itemize}
+  \item $K_{\text{session}}$ (32 bytes): Khóa bí mật dùng cho bộ mã hóa AEAD AES-256-GCM để mã hóa tầng dữ liệu.
+  \item $K_{\text{auth}}$ (32 bytes): Khóa bí mật dùng để xác nhận tính hợp lệ của mật khẩu giữa hai bên.
+\end{itemize}
+
+
+\subsection{Trao đổi và kiểm tra mã xác thực MAC}
+
+Hai bên tính toán hai thẻ xác thực HMAC-SHA256:
+
+
+\begin{equation}
+\text{Auth}_S = \text{HMAC-SHA256}(K_{\text{auth}}, \text{"confirmation-sender"} \parallel X \parallel Y)
+\end{equation}
+
+
+
+
+\begin{equation}
+\text{Auth}_R = \text{HMAC-SHA256}(K_{\text{auth}}, \text{"confirmation-receiver"} \parallel Y \parallel X)
+\end{equation}
+
+
+
+\begin{itemize}
+  \item Alice gửi $\text{Auth}_S$ cho Bob. Bob tính toán giá trị kỳ vọng và đối chiếu bằng phép so sánh hằng số thời gian (\texttt{subtle.ConstantTimeCompare}).
+  \item Bob gửi $\text{Auth}_R$ cho Alice. Alice kiểm tra đối chiếu.
+  \item \textbf{Xử lý khi mật khẩu không khớp:} Nếu Bob nhập sai mật mã (ví dụ \texttt{7-lemon-rocket-bike} thay vì \texttt{car}), giá trị $w_B \neq w_A$. Khi đó điểm $K_{\text{Bob}} \neq K_{\text{Alice}}$, dẫn đến $K_{\text{auth}}$ của Bob hoàn toàn sai lệch so với Alice. Thẻ xác thực $\text{Auth}_R$ gửi sang Alice sẽ không khớp. Alice lập tức đóng kết nối TCP, xóa sạch toàn bộ khóa trong RAM, và in thông báo lỗi: \texttt{Authentication failed: Passphrase mismatch}.
+\end{itemize}
+
+
+
+\section{Phân tích an toàn mật mã và các rủi ro kênh kề (Side-Channel Vulnerabilities)}
+
+
+Mặc dù giao thức SPAKE2 có nền tảng toán học chứng minh an toàn trong mô hình Random Oracle, việc triển khai thực tế trên máy tính đòi hỏi phải phòng ngừa các rủi ro kênh kề sau:
+
+
+\subsection{Kiểm tra tính hợp lệ của điểm đường cong (Curve Point Validation)}
+
+Khi nhận một điểm $P = (x, y)$ từ mạng, một triển khai bất cẩn có thể nhân ngay số vô hướng bí mật với điểm đó mà không kiểm tra. Kẻ tấn công chủ động có thể gửi một điểm không nằm trên đường cong P-256 (Invalid Curve Attack) hoặc gửi điểm vô cực $\mathcal{O}$.
+Trong Croc:
+
+\begin{enumerate}
+  \item Kiểm tra điểm $P \neq \mathcal{O}$.
+  \item Kiểm tra tọa độ thỏa mãn phương trình đường cong: $y^2 \equiv x^3 - 3x + b \pmod p$.
+  \item Kiểm tra điểm nằm trên nhóm con cấp nguyên tố $n$: $n \cdot P = \mathcal{O}$. (Do cofactor $h=1$ trên P-256, mọi điểm hợp lệ trên đường cong đều có cấp $n$).
+\end{enumerate}
+
+
+\subsection{Phép nhân vô hướng hằng số thời gian (Constant-time Scalar Multiplication)}
+
+Nếu thuật toán nhân vô hướng sử dụng giải thuật "Nhân và Cộng" (Double-and-Add) thông thường:
+
+\begin{itemize}
+  \item Khi bit của số bí mật $x$ bằng 1: máy tính thực hiện cả phép nhân đôi (Double) và phép cộng (Add).
+  \item Khi bit bằng 0: máy tính chỉ thực hiện phép nhân đôi (Double).
+\end{itemize}
+Kẻ tấn công đo thời gian thực thi (Timing Attack) hoặc đo điện năng tiêu thụ qua CPU có thể khôi phục lại từng bit của số bí mật $x$.
+Thư viện P-256 chuẩn của Go (\texttt{crypto/elliptic}) giải quyết vấn đề này bằng cách triển khai thuật toán nhân vô hướng hằng số thời gian hoàn toàn (Constant-time Montgomery Ladder / Precomputed Comb Table), đảm bảo mọi bit đều tiêu tốn số chu kỳ CPU như nhau.
+
+
+\subsection{Vấn đề Zeroize Bộ nhớ nhạy cảm}
+
+Ngay sau khi dẫn xuất thành công $K_{\text{session}}$, các số vô hướng bí mật $x, y$, các tọa độ điểm $K$, và khóa xác thực $K_{\text{auth}}$ phải được ghi đè bằng các byte số không (\texttt{0x00}) trong bộ nhớ RAM, tránh nguy cơ bị rò rỉ khi ứng dụng gặp sự cố (Core Dump) hoặc bị các tiến trình khác đọc trộm bộ nhớ.
+
+
+
+\chapter{CƠ CHẾ ĐỤC LỖ NAT TCP ĐỒNG THỜI VÀ CHUYỂN MẠCH DỰ PHÒNG RELAY}
+
+
+Khả năng kết nối thành công xuyên qua các bức tường lửa và bộ định tuyến gia đình mà không cần người dùng can thiệp cấu hình Port Forwarding chính là điểm vượt trội của Croc.
+
+
+
+\section{Phân loại NAT và hành vi tường lửa theo chuẩn RFC 3489 / RFC 4787 / RFC 5389}
+
+
+Để hiểu rõ tại sao đục lỗ NAT có thể thành công hoặc thất bại, ta xem xét bảng phân loại 4 loại NAT kinh điển:
+
+\begin{table}[htbp]
+\centering
+\small
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{4.2cm} X >{\bfseries\centering\arraybackslash}p{2.6cm}}
+\toprule
+\textbf{Phân Loại NAT} & \textbf{Đặc Tính Ánh Xạ Cổng (Mapping Behavior)} & \textbf{Hành Vi Lọc Gói Tin (Filtering Behavior)} & \textbf{Khả Năng Đục Lỗ P2P (RFC 793)} \\
+\midrule
+1. Full Cone NAT & Endpoint-Independent Mapping: Mọi gói tin từ cùng IP:Port nội bộ đều dùng chung một IP:Port công khai duy nhất. & Không lọc cổng: Bất kỳ máy chủ nào ngoài Internet đều có thể gửi dữ liệu tới cổng công khai đã mở. & \textcolor{softgreen!90!black}{Thành công 100\%} (Cực kỳ dễ dàng) \\
+\addlinespace
+2. Restricted Cone NAT & Endpoint-Independent Mapping: Ánh xạ cổng công khai không đổi theo địa chỉ đích. & Address-Dependent Filtering: Chỉ địa chỉ IP bên ngoài nào ĐÃ TỪNG nhận gói tin mới được phản hồi về. & \textcolor{softgreen!90!black}{Thành công 95\%} (Chỉ cần gửi gói trước) \\
+\addlinespace
+3. Port-Restricted Cone NAT & Endpoint-Independent Mapping: Ánh xạ cổng công khai duy nhất cho toàn bộ các đích đến. & Address and Port-Dependent Filtering: Chỉ đúng cặp (IP + Port) bên ngoài đã từng nhận tin mới được gửi về. & \textcolor{accentblue!90!black}{Thành công 85\%} (Đòi hỏi SYN đồng thời) \\
+\addlinespace
+4. Symmetric NAT & Endpoint-Dependent Mapping: Với MỖI địa chỉ (IP:Port) đích khác nhau, Router mở một cổng công khai HOÀN TOÀN MỚI. & Address and Port-Dependent Filtering: Chặn tuyệt đối mọi kết nối từ cổng lạ ngoài Internet. & \textcolor{softred!90!black}{Thất Bại 100\%} (Bắt buộc dùng Relay Fallback) \\
+\bottomrule
+\end{tabularx}
+\caption{Đặc tính ánh xạ và phân loại hành vi tường lửa NAT (RFC 3489 / RFC 4787)}
+\label{tab:nat_classification}
+\end{table}
+
+
+
+\subsection{Ma trận khả năng thiết lập kết nối P2P trực tiếp:}
+
+
+
+
+\begin{table}[htbp]
+\centering
+\small
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.8cm} *{4}{>{\centering\arraybackslash}X}}
+\toprule
+\textbf{Bên A \ Bên B} & \textbf{Full-Cone NAT} & \textbf{Restricted-Cone} & \textbf{Port-Restricted} & \textbf{Symmetric NAT} \\
+\midrule
+\textbf{Full-Cone NAT} & \textbf{Thành công 100\%} & \textbf{Thành công 100\%} & \textbf{Thành công 100\%} & \textbf{Thành công (Bob nối vào A)} \\
+\textbf{Restricted-Cone} & \textbf{Thành công 100\%} & \textbf{Thành công 100\%} & \textbf{Thành công 100\%} & Thất bại (Cần Relay) \\
+\textbf{Port-Restricted} & \textbf{Thành công 100\%} & \textbf{Thành công 100\%} & \textbf{Thành công ~85\%} & Thất bại (Cần Relay) \\
+\textbf{Symmetric NAT} & \textbf{Thành công (A nối vào B)} & Thất bại (Cần Relay) & Thất bại (Cần Relay) & \textbf{Thất bại 100\% (Bắt buộc Relay)} \\
+\bottomrule
+\end{tabularx}
+\caption{Ma trận khả thi đục lỗ NAT TCP đồng thời giữa các phân loại NAT (RFC 3489 / 5389)}
+\label{tab:nat_matrix}
+\end{table}
+
+
+
+
+\section{Giao thức STUN và thu thập ứng viên địa chỉ (Candidate Gathering)}
+
+
+Trước khi thực hiện đục lỗ NAT, hai máy khách Croc phải biết được địa chỉ mạng thực tế của mình:
+
+\begin{enumerate}
+  \item \textbf{Thu thập Local Candidates:} Quét danh sách các interface mạng trên hệ điều hành (\texttt{net.Interfaces()}), lấy toàn bộ các địa chỉ IPv4 nội bộ (bỏ qua loopback \texttt{127.0.0.1} và interface ảo Docker).
+  \item \textbf{Thu thập Reflexive Candidates qua STUN (RFC 5389):}
+\end{enumerate}
+\begin{itemize}
+  \item Máy khách gửi bản tin UDP/TCP Binding Request tới máy chủ STUN (\texttt{stun.l.google.com:19302} hoặc địa chỉ Relay).
+  \item Máy chủ STUN quan sát tiêu đề IP và tiêu đề tầng truyền tải của gói tin đến, ghi nhận địa chỉ IP nguồn và cổng nguồn mà Router NAT đã biên dịch.
+  \item Máy chủ STUN đóng gói địa chỉ này vào trường \texttt{XOR-MAPPED-ADDRESS} trong bản tin Binding Response và gửi trả lại máy khách.
+  \item Máy khách đọc bản tin và biết được địa chỉ công khai ngoài Internet của mình: ví dụ \texttt{203.0.113.15:52410}.
+\end{itemize}
+\begin{enumerate}
+  \item \textbf{Trao đổi Candidates:} Danh sách địa chỉ (gồm cả Local IPs và Reflexive IP:Port) được mã hóa bằng khóa phiên $K_{\text{session}}$ và trao đổi với đối phương qua kênh điều khiển của Relay.
+\end{enumerate}
+
+
+
+\section{Kỹ thuật Đục Lỗ TCP Đồng Thời (Simultaneous TCP Hole Punching - RFC 793)}
+
+
+Đa số các phần mềm P2P (như BitTorrent) chọn đục lỗ qua UDP vì UDP không duy trì trạng thái kết nối. Tuy nhiên, Croc chọn \textbf{đục lỗ qua TCP (TCP Hole Punching)} vì TCP đảm bảo truyền tin cậy, có kiểm soát luồng (Flow Control) và kiểm soát tắc nghẽn (Congestion Control), đồng thời lưu lượng TCP ít bị các nhà mạng viễn thông (ISPs) bóp băng thông như lưu lượng UDP lạ.
+
+
+\subsection{Cơ chế mở kết nối TCP đồng thời (TCP Simultaneous Open)}
+
+Tiêu chuẩn TCP sơ khai (RFC 793, Section 3.4) đã định nghĩa trạng thái chuyển tiếp mở đồng thời giữa hai máy khách mà không cần một máy phải đóng vai trò máy chủ thụ động (Passive Listen):
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\small,
+    actorbox/.style={text=white, font=\sffamily\footnotesize\bfseries, rounded corners=3pt, align=center, inner sep=4.5pt},
+    msgarrow/.style={-{Stealth[length=5pt,width=3.5pt]}, line width=1pt},
+    pillbadge/.style={draw=darkslate!30, fill=white, rounded corners=2.5pt, inner sep=2pt, font=\sffamily\scriptsize\bfseries, text=darkslate, align=center},
+    statebox/.style={draw=primaryblue!50, fill=blue!4!white, rounded corners=2pt, font=\sffamily\tiny\bfseries, text=primaryblue, inner sep=2pt}
+]
+
+% Headers
+\node[actorbox, fill=primaryblue, text width=5.0cm] (actA) at (0, 0) {MÁY A (Alice: 1.1.1.1:PortA)};
+\node[actorbox, fill=softgreen!80!black, text width=5.0cm] (actB) at (9.0, 0) {MÁY B (Bob: 2.2.2.2:PortB)};
+
+% Initial state
+\node[statebox] at (0, -0.6) {Trạng thái ban đầu: CLOSED};
+\node[statebox] at (9.0, -0.6) {Trạng thái ban đầu: CLOSED};
+
+% Lifelines
+\draw[darkslate!40, dashed, line width=0.8pt] (actA.south) -- (0, -7.0);
+\draw[darkslate!40, dashed, line width=0.8pt] (actB.south) -- (9.0, -7.0);
+
+% Step 1 & 2: Crossed SYN packets
+\draw[msgarrow, draw=softred!85!black] (0, -1.3) -- (8.5, -2.5);
+\node[pillbadge, text=softred!90!black, draw=softred!40] at (3.5, -1.6) {1. Gửi TCP SYN ($Seq=x$) tới Bob};
+
+\draw[msgarrow, draw=softred!85!black] (9.0, -1.3) -- (0.5, -2.5);
+\node[pillbadge, text=softred!90!black, draw=softred!40] at (5.5, -2.2) {2. Gửi TCP SYN ($Seq=y$) tới Alice};
+
+% Intermediate state: SYN-SENT
+\node[statebox] at (0, -2.8) {Chuyển: SYN-SENT};
+\node[statebox] at (9.0, -2.8) {Chuyển: SYN-SENT};
+
+% Banner: Punching explanation
+\node[draw=softamber!80!black, fill=softamber!10, rounded corners=2.5pt, text width=10.5cm, align=center, font=\sffamily\scriptsize\bfseries, text=softamber!90!black] at (4.5, -3.5) {
+    Hai gói SYN vượt qua bảng NAT Router vừa mở lỗ và đến đích an toàn!
+};
+
+% Step 3 & 4: SYN-ACK with ample clearance
+\draw[msgarrow, draw=primaryblue] (0, -4.2) -- (8.5, -5.3);
+\node[pillbadge, text=primaryblue, draw=primaryblue!40] at (3.5, -4.6) {3. Nhận SYN $\to$ Gửi TCP SYN+ACK ($Seq=x, Ack=y+1$)};
+
+\draw[msgarrow, draw=softgreen!80!black] (9.0, -4.5) -- (0.5, -5.6);
+\node[pillbadge, text=softgreen!90!black, draw=softgreen!40] at (5.5, -5.2) {4. Nhận SYN $\to$ Gửi TCP SYN+ACK ($Seq=y, Ack=x+1$)};
+
+% State: SYN-RECEIVED -> ESTABLISHED
+\node[statebox] at (0, -6.1) {Nhận SYN+ACK $\implies$ \textbf{ESTABLISHED}};
+\node[statebox] at (9.0, -6.1) {Nhận SYN+ACK $\implies$ \textbf{ESTABLISHED}};
+
+% Final success box
+\node[draw=softgreen!80!black, fill=softgreen!15, rounded corners=3pt, text width=11.0cm, align=center, font=\sffamily\footnotesize\bfseries, text=softgreen!90!black] at (4.5, -7.0) {
+    KẾT NỐI TCP ĐƯỢC THIẾT LẬP THÀNH CÔNG (RFC 793 SIMULTANEOUS OPEN)!
+};
+
+\end{tikzpicture}
+\caption{Mô Hình Kỹ Thuật Đục Lỗ NAT TCP Đồng Thời qua STUN (RFC 793)}
+\label{fig:tcp_hole_punch}
+\end{figure}
+
+
+
+\subsection{Tái sử dụng cổng (Port Reuse qua \texttt{SO\_REUSEADDR} / \texttt{SO\_REUSEPORT})}
+
+Để thực hiện đục lỗ NAT TCP thành công, cổng cục bộ (Local Port) mà Alice dùng để kết nối tới STUN Server phải \textbf{trùng khớp 100\%} với cổng mà Alice dùng để kết nối tới Bob:
+
+\begin{itemize}
+  \item Trong Go, socket mạng mặc định không cho phép một cổng vừa được lắng nghe (\texttt{Listen}) vừa được kết nối (\texttt{Dial}).
+  \item Croc cấu hình các socket option cấp thấp của hệ điều hành:
+\end{itemize}
+\begin{codebox}{Thiết Lập Tái Sử Dụng Cổng Socket (SO\_REUSEADDR \& SO\_REUSEPORT)}
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.0,samepage=false]
+  syscall.SetsockoptInt(fd, syscall.SOL_SOCKET, syscall.SO_REUSEADDR, 1)
+  syscall.SetsockoptInt(fd, syscall.SOL_SOCKET, syscall.SO_REUSEPORT, 1)
+\end{Verbatim}
+\end{codebox}
+Nhờ đó, tiến trình có thể mở kết nối tới STUN/Relay để Router NAT tạo bảng ánh xạ, sau đó dùng chính số cổng cục bộ đó để bắn gói \texttt{SYN} sang phía đối tác.
+
+
+\subsection{Đồng bộ hóa thời gian qua Relay}
+
+Nếu Alice gửi gói SYN quá sớm trước khi Bob kịp gửi SYN, Router của Bob sẽ thấy một gói SYN lạ từ bên ngoài ập vào và lập tức Drop hoặc gửi lại TCP RST (hủy kết nối).
+Do đó, Relay đóng vai trò "trọng tài phát lệnh": Relay gửi thông điệp bắt đầu (\texttt{{"action": "punch\_now"}}) cho cả hai bên cùng một thời điểm, đảm bảo hai gói SYN được phóng ra gần như đồng thời trong cửa sổ thời gian vài chục mili-giây.
+
+
+
+\section{Cơ chế Chuyển Mạch Dự Phòng Relay (Relay Fallback Subsystem)}
+
+
+Dù kỹ thuật đục lỗ NAT TCP rất tinh vi, thực tế có khoảng 25–35\% trường hợp kết nối P2P thất bại do:
+
+\begin{enumerate}
+  \item Một hoặc cả hai bên nằm sau Symmetric NAT (Router sinh cổng ngẫu nhiên cho mỗi đích đến mới).
+  \item Tường lửa của doanh nghiệp chủ động gửi TCP RST khi thấy cờ SYN bất thường.
+  \item Nhà mạng áp dụng CGNAT (Carrier-Grade NAT) với chính sách lọc nghiêm ngặt.
+\end{enumerate}
+
+
+\subsection{Thuật toán Fallback tự động:}
+
+\begin{itemize}
+  \item Khi bước vào pha kết nối dữ liệu, Croc khởi tạo một bộ đếm thời gian (Timeout Timer) có giá trị từ 3 đến 5 giây.
+  \item Croc thử kết nối trực tiếp qua các ứng viên (Local IP trước, Public IP sau).
+  \item Nếu hết thời gian Timeout mà kênh P2P chưa chuyển sang trạng thái \texttt{ESTABLISHED}:
+  \item Croc tự động hủy bỏ các tiến trình đục lỗ NAT.
+  \item Ghi log: \texttt{Direct connection failed. Falling back to relay...}
+  \item Tái sử dụng socket TCP sẵn có đang nối với Relay Server (hoặc mở thêm các kênh TCP phụ tới Relay).
+  \item Relay Server chuyển sang chế độ chuyển tiếp dòng byte (Byte Stream Piping).
+  \item Toàn bộ dữ liệu truyền qua Relay tiếp tục được mã hóa AES-256-GCM, bảo đảm tính an mật tuyệt đối: Relay phục vụ chuyển tiếp nhưng \textbf{không thể đọc được một byte nội dung nào}.
+\end{itemize}
+
+
+
+\chapter{KIẾN TRÚC TẦNG DỮ LIỆU: ĐÓNG GÓI, NÉN, MÃ HÓA VÀ TRUYỀN ĐA LUỒNG}
+
+
+Khi kênh truyền vật lý (Direct P2P hoặc Relay Proxy) đã sẵn sàng, tầng dữ liệu (Data Plane) của Croc bước vào giai đoạn nạp và giải phóng dữ liệu với thông lượng cực đại.
+
+
+
+\section{Pipeline xử lý khối dữ liệu (Data Processing Pipeline)}
+
+
+Để tối ưu hóa hiệu năng, Croc không truyền tệp tin dưới dạng một dòng byte đơn lẻ mà sử dụng mô hình đường ống (Pipeline) đa tầng:
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\small,
+    headerbar/.style={text=white, font=\sffamily\small\bfseries, rounded corners=3pt, align=left, inner sep=4.5pt},
+    bodycard/.style={line width=1pt, fill=white, rounded corners=3pt, align=left, inner sep=5pt, font=\sffamily\small},
+    flowarrow/.style={-{Stealth[length=6pt,width=4pt]}, line width=1.1pt, color=darkslate},
+    pillbadge/.style={draw=darkslate!35, fill=white, rounded corners=3.5pt, inner sep=2.5pt, font=\sffamily\scriptsize\bfseries, text=darkslate}
+]
+
+% Stage 0: File on disk
+\node[headerbar, fill=darkslate, text width=12cm, align=center] (h_disk) {
+    TỆP TIN NGUỒN TRÊN ĐĨA CỨNG (SOURCE FILE ON DISK)
+};
+\node[bodycard, draw=darkslate, below=0pt of h_disk, text width=12cm, align=center] (disk) {
+    \scriptsize Đọc dữ liệu nhị phân với cơ chế đệm luồng, tính toán trước bảng băm SHA-256 toàn bộ nội dung tệp.
+};
+
+% Stage 1: Chunking
+\node[headerbar, fill=accentblue!90!black, text width=12cm, below=0.7cm of disk] (h_s1) {
+    BƯỚC 1: PHÂN KHỐI DỮ LIỆU ĐỘC LẬP (CHUNKING ENGINE)
+};
+\node[bodycard, draw=accentblue!90!black, below=0pt of h_s1, text width=12cm] (s1) {
+    \scriptsize $\bullet$ Chia nhỏ tệp tin thành chuỗi khối chuẩn: $C_0, C_1, \dots, C_{N-1}$ với kích thước từ 64 KB đến 1 MB.\\
+    $\bullet$ Gán chỉ mục số thứ tự khối (\textit{Chunk Index}) để phục vụ tái lắp ráp không theo thứ tự (\textit{Out-of-order Reassembly}).
+};
+
+% Stage 2: Snappy
+\node[headerbar, fill=softgreen!80!black, text width=12cm, below=0.7cm of s1] (h_s2) {
+    BƯỚC 2: NÉN DỮ LIỆU TỐC HÀNH THỜI GIAN THỰC (SNAPPY COMPRESSION)
+};
+\node[bodycard, draw=softgreen!80!black, below=0pt of h_s2, text width=12cm] (s2) {
+    \scriptsize $\bullet$ Nén từng khối riêng biệt nhằm tối ưu hóa dung lượng truyền tải qua mạng.\\
+    $\bullet$ Thuật toán Snappy đạt tốc độ nén vượt $250\text{ MB/s}$ trên mỗi lõi CPU, loại trừ hoàn toàn hiện tượng nghẽn cổ chai CPU.
+};
+
+% Stage 3: AES-256-GCM
+\node[headerbar, fill=primaryblue, text width=12cm, below=0.7cm of s2] (h_s3) {
+    BƯỚC 3: MÃ HÓA XÁC THỰC KẾT HỢP DỮ LIỆU BỔ SUNG (AES-256-GCM AEAD)
+};
+\node[bodycard, draw=primaryblue, below=0pt of h_s3, text width=12cm] (s3) {
+    \scriptsize $\bullet$ Mã hóa bằng khóa phiên $K_{session}$ (256-bit) và Nonce đơn điệu 96-bit duy nhất chống tấn công phát lại.\\
+    $\bullet$ Đầu ra tạo thành: Bản mã (\textit{Ciphertext}) kết hợp thẻ xác thực toàn vẹn (\textit{Authentication Tag 16 Bytes}).
+};
+
+% Stage 4: Framing & Wire
+\node[headerbar, fill=softamber!90!black, text width=12cm, below=0.7cm of s3] (h_s4) {
+    BƯỚC 4: ĐÓNG KHUNG TRUYỀN DÂY \& ĐA LUỒNG WORKER POOL
+};
+\node[bodycard, draw=softamber!90!black, below=0pt of h_s4, text width=12cm] (s4) {
+    \scriptsize $\bullet$ Tiêu đề khung tin: \texttt{\textbf{[ChunkIndex (4B) | PayloadLen (4B) | Nonce (12B) | Ciphertext | Tag (16B)]}}.\\
+    $\bullet$ Phân phối tuần tự qua nhóm Worker Pool (4 đến 16 Goroutines tương ứng 4--16 kết nối TCP song song).
+};
+
+% Arrows
+\draw[flowarrow] (disk.south) -- (h_s1.north);
+\draw[flowarrow] (s1.south) -- (h_s2.north);
+\draw[flowarrow] (s2.south) -- (h_s3.north);
+\draw[flowarrow] (s3.south) -- (h_s4.north);
+
+\end{tikzpicture}
+\caption{Pipeline Xử Lý Khối Dữ Liệu: Phân Mảnh, Nén Snappy, Mã Hóa AES-256-GCM và Ghi Đĩa}
+\label{fig:data_pipeline}
+\end{figure}
+
+
+
+\subsection{Kích thước khối thích ứng (Adaptive Chunk Sizing)}
+
+\begin{itemize}
+  \item Với các tệp tin nhỏ ($< 10 \text{ MB}$): Croc chọn kích thước khối $64 \text{ KB}$ để giảm độ trễ hiển thị thanh tiến trình.
+  \item Với các tệp tin lớn ($> 100 \text{ MB}$ đến hàng chục GB): Croc nâng kích thước khối lên $1 \text{ MB}$. Khối 1 MB giúp giảm thiểu chi phí tiêu đề (Overhead), giảm số lượng thao tác I/O trên đĩa, và tối ưu hóa bộ nhớ đệm CPU cache L2/L3.
+\end{itemize}
+
+
+\subsection{Nén luồng tức thời bằng Snappy}
+
+Thuật toán Snappy (phát triển bởi Google) được chọn thay vì Gzip/Zstandard vì:
+
+\begin{itemize}
+  \item Mục tiêu của Snappy không phải là tỷ lệ nén tối đa mà là \textbf{tốc độ xử lý siêu nhanh} (nén $\approx 250\text{--}500\text{ MB/s}$, giải nén $\approx 1.000\text{ MB/s}$).
+  \item Tránh tình trạng CPU trở thành nút thắt cổ chai khi truyền tệp trên mạng nội bộ hoặc cáp quang tốc độ cao (1–10 Gbps). Nếu gặp tệp đã nén sẵn (như \texttt{.zip}, \texttt{.mp4}), Snappy tự động nhận diện và bỏ qua bước nén để bảo toàn hiệu năng.
+\end{itemize}
+
+
+\subsection{Mã hóa xác thực AEAD AES-256-GCM}
+
+Mỗi khối dữ liệu được mã hóa bằng chuẩn mật mã đối xứng hiện đại \textbf{AES-256-GCM (Galois/Counter Mode)}:
+
+\begin{itemize}
+  \item Cung cấp đồng thời cả tính bí mật (Confidentiality) và tính toàn vẹn (Integrity).
+  \item Tận dụng tập lệnh phần cứng \textbf{AES-NI} tích hợp trên các bộ xử lý Intel/AMD và ARM Cryptography Extensions, đạt tốc độ mã hóa phần cứng hàng gigabyte mỗi giây.
+  \item Phần thẻ xác thực (Authentication Tag - 16 bytes) đảm bảo rằng bất kỳ sự thay đổi dù chỉ 1 bit trên đường truyền đều bị phát hiện ngay lập tức ở đầu nhận.
+\end{itemize}
+
+
+
+\section{Quản lý Nonce và tính đơn điệu (Nonce Monotonicity \& Replay Protection)}
+
+
+
+\subsection{Thảm họa rò rỉ khóa khi tái sử dụng Nonce trong AES-GCM (Nonce-Reuse Disaster)}
+
+Trong chế độ mã hóa GCM, Nonce (Number used once) có độ dài tiêu chuẩn là 96 bits (12 bytes).
+\textbf{Quy tắc bất biến:} Tuyệt đối không bao giờ được mã hóa hai khối dữ liệu khác nhau với cùng một Nonce dưới cùng một khóa bí mật $K$.
+Nếu xảy ra va chạm Nonce ($Nonce_1 = Nonce_2$):
+
+\begin{itemize}
+  \item Phép XOR hai bản mã sẽ làm lộ XOR của hai bản rõ: $C_1 \oplus C_2 = P_1 \oplus P_2$.
+  \item Kẻ tấn công có thể giải mã trực tiếp khóa xác thực GHASH, dẫn đến việc giả mạo thẻ xác thực và bẻ gãy hoàn toàn tính an toàn của giao thức.
+\end{itemize}
+
+
+\subsection{Cấu trúc Nonce 96-bit trong Croc}
+
+Để đảm bảo không bao giờ xảy ra va chạm Nonce trong môi trường đa luồng chạy song song:
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\small,
+    boxA/.style={draw=primaryblue, fill=primaryblue!15, line width=1pt, rounded corners=2pt, align=center, inner sep=6pt},
+    boxB/.style={draw=accentblue, fill=accentblue!15, line width=1pt, rounded corners=2pt, align=center, inner sep=6pt},
+    dimarrow/.style={<->, >=Stealth, line width=0.8pt, color=darkslate}
+]
+
+% Two segment boxes
+\node[boxA, text width=5.2cm] (bA) at (0, 0) {
+    \textbf{WORKER ID / CONNECTION ID}\\
+    \small 32 bits (4 Bytes)\\
+    \scriptsize Định danh duy nhất kênh/luồng truyền TCP
+};
+
+\node[boxB, text width=7.2cm, right=0.3cm of bA] (bB) {
+    \textbf{MONOTONIC CHUNK COUNTER}\\
+    \small 64 bits (8 Bytes)\\
+    \scriptsize Bộ đếm khối đơn điệu tăng dần nghiêm ngặt (0, 1, 2, ...)
+};
+
+% Dimensions
+\draw[dimarrow] ($(bA.south west)+(0,-0.3)$) -- node[below=2pt, font=\sffamily\scriptsize\bfseries] {4 Bytes (32 bits)} ($(bA.south east)+(0,-0.3)$);
+\draw[dimarrow] ($(bB.south west)+(0,-0.3)$) -- node[below=2pt, font=\sffamily\scriptsize\bfseries] {8 Bytes (64 bits)} ($(bB.south east)+(0,-0.3)$);
+
+\draw[dimarrow, draw=primaryblue, line width=1pt] ($(bA.south west)+(0,-1.0)$) -- node[below=2pt, font=\sffamily\small\bfseries, text=primaryblue] {Tổng thể Nonce AEAD 96 bits (12 Bytes) -- Triệt tiêu 100\% rủi ro Nonce-Reuse trong AES-GCM} ($(bB.south east)+(0,-1.0)$);
+
+\end{tikzpicture}
+\caption{Cấu Trúc Định Dạng Nonce 96-bit Chống Tái Sử Dụng (Worker ID + Monotonic Counter)}
+\label{fig:nonce_structure}
+\end{figure}
+
+
+\begin{itemize}
+  \item \textbf{32 bits đầu (Worker/Stream ID):} Định danh duy nhất kênh truyền hoặc luồng công việc đang xử lý.
+  \item \textbf{64 bits sau (Monotonic Counter):} Bộ đếm khối tăng dần đơn điệu bắt đầu từ 0 cho mỗi khối mới.
+  \item Không gian $2^{64}$ khối cho mỗi worker đảm bảo hệ thống có thể truyền liên tục hàng triệu Terabyte dữ liệu mà không bao giờ quay vòng hoặc lặp lại Nonce.
+\end{itemize}
+
+
+
+\section{Cơ chế ghép kênh truyền song song (TCP Multiplexing Worker Pool)}
+
+
+Để đạt tốc độ truyền tải tối đa, Croc không bị giới hạn bởi thuật toán kiểm soát tắc nghẽn của một kết nối TCP đơn lẻ (TCP Congestion Window Bottleneck):
+
+\begin{enumerate}
+  \item \textbf{Khởi tạo Pool kết nối:} Croc mở từ 4 đến 16 kết nối TCP song song (tùy cấu hình cờ \texttt{--threads} hoặc tự động điều chỉnh theo số nhân CPU).
+  \item \textbf{Mô hình Nhà sản xuất - Người tiêu dùng (Producer-Consumer):}
+\end{enumerate}
+\begin{itemize}
+  \item Luồng chính (Producer) đọc tuần tự các khối từ tệp, đóng gói số thứ tự \texttt{ChunkIndex} và đẩy vào một Go Channel có đệm (\texttt{buffered channel}).
+  \item Các Worker Goroutines (Consumers) lắng nghe Channel, lấy khối, mã hóa và đẩy qua kết nối TCP tương ứng của mình ra mạng.
+\end{itemize}
+\begin{enumerate}
+  \item \textbf{Lắp ráp không theo thứ tự (Out-of-Order Reassembly):}
+\end{enumerate}
+\begin{itemize}
+  \item Do độ trễ của các luồng TCP có thể khác nhau, các khối dữ liệu có thể đến đích không theo thứ tự tuần tự (ví dụ: khối 5 đến trước khối 2).
+  \item Receiver không chờ đợi tuần tự mà đọc \texttt{ChunkIndex} từ tiêu đề gói tin, giải mã ngay lập tức, và sử dụng hàm ghi có chỉ định vị trí (\texttt{pwrite} / \texttt{os.File.WriteAt}) để ghi trực tiếp khối dữ liệu vào đúng vị trí offset trên đĩa:
+\end{itemize}
+
+
+\begin{equation}
+\text{Byte Offset} = \text{ChunkIndex} \times \text{ChunkSize}
+\end{equation}
+
+
+
+
+
+\section{Kiểm tra tính toàn vẹn và ghi đĩa nguyên tử (Atomic File Commitment)}
+
+
+
+\subsection{Băm SHA-256 toàn cục đối chiếu tệp gốc}
+
+Mặc dù từng khối dữ liệu đã được bảo vệ bởi thẻ xác thực 16-byte của AES-256-GCM, Croc vẫn duy trì thêm một tầng phòng thủ toàn vẹn tổng thể:
+
+\begin{itemize}
+  \item Khi khởi tạo phiên, Sender tính mã băm SHA-256 của toàn bộ tệp tin gốc và gửi chuỗi băm 64 ký tự hex này trong bản tin Metadata ban đầu.
+  \item Phía Receiver, sau khi nhận đủ 100\% các khối và ghi vào đĩa, hệ thống đọc lại toàn bộ tệp tạm và tính toán mã băm SHA-256 độc lập.
+  \item Hai giá trị băm được đối chiếu:
+  \item \textbf{Trùng khớp 100\%:} Xác nhận tệp tin đã được truyền trọn vẹn, không mất mát dù chỉ một bit.
+  \item \textbf{Sai lệch:} Tệp tin bị coi là lỗi nghiêm trọng, hệ thống dừng xử lý và cảnh báo người dùng.
+\end{itemize}
+
+
+\subsection{Quy trình ghi đĩa nguyên tử (Atomic Commit Pattern)}
+
+Để tránh tình trạng tệp tin đích bị hỏng hoặc ghi dở dang khi bị mất điện, rớt mạng hoặc người dùng ấn \texttt{Ctrl+C}:
+
+\begin{enumerate}
+  \item Mọi byte dữ liệu nhận được đều được ghi vào một tệp tạm thời ẩn: \texttt{.$<$tên\_tệp$>$.croc.tmp}.
+  \item Khi quá trình xác thực băm hoàn tất thành công, Receiver gọi lệnh đồng bộ bộ đệm đĩa vật lý: \texttt{file.Sync()}.
+  \item Receiver thực thi lệnh đổi tên tệp nguyên tử của hệ điều hành:
+\end{enumerate}
+\begin{codebox}{Kỹ Thuật Đổi Tên Tệp Tin Nguyên Tử (Atomic File Rename)}
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.0,samepage=false]
+   os.Rename(tempFileName, targetFileName)
+\end{Verbatim}
+\end{codebox}
+
+\begin{enumerate}
+  \item Trên các hệ điều hành POSIX (Linux, macOS) và Windows NTFS, lệnh \texttt{rename} đối với tệp tin trên cùng một phân vùng đĩa là một thao tác nguyên tử (Atomic Operation). Tệp tin đích chỉ xuất hiện khi đã hoàn thiện 100\%, bảo vệ tuyệt đối hệ thống tệp của người dùng.
+\end{enumerate}
+
+
+
+\chapter{PHÂN TÍCH MÃ NGUỒN THỰC TẾ CỦA SCHOLLZ/CROC (CODE DEEP-DIVE)}
+
+
+Để hiểu rõ bản chất kỹ thuật của \texttt{schollz/croc}, chúng ta phân tích trực tiếp cấu trúc mã nguồn Go và các khối lệnh then chốt trong kho lưu trữ gốc.
+
+
+
+\section{Cấu trúc Module và Phân tầng trách nhiệm trong Repo \texttt{schollz/croc}}
+
+
+\begin{codebox}{Cấu Trúc Thư Mục và Module Cốt Lõi (Repository schollz/croc)}
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=1.0,samepage=false]
+schollz/croc/ (Root)
+|
++-- main.go                       # Khởi tạo CLI với thư viện github.com/urfave/cli/v2
+|
+\-- src/
+    +-- croc/                     # Gói điều phối trung tâm của Croc
+    |   +-- croc.go               # Khởi tạo struct Client, Options, hàm New()
+    |   +-- send.go               # Logic máy phát: đọc file, bắt tay relay, đẩy chunk
+    |   \-- receive.go            # Logic máy thu: xác nhận tệp, gom chunk, verify SHA-256
+    |
+    +-- pake/                     # Bộ máy mật mã SPAKE2
+    |   \-- pake.go               # Bao bọc thư viện schollz/pake/v3, tính toán P-256
+    |
+    +-- crypt/                    # Đóng gói thuật toán mã hóa đối xứng
+    |   \-- crypt.go              # AES-256-GCM / ChaCha20-Poly1305, Encrypt/Decrypt
+    |
+    +-- tcp/                      # Tầng truyền tải mạng cấp thấp
+    |   \-- tcp.go                # Thiết lập socket, SO_REUSEADDR, đục lỗ NAT TCP
+    |
+    +-- comm/                     # Giao tiếp mạng mức cao
+    |   \-- comm.go               # Đóng gói bản tin Websocket/TCP, mã hóa payload
+    |
+    \-- relay/                    # Máy chủ chuyển tiếp
+        \-- relay.go              # Quản lý danh sách Room, Hub điều phối cổng 9009
+\end{Verbatim}
+\end{codebox}
+
+
+
+\section{Các Structs và Interfaces cốt lõi trong Go}
+
+
+
+\subsection{Cấu trúc cấu hình và điều phối: \texttt{croc.Client}}
+
+\begin{codebox}{Định Nghĩa Struct Client và Struct Options Điều Phối (pkg/croc/croc.go)}
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=1.0,samepage=false]
+// src/croc/croc.go
+type Client struct {
+    Options           Options
+    Pake              *pake.Pake
+    Key               []byte          // Khóa phiên đối xứng 32-byte (K_session)
+    FileInfo          FileInfo        // Siêu dữ liệu tệp tin cần truyền
+    ExternalIP        string          // Địa chỉ IP công khai thu thập từ STUN
+    LocalIP           string          // Địa chỉ IP nội bộ card mạng LAN
+    Step1             string          // Dữ liệu bắt tay PAKE bước 1
+    Step2             string          // Dữ liệu bắt tay PAKE bước 2
+    Connection        net.Conn        // Kết nối socket điều khiển tới Relay
+    DataConnections   []net.Conn      // Danh sách các socket TCP truyền dữ liệu
+    IsSender          bool            // Cờ xác định vai trò máy gửi hay máy nhận
+}
+
+type Options struct {
+    SharedSecret  string              // Mật mã phiên (Code phrase do người dùng nhập/sinh)
+    RelayAddress  string              // Địa chỉ máy chủ Relay (mặc định croc.schollz.com:9009)
+    RelayPassword string              // Mật khẩu xác thực với Relay riêng (nếu có)
+    NumThreads    int                 // Số luồng TCP song song (mặc định 4)
+    DisableLocal  bool                // Cờ vô hiệu hóa kết nối mạng nội bộ LAN
+    ForceRelay    bool                // Cờ ép buộc truyền qua Relay, bỏ qua đục lỗ NAT
+}
+\end{Verbatim}
+\end{codebox}
+
+
+\subsection{Cấu trúc siêu dữ liệu tệp tin: \texttt{croc.FileInfo}}
+
+\begin{codebox}{Định Nghĩa Struct FileInfo Chứa Siêu Dữ Liệu Tệp Tin Truyền Tải (pkg/croc/croc.go)}
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=1.0,samepage=false]
+// src/croc/croc.go
+type FileInfo struct {
+    Name         string   `json:"name"`          // Tên tệp tin gốc
+    Size         int64    `json:"size"`          // Dung lượng tệp tin (Bytes)
+    ModTime      time.Time`json:"mod_time"`      // Thời gian chỉnh sửa cuối cùng
+    Hash         string   `json:"hash"`          // Mã băm SHA-256 của toàn bộ tệp tin
+    TotalChunks  int      `json:"total_chunks"`  // Tổng số khối dữ liệu
+    ChunkSize    int      `json:"chunk_size"`    // Kích thước của từng khối (bytes)
+}
+\end{Verbatim}
+\end{codebox}
+
+
+
+\section{Phân tích mã nguồn luồng truyền (\texttt{send.go}) và luồng nhận (\texttt{receive.go})}
+
+
+
+\subsection{Quy trình thực thi phía Máy gửi (\texttt{send.go})}
+
+Đoạn mã giả lập tái hiện chính xác luồng xử lý của Sender:
+\begin{codebox}{Mã Nguồn Luồng Xử Lý Phía Thực Thể Gửi (src/croc/send.go)}
+\begin{Verbatim}[fontsize=\scriptsize,baselinestretch=1.0,samepage=false]
+// src/croc/send.go (Khái quát hóa luồng thực thi chuẩn)
+func (c *Client) Send(files []string) error {
+    // 1. Khởi tạo phiên và kết nối tới Relay
+    c.Connection, err = tcp.Connect(c.Options.RelayAddress)
+    if err != nil {
+        return fmt.Errorf("không thể kết nối tới Relay: %w", err)
+    }
+
+    // 2. Sinh mã phòng và khởi tạo PAKE
+    roomID, password := parseOrGenerateCode(c.Options.SharedSecret)
+    c.Pake, err = pake.InitCurve([]byte(password), 0, "p256") // 0 = Sender Role
+
+    // 3. Đăng ký phòng trên Relay
+    comm.SendMessage(c.Connection, Message{Type: "register", Room: roomID})
+
+    // 4. Chờ Receiver tham gia và bắt tay SPAKE2
+    msg := comm.ReadMessage(c.Connection) // Chờ tín hiệu "paired"
+    
+    // Gửi điểm công khai đã che giấu X của Alice
+    comm.SendMessage(c.Connection, Message{Type: "pake", Data: c.Pake.Bytes()})
+    
+    // Nhận điểm công khai đã che giấu Y của Bob
+    peerMsg := comm.ReadMessage(c.Connection)
+    err = c.Pake.Update(peerMsg.Data)
+    if err != nil {
+        return errors.New("bắt tay PAKE thất bại: mật mã không khớp!")
+    }
+    c.Key, err = c.Pake.SessionKey() // Trích xuất K_session 32 bytes
+
+    // 5. Thăm dò mạng và Đục lỗ NAT TCP
+    c.setupDataChannels()
+
+    // 6. Gửi Metadata và truyền các Chunks qua Worker Pool
+    return c.transmitChunks()
+}
+\end{Verbatim}
+\end{codebox}
+
+
+\subsection{Quy trình thực thi phía Máy nhận (\texttt{receive.go})}
+
+\begin{codebox}{Mã Nguồn Luồng Xử Lý Phía Thực Thể Nhận (src/croc/receive.go)}
+\begin{Verbatim}[fontsize=\scriptsize,baselinestretch=1.0,samepage=false]
+// src/croc/receive.go (Khái quát hóa luồng thực thi chuẩn)
+func (c *Client) Receive() error {
+    // 1. Phân tích mật mã do người dùng nhập vào
+    roomID, password := parseCode(c.Options.SharedSecret)
+    
+    // 2. Khởi tạo PAKE với vai trò Receiver (Role = 1)
+    c.Pake, err = pake.InitCurve([]byte(password), 1, "p256")
+    
+    // 3. Kết nối tới Relay và gia nhập phòng
+    c.Connection, _ = tcp.Connect(c.Options.RelayAddress)
+    comm.SendMessage(c.Connection, Message{Type: "join", Room: roomID})
+
+    // 4. Bắt tay trao đổi điểm SPAKE2 và tính khóa phiên
+    peerMsg := comm.ReadMessage(c.Connection) // Nhận điểm X từ Alice
+    comm.SendMessage(c.Connection, Message{Type: "pake", Data: c.Pake.Bytes()}) // Gửi điểm Y
+    c.Pake.Update(peerMsg.Data)
+    c.Key, _ = c.Pake.SessionKey()
+
+    // 5. Nhận Metadata, hiển thị câu hỏi cho người dùng
+    fileInfo := c.receiveMetadata()
+    if !askUserConfirmation(fileInfo) {
+        return errors.New("người dùng từ chối nhận tệp")
+    }
+
+    // 6. Nhận các Chunks, ghi vào file tạm và kiểm tra SHA-256
+    return c.downloadAndVerify(fileInfo)
+}
+\end{Verbatim}
+\end{codebox}
+
+
+
+\section{Phân tích mã nguồn Relay Server (\texttt{relay.go}) và cơ chế quản lý phòng (Room Hub)}
+
+
+Cơ chế định tuyến của máy chủ chuyển tiếp được tổ chức trong \texttt{src/relay/relay.go}:
+\begin{codebox}{Mã Nguồn Relay Server Quản Lý Phòng và Chuyển Tiếp Socket (src/relay/relay.go)}
+\begin{Verbatim}[fontsize=\scriptsize,baselinestretch=1.0,samepage=false]
+// src/relay/relay.go
+type Relay struct {
+    Rooms sync.Map // Bản đồ an toàn luồng: map[string]*Room
+}
+
+type Room struct {
+    Clients   [2]net.Conn // Lưu trữ 2 socket của Sender và Receiver
+    Ready     chan bool   // Kênh báo hiệu ghép cặp thành công
+    CreatedAt time.Time   // Thời điểm tạo phòng để tính toán TTL
+}
+
+func (r *Relay) HandleConnection(conn net.Conn) {
+    // Đọc thông điệp đăng ký ban đầu từ client
+    msg := readRegistrationMessage(conn)
+    
+    val, loaded := r.Rooms.LoadOrStore(msg.Room, &Room{
+        Clients:   [2]net.Conn{conn, nil},
+        Ready:     make(chan bool),
+        CreatedAt: time.Now(),
+    })
+    
+    room := val.(*Room)
+    if !loaded {
+        // Đây là Client đầu tiên (Sender): Chờ Client thứ hai tham gia
+        select {
+        case <-room.Ready:
+            // Client thứ hai đã tham gia, bắt đầu chuyển tiếp
+        case <-time.After(3 * time.Minute): // TTL Timeout 3 phút
+            conn.Close()
+            r.Rooms.Delete(msg.Room)
+            return
+        }
+    } else {
+        // Đây là Client thứ hai (Receiver): Hoàn tất ghép cặp
+        room.Clients[1] = conn
+        close(room.Ready)
+        r.Rooms.Delete(msg.Room) // Xóa phòng khỏi bộ nhớ để giải phóng RAM
+        
+        // KÍCH HOẠT CẦU NỐI DỮ LIỆU HAI CHIỀU (FULL DUPLEX PIPING)
+        go func() {
+            defer room.Clients[0].Close()
+            defer room.Clients[1].Close()
+            go io.Copy(room.Clients[0], room.Clients[1])
+            io.Copy(room.Clients[1], room.Clients[0])
+        }()
+    }
+}
+\end{Verbatim}
+\end{codebox}
+
+
+
+\chapter{MÔ HÌNH ĐE DỌA VÀ PHÂN TÍCH AN NINH ĐỐI KHÁNG (ADVERSARIAL THREAT MODEL)}
+
+
+Để đánh giá toàn diện mức độ an toàn của \texttt{schollz/croc}, chúng ta đặt giao thức vào \textbf{Mô hình Đối thủ Dolev-Yao} chuẩn hóa trong mật mã học hiện đại.
+
+
+
+\section{Mô hình đối thủ Dolev-Yao (Adversary Capabilities)}
+
+
+Trong mô hình Dolev-Yao, kẻ tấn công $\mathcal{A}$ có toàn quyền kiểm soát hạ tầng mạng Internet:
+
+\begin{itemize}
+  \item $\mathcal{A}$ có thể nghe lén toàn bộ các gói tin truyền qua mạng (Eavesdropping).
+  \item $\mathcal{A}$ có thể sửa đổi, xóa, chèn thêm gói tin giả mạo bất kỳ (Tampering \& Injection).
+  \item $\mathcal{A}$ có thể chuyển hướng gói tin, giả mạo địa chỉ IP nguồn (Spoofing).
+  \item $\mathcal{A}$ có thể kiểm soát hoàn toàn máy chủ chuyển tiếp Relay Server (Compromised Relay).
+  \item \textbf{Ranh giới an toàn:} $\mathcal{A}$ chỉ không thể bẻ gãy các nguyên hàm mật mã chuẩn (không thể đảo ngược SHA-256, không thể giải mã AES-256-GCM nếu không có khóa, và không thể giải bài toán Logarithm Rời rạc trên Đường cong Elliptic ECDLP).
+\end{itemize}
+
+
+
+\section{Phân tích các vector tấn công và biện pháp phòng vệ}
+
+
+
+\subsection{Kẻ nghe lén thụ động trên đường truyền (Passive Sniffing)}
+
+\begin{itemize}
+  \item \textbf{Kịch bản:} Kẻ tấn công hoặc nhà mạng ISP bắt trọn toàn bộ các gói tin trao đổi giữa Alice, Bob và Relay.
+  \item \textbf{Phân tích:}
+  \item Kẻ nghe lén thu được: Điểm che giấu $X$, điểm che giấu $Y$, thẻ xác thực $\text{Auth}_S, \text{Auth}_R$, và các khối bản mã AES-256-GCM.
+  \item Nhờ tính chất của bài toán ECDLP và cơ chế che giấu của SPAKE2, kẻ nghe lén không thể tính ra điểm bí mật $K = (xy) \cdot G$.
+  \item Mọi khối dữ liệu đều được mã hóa bằng AES-256-GCM với khóa $K_{\text{session}}$ 256-bit.
+  \item \textbf{Kết luận:} \textbf{Miễn nhiễm 100\%}. Dữ liệu hoàn toàn bí mật.
+\end{itemize}
+
+
+\subsection{Kẻ Đứng Giữa tích cực tại Relay (Active MitM at Compromised Relay)}
+
+\begin{itemize}
+  \item \textbf{Kịch bản:} Kẻ tấn công chiếm quyền điều khiển máy chủ Relay Server công khai (hoặc vận hành một Relay độc hại). Relay tìm cách mạo danh Bob để lấy tệp tin từ Alice.
+  \item \textbf{Phân tích:}
+  \item Relay nhận điểm $X = x \cdot G + w \cdot M$ từ Alice.
+  \item Để đóng vai Bob, Relay phải sinh ra điểm $Y' = y' \cdot G + w' \cdot N$ gửi cho Alice.
+  \item Tuy nhiên, Relay \textbf{hoàn toàn không biết mật khẩu} $w$. Nếu Relay đoán ngẫu nhiên một giá trị $w'$, điểm chung tính toán giữa Alice và Relay sẽ bị sai lệch.
+  \item Khi Alice gửi thẻ xác thực $\text{Auth}_S$, Relay không thể tạo ra thẻ đối ứng $\text{Auth}_R$ hợp lệ. Alice phát hiện ngay lập tức và ngắt kết nối.
+  \item \textbf{Kết luận:} \textbf{Kháng MitM tuyệt đối}. Relay trung gian không thể giả mạo hay giải mã dù nắm giữ toàn bộ gói tin đi qua.
+\end{itemize}
+
+
+\subsection{Tấn công vét cạn mật khẩu ngoại tuyến (Offline Dictionary Attack)}
+
+\begin{itemize}
+  \item \textbf{Kịch bản:} Kẻ tấn công lưu trữ các gói tin trao đổi $X$ và $Y$, sau đó sử dụng siêu máy tính để thử hàng tỷ mật khẩu trong từ điển ngoại tuyến.
+  \item \textbf{Phân tích:}
+  \item Để kiểm tra xem mật khẩu ứng viên $w'$ có đúng hay không, kẻ tấn công phải kiểm tra xem giá trị $X' = X - w' \cdot M$ và $Y' = Y - w' \cdot N$ có thỏa mãn quan hệ Diffie-Hellman hay không (tức là giải bài toán Computational Diffie-Hellman – CDH).
+  \item Vì hai điểm che giấu $M$ và $N$ là các điểm NUMS không rõ quan hệ số nhân với $G$, không tồn tại bất kỳ thuật toán toán học nào trên đường cong P-256 cho phép kẻ tấn công phân biệt một điểm hủy che giấu ngẫu nhiên với một điểm hủy che giấu hợp lệ mà không có sự hợp tác tương tác của Alice hoặc Bob.
+  \item \textbf{Kết luận:} \textbf{Miễn nhiễm toán học}. Kẻ tấn công không thể vét cạn ngoại tuyến.
+\end{itemize}
+
+
+\subsection{Tấn công dò mật khẩu trực tuyến (Online Brute-Force Guessing)}
+
+\begin{itemize}
+  \item \textbf{Kịch bản:} Kẻ tấn công kết nối tới Relay, đoán thử mã phòng và mật mã để xin ghép cặp với Alice.
+  \item \textbf{Phân tích:}
+  \item Vì mỗi phiên chỉ cho phép thực thi một lần bắt tay duy nhất: Nếu đoán sai $pw$, quá trình xác nhận khóa thất bại ngay lập tức và Alice hủy phiên. Kẻ tấn công chỉ có duy nhất \textbf{1 lần thử cho mỗi phiên}.
+  \item Không gian mật mã 3 từ vựng có độ phức tạp $2^{33} \approx 8.5 \times 10^9$ khả năng. Xác suất để kẻ tấn công đoán trúng trong một lần thử là:
+\end{itemize}
+
+
+\begin{equation}
+P_{\text{guess}} = \frac{1}{2^{33}} \approx 1.16 \times 10^{-10}
+\end{equation}
+
+
+Xác suất này nhỏ hơn xác suất trúng vé số độc đắc nhiều lần, loại bỏ hoàn toàn khả năng tấn công dò trực tuyến thành công trong thực tế.
+
+
+\subsection{Rủi ro Phân tích Lưu lượng và Nhận diện Chữ ký (Traffic Analysis \& Fingerprinting)}
+
+\begin{itemize}
+  \item \textbf{Điểm yếu thực tế:} Mặc dù payload dữ liệu được mã hóa an toàn, Croc nguyên bản để lộ các thông tin siêu dữ liệu:
+\end{itemize}
+\begin{enumerate}
+  \item Cổng kết nối mặc định \texttt{9009}: Các hệ thống tường lửa doanh nghiệp (NGFW) hoặc hệ thống phát hiện xâm nhập (IDS/IPS) dễ dàng gắn cờ lưu lượng cổng 9009.
+  \item Bản tin đăng ký ban đầu là JSON văn bản rõ (\texttt{{"room": "..."}}).
+  \item Phân tích kích thước gói tin và thời gian (Packet Sizing \& Timing Analysis): Kẻ nghe lén có thể suy ra kích thước xấp xỉ của tệp tin đang truyền.
+\end{enumerate}
+
+
+\subsection{Nguy cơ từ Máy tính Lượng tử trong tương lai (Store-Now-Decrypt-Later - SNDL)}
+
+\begin{itemize}
+  \item \textbf{Hiểm họa dài hạn:} Thuật toán SPAKE2 của Croc dựa trên bài toán ECDLP trên đường cong P-256.
+  \item Theo thuật toán Shor, một máy tính lượng tử đủ mạnh trong tương lai có thể giải bài toán Logarithm rời rạc trên P-256 trong thời gian đa thức. Nếu đối thủ thù địch ghi lại toàn bộ lưu lượng của phiên truyền Croc ngày hôm nay và lưu trữ vào kho dữ liệu, trong tương lai (khoảng 5–10 năm tới) khi máy tính lượng tử ra đời, họ có thể giải mã ngược lại toàn bộ tệp tin đã truyền trong quá khứ.
+\end{itemize}
+
+
+
+\section{Bảng tổng hợp đánh giá an ninh toàn diện (Security Posture Matrix)}
+
+
+
+
+\begin{table}[htbp]
+\centering
+\small
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.4cm} >{\centering\arraybackslash}p{2.6cm} X}
+\toprule
+\textbf{Vector Tấn Công Đối Kháng} & \textbf{Trạng Thái Bảo Vệ} & \textbf{Cơ Chế Bảo Vệ Cốt Lõi Của Giao Thức} \\
+\midrule
+\textbf{1. Nghe lén nội dung file} & \textbf{AN TOÀN TUYỆT ĐỐI} & Khóa phiên AEAD AES-256-GCM 256-bit sinh ngẫu nhiên độc lập; Nonce đơn điệu 96-bit duy nhất chống trùng lặp; dữ liệu truyền qua Relay hoàn toàn là bản mã không thể giải mã. \\
+\textbf{2. Kẻ Đứng Giữa (MitM) tại Relay} & \textbf{KHÁNG HOÀN TOÀN} & Giao thức SPAKE2 (P-256) che giấu khóa trao đổi bằng mật khẩu $w$. Relay chuyển tiếp nhưng không nắm mật khẩu nên không thể tính điểm chung $K$, không thể giải mã hay chèn khóa giả mạo. \\
+\textbf{3. Tấn công từ điển ngoại tuyến} & \textbf{MIỄN NHIỄM 100\%} & Mật khẩu $w$ được bảo vệ sau bài toán logarit rời rạc (ECDLP / CDH). Kẻ nghe lén bắt trọn gói $X, Y$ không thể kiểm tra thử mật khẩu ngoại tuyến mà không giải được bài toán đường cong elliptic. \\
+\textbf{4. Đoán mật khẩu trực tuyến} & \textbf{AN TOÀN CAO} & Mỗi phiên bắt tay chỉ cho phép đoán duy nhất 1 lần. Đoán sai lập tức hủy phiên và xóa khóa. Với không gian entropy ~43 bits, xác suất đoán trúng ngẫu nhiên $P \approx 1.16 	imes 10^{-10}$. \\
+\textbf{5. Sửa đổi / Chèn dữ liệu giả} & \textbf{KHÁNG HOÀN TOÀN} & Thẻ xác thực AEAD Auth Tag 16 bytes gắn trên từng chunk phát hiện ngay mọi can thiệp bit; mã băm SHA-256 toàn bộ tệp tin kiểm tra tính toàn vẹn cuối cùng trước khi ghi đĩa. \\
+\textbf{6. Tấn công phát lại (Replay)} & \textbf{KHÁNG HOÀN TOÀN} & Số ngẫu nhiên tạm thời (ephemeral secrets $x, y$) sinh mới cho từng phiên; bộ dẫn xuất khóa HKDF gắn chặt phiên với $X \parallel Y$; Nonce đơn điệu loại trừ hoàn toàn việc phát lại gói tin. \\
+\textbf{7. Rò rỉ siêu dữ liệu (Metadata)} & \textbf{CÒN TỒN TẠI RỦI RO} & Máy chủ Relay quan sát được: Room ID, địa chỉ IP công khai hai bên, thời điểm kết nối và dung lượng xấp xỉ của tệp tin đang truyền. \\
+\textbf{8. Tấn công DPI nhận diện chữ ký} & \textbf{CHƯA ĐƯỢC BẢO VỆ} & Cổng TCP 9009 cố định và bản tin bắt tay JSON dạng rõ (\texttt{{"room":"..."}}) rất dễ bị các hệ thống IDS/IPS/NGFW nhận diện chữ ký và chặn luồng. \\
+\textbf{9. Thám mã Lượng tử (SNDL)} & \textbf{CHƯA ĐƯỢC BẢO VỆ} & Đường cong NIST P-256 dễ bị phá vỡ bởi thuật toán Shor khi máy tính lượng tử quy mô lớn xuất hiện (nguy cơ Lưu trữ bây giờ, Giải mã sau - Store-Now-Decrypt-Later). \\
+\bottomrule
+\end{tabularx}
+\caption{Ma trận đánh giá tư thế an ninh đối kháng của giao thức Croc trước các vector tấn công}
+\label{tab:security_matrix}
+\end{table}
+
+
+
+\chapter{CÁC GIỚI HẠN CHÍ TỬ CỦA CROC NGUYÊN BẢN}
+
+
+Mặc dù \texttt{schollz/croc} là một trong những công cụ truyền tệp cá nhân xuất sắc nhất từng được tạo ra, khi triển khai vào môi trường vận hành quy mô lớn, doanh nghiệp khắt khe hoặc các kịch bản đối kháng mạng phức tạp, giao thức bộc lộ \textbf{6 giới hạn chí tử}:
+
+
+
+\section{Giới hạn 1: Đơn hướng 1-to-1 Unicast và nghẽn băng thông Sender}
+
+\begin{itemize}
+  \item \textbf{Thiết kế nguyên bản:} Giao thức SPAKE2 chỉ hỗ trợ thỏa thuận khóa tay đôi giữa đúng 2 bên (1 Sender và 1 Receiver).
+  \item \textbf{Hậu quả thực tế:} Khi một máy trạm cần phát tán một bản cập nhật phần mềm hoặc tệp tài liệu dung lượng $10 \text{ GB}$ cho một nhóm $N = 30$ thành viên:
+  \item Máy gửi buộc phải thực hiện 30 phiên truyền riêng biệt nối tiếp nhau.
+  \item Tổng lưu lượng đường truyền tải lên (Upload Bandwidth) tiêu tốn:
+\end{itemize}
+
+
+\begin{equation}
+\text{Total Upload} = N \times \text{FileSize} = 30 \times 10\text{ GB} = 300\text{ GB}
+\end{equation}
+
+
+
+\begin{itemize}
+  \item Đường truyền của Sender bị nghẽn hoàn toàn trong nhiều giờ liền, trong khi 30 người nhận phải xếp hàng chờ đợi lãng phí tài nguyên.
+\end{itemize}
+
+
+
+\section{Giới hạn 2: Cổng TCP 9009 cố định bị Tường lửa Doanh nghiệp chặn đứng}
+
+\begin{itemize}
+  \item \textbf{Thiết kế nguyên bản:} Croc mặc định kết nối tới Relay Server qua cổng TCP cứng \texttt{9009}.
+  \item \textbf{Hậu quả thực tế:}
+  \item Tại các môi trường doanh nghiệp, ngân hàng, cơ quan nhà nước, hoặc các mạng Wi-Fi công cộng (sân bay, khách sạn), chính sách tường lửa nghiêm ngặt (Strict Egress Policy) chỉ mở cổng 80 (HTTP) và 443 (HTTPS), toàn bộ các cổng lạ khác bao gồm 9009 đều bị đóng hoàn toàn.
+  \item Người dùng tại các mạng này khi chạy Croc sẽ nhận lỗi \texttt{connection refused} hoặc \texttt{i/o timeout} mà không có cách nào vượt qua nếu không có quyền quản trị viên mở cổng.
+\end{itemize}
+
+
+
+\section{Giới hạn 3: Điểm sụp đổ đơn lẻ (Single Relay SPOF)}
+
+\begin{itemize}
+  \item \textbf{Thiết kế nguyên bản:} Mỗi phiên truyền của Croc chỉ được cấu hình kết nối tới duy nhất một địa chỉ máy chủ Relay (mặc định là \texttt{croc.schollz.com:9009}).
+  \item \textbf{Hậu quả thực tế:}
+  \item Nếu máy chủ Relay công khai bị quá tải, bị tấn công từ chối dịch vụ (DDoS), hoặc bị nhà mạng chặn địa chỉ IP, toàn bộ người dùng Croc trên toàn cầu đều bị tê liệt đồng loạt.
+  \item Giao thức không có cơ chế chuyển mạch dự phòng đa máy chủ (Multi-Relay Mesh Failover) trong khi phiên đang diễn ra. Nếu Relay sập giữa chừng khi đang truyền tệp 99\%, phiên truyền bị hủy và người dùng phải tải lại từ đầu.
+\end{itemize}
+
+
+
+\section{Giới hạn 4: Thiếu vắng cơ chế P2P Swarming}
+
+\begin{itemize}
+  \item \textbf{Thiết kế nguyên bản:} Máy nhận dữ liệu trong Croc hoạt động hoàn toàn thụ động (Chỉ nhận từ Sender hoặc Relay).
+  \item \textbf{Hậu quả thực tế:}
+  \item Nếu 10 máy tính trong cùng một văn phòng cùng cần nhận một tệp tin từ máy chủ ở xa, 10 máy này độc lập tải 10 luồng qua Internet công cộng, làm nghẽn đường truyền WAN của văn phòng.
+  \item Croc không có cơ chế bầy đàn P2P (Bitfield Sharing / Swarming) cho phép các máy nhận tự chia sẻ các khối dữ liệu đã tải cho nhau qua mạng LAN nội bộ tốc độ cao.
+\end{itemize}
+
+
+
+\section{Giới hạn 5: Không có Cây Merkle (Rủi ro lỗi khối truyền)}
+
+\begin{itemize}
+  \item \textbf{Thiết kế nguyên bản:} Croc quản lý tính toàn vẹn bằng cách chỉ băm một giá trị SHA-256 duy nhất cho toàn bộ tệp tin ở cuối phiên.
+  \item \textbf{Hậu quả thực tế:}
+  \item Nếu trong quá trình truyền có 1 khối bị lỗi đĩa hoặc sai lệch dữ liệu mà tầng AEAD không phát hiện được hoặc bị gián đoạn, người nhận không thể biết chính xác khối nào bị hỏng để yêu cầu gửi lại (Selective Retransmission).
+  \item Không có cấu trúc \textbf{Cây băm Merkle (Merkle Tree)} để xác thực tính đúng đắn của từng khối $1 \text{ MB}$ độc lập ngay khi vừa tải về từ các nút mạng không tin cậy.
+\end{itemize}
+
+
+
+\section{Giới hạn 6: Chữ ký giao thức lộ rõ (Dễ bị IDS/IPS DPI nhận diện)}
+
+\begin{itemize}
+  \item \textbf{Thiết kế nguyên bản:} Bản tin ban đầu gửi qua cổng 9009 dưới dạng văn bản JSON rõ ràng (\texttt{{"room": "...", "pake": "..."}}).
+  \item \textbf{Hậu quả thực tế:}
+  \item Các hệ thống giám sát gói tin sâu (Deep Packet Inspection – DPI) như Snort, Suricata hoặc Tường lửa Quốc gia dễ dàng tạo bộ lọc chữ ký (Signature Rule) nhận diện từ khóa \texttt{croc} và cấu trúc JSON để ngắt kết nối tự động.
+  \item Giao thức thiếu các cơ chế ngụy trang lưu lượng (Traffic Obfuscation / Domain Fronting / Encrypted Client Hello - ECH) để tồn tại trong môi trường kiểm duyệt đối kháng.
+\end{itemize}
+
+
+
+\chapter{CHIẾC CẦU NỐI KIẾN TRÚC: TỪ CROC NGUYÊN BẢN ĐẾN CROC\_ADVANCED}
+
+
+Dự án \textbf{CROC\_ADVANCED} ra đời như một bước tiến hóa tất yếu, kế thừa trọn vẹn những ưu điểm tinh hoa của \texttt{schollz/croc} (trải nghiệm người dùng tối giản, mật mã PAKE, truyền đa luồng hiệu năng cao) đồng thời tái cấu trúc toàn diện để giải quyết triệt để 6 giới hạn cốt tử nêu trên.
+
+
+
+\section{Bảng so sánh đối đầu toàn diện (Head-to-Head Architectural Comparison)}
+
+
+
+
+\begin{table}[htbp]
+\centering
+\small
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.0cm} X X}
+\toprule
+\textbf{Tiêu Chí So Sánh} & \textbf{Croc Nguyên Bản (\texttt{schollz/croc})} & \textbf{CROC\_ADVANCED (Next-Gen Architecture)} \\
+\midrule
+\textbf{1. Mô hình Phân phối} & 1-to-1 Unicast (1 Máy Gửi \&rarr; 1 Máy Nhận) & 1-to-N Group Swarming (Bầy đàn P2P đa điểm) \\
+\textbf{2. Giao thức Thỏa thuận Khóa} & SPAKE2 cặp đôi 1-to-1 trên NIST P-256 & 1-to-N Group PAKE (BD-GKE) kết hợp TreeKEM MLS (RFC 9420) \\
+\textbf{3. Kháng Thám mã Lượng tử} & Chưa có (Dễ bị phá vỡ bởi thuật toán Shor) & Hybrid Post-Quantum: Cổ điển X25519 + Hậu lượng tử ML-KEM-768 \\
+\textbf{4. Hạ tầng Chuyển tiếp Relay} & 1 Relay Server đơn lẻ (Cổng TCP 9009 cố định) & Multi-Relay RON Mesh ($M \ge 2$) định tuyến đa đường \\
+\textbf{5. Cơ chế Chuyển mạch Dự phòng} & Không có (Phiên truyền lập tức chết khi Relay sập) & Seamless Failover (< 1s) dựa trên Heartbeat RTT liên tục \\
+\textbf{6. Vượt Tường lửa Doanh nghiệp \& DPI} & Yếu (Bị NGFW chặn 100\% cổng 9009 lạ) & Tuyệt đối: Cloud Rendezvous (DDR), TLS 1.3 Cổng 443, WebTunnel + ECH \\
+\textbf{7. Cấu trúc Toàn vẹn Tệp tin} & Tuyến tính: 1 mã băm SHA-256 duy nhất ở cuối & Cây Merkle SHA-256 / BLAKE3 chuẩn hóa khối 1 MB \\
+\textbf{8. Tải chéo giữa các Peer} & Không hỗ trợ (Chỉ tải đơn hướng từ Sender) & Trao đổi Bitfield Map + Bộ lập lịch Rarest-First \& Tit-for-Tat \\
+\textbf{9. Bù lỗi gói tin đường truyền} & Phụ thuộc hoàn toàn vào cơ chế retransmit của TCP & Datagram-FEC chủ động (XOR / Reed-Solomon) bù gói tức thì \\
+\textbf{10. Chữ ký Giao thức \& Bảo mật Wire} & Bản tin JSON rõ, header hở, dễ bị DPI chặn & Binary Wire Encrypted Format, làm rối chữ ký lưu lượng \\
+\bottomrule
+\end{tabularx}
+\caption{Bảng so sánh đối đầu toàn diện giữa Croc nguyên bản và hệ thống CROC\_ADVANCED}
+\label{tab:head_to_head}
+\end{table}
+
+
+
+
+\section{Trụ cột 1: Từ SPAKE2 lên 1-to-N Group PAKE \& Hybrid Post-Quantum (\texttt{pkg/crypto\_gpake/})}
+
+
+
+\subsection{Thỏa thuận Khóa Nhóm 1-to-N (Burmester-Desmedt GKE \& TreeKEM RFC 9420)}
+
+Thay vì chỉ kết nối tay đôi, \texttt{CROC\_ADVANCED} cho phép một người gửi phát tệp đồng thời cho $N$ người nhận sử dụng chung một cụm mật mã ngắn (Passphrase):
+
+\begin{itemize}
+  \item \textbf{Giao thức Burmester-Desmedt 2 vòng (2-Round BD-GKE):} Các thành viên trong nhóm thiết lập một vòng tròn logic, trao đổi khóa công khai đã che giấu $Z_i = r_i \cdot B$ ở Vòng 1 và tỷ số sai biệt $X_i = r_i(Z_{i+1} - Z_{i-1})$ ở Vòng 2. Toàn bộ $N$ thành viên độc lập tính ra cùng một khóa nhóm $K_{\text{group}}$ duy nhất với độ phức tạp tính toán tối ưu.
+  \item \textbf{Mô hình Cây Khóa TreeKEM (RFC 9420 MLS):} Khi nhóm có quy mô lớn ($N > 32$), hệ thống chuyển sang mô hình cây khóa TreeKEM hỗ trợ xoay khóa và thêm/bớt thành viên động với chi phí bản tin chỉ $O(\log N)$.
+\end{itemize}
+
+
+\subsection{Lược đồ Lai ghép Hậu Lượng tử (Hybrid Post-Quantum Scheme)}
+
+Bảo vệ dữ liệu trước nguy cơ "Thu thập hôm nay, Giải mã trong tương lai" (SNDL):
+
+\begin{itemize}
+  \item Kết hợp thuật toán cổ điển \textbf{X25519} và thuật toán mạng tinh thể \textbf{ML-KEM-768 (Kyber-768 chuẩn NIST FIPS 203)}.
+  \item Khóa bí mật chung được tổng hợp qua HKDF:
+\end{itemize}
+
+
+\begin{equation}
+K_{\text{hybrid}} = \text{HKDF-Extract}(\text{salt}, ss_{\text{x25519}} \parallel ss_{\text{ml-kem-768}})
+\end{equation}
+
+
+Hệ thống duy trì tính an toàn tuyệt đối ngay cả khi máy tính lượng tử bẻ gãy hoàn toàn đường cong Elliptic.
+
+
+
+\section{Trụ cột 2: Từ Single Relay lên Multi-Relay RON Mesh (\texttt{pkg/relay\_mesh/})}
+
+
+
+\subsection{Mạng Lưới Chuyển Tiếp Đa Trạm (Resilient Overlay Network Mesh)}
+
+\begin{itemize}
+  \item Hệ thống quản lý đồng thời $M \ge 2$ máy chủ Relay độc lập đặt tại các vùng địa lý khác nhau.
+  \item Các máy khách đo đạc độ trễ khứ hồi (Round-Trip Time – RTT) và tỷ lệ rớt gói thông qua nhịp tim Ping/Pong mỗi giây.
+\end{itemize}
+
+
+\subsection{Chuyển Mạch Tức Thời Dự Phòng (Zero-Downtime Failover)}
+
+\begin{itemize}
+  \item Nếu Relay đang truyền dữ liệu gặp sự cố (mất kết nối, tắc nghẽn hoặc bị chặn IP):
+  \item Phân hệ \texttt{pkg/relay\_mesh/} tự động chuyển mạch sang Relay dự phòng có RTT tốt nhất trong thời gian dưới 1 giây.
+  \item Nhờ cơ chế QUIC Connection Migration hoặc đánh số thứ tự khối độc lập, phiên truyền tệp tiếp tục mượt mà mà không làm rớt gói hay buộc người dùng tải lại từ đầu.
+\end{itemize}
+
+
+\subsection{Bù lỗi gói Datagram-FEC và Điều phối MARS}
+
+\begin{itemize}
+  \item Tích hợp mã sửa lỗi chuyển tiếp (Forward Error Correction – FEC): Cứ mỗi $K$ khối dữ liệu được bổ sung thêm $M$ khối bù lỗi XOR/Reed-Solomon, cho phép khôi phục tức thời gói tin bị mất trên mạng mà không cần chờ gói tin phát lại (Zero-RTT Recovery).
+  \item Thuật toán điều phối lưu lượng thích ứng MARS (Multi-Path Adaptive Rate Allocation) phân bổ động số lượng chunk gửi qua từng Relay dựa trên băng thông thực tế.
+\end{itemize}
+
+
+
+\section{Trụ cột 3: Từ Truyền tuần tự lên P2P Swarming \& Merkle Tree (\texttt{pkg/p2p\_swarm/})}
+
+
+
+\subsection{Cây băm Merkle SHA-256 / BLAKE3 chuẩn hóa 1 MB}
+
+\begin{itemize}
+  \item Toàn bộ tệp tin được phân rã thành các khối chuẩn \textbf{1 MB}.
+  \item Xây dựng Cây Merkle nhị phân: Mỗi nút lá là mã băm SHA-256 của một khối. Nút gốc (Merkle Root) đại diện cho toàn bộ tệp tin.
+  \item \textbf{Xác thực khối độc lập:} Bất kỳ khối 1 MB nào nhận được từ bất kỳ Peer nào trong mạng bầy đàn đều được kiểm tra tính hợp lệ tức thì bằng chuỗi chứng thực Merkle (Merkle Audit Path). Nếu một khối bị lỗi hoặc bị nút mạng độc hại gửi sai, khối đó bị hủy ngay lập tức và tải lại từ nút khác mà không ảnh hưởng đến các khối còn lại.
+\end{itemize}
+
+
+\subsection{Bầy đàn Phân phối Đa điểm (Bitfield Exchange \& Rarest-First Scheduling)}
+
+\begin{itemize}
+  \item Các máy nhận gửi cho nhau bản đồ bit (Bitfield) thể hiện các khối mình đã sở hữu.
+  \item Áp dụng thuật toán \textbf{Chọn khối hiếm nhất trước (Rarest-First Algorithm)} và chiến lược bầy đàn \textbf{Tit-for-Tat} (lấy cảm hứng từ BitTorrent nhưng bảo mật E2EE hoàn toàn):
+  \item Máy $B_1$ tải khối 1 từ Sender.
+  \item Máy $B_2$ tải khối 2 từ Sender.
+  \item Sau đó $B_1$ và $B_2$ tự truyền chéo khối 1 và khối 2 cho nhau qua mạng nội bộ LAN.
+  \item Băng thông tải lên của Sender giảm từ $O(N)$ xuống tiệm cận $O(1)$, giải phóng hoàn toàn nút thắt cổ chai của người gửi.
+\end{itemize}
+
+
+
+\section{Trụ cột 4: Từ Cổng 9009 lên Cloud Rendezvous \& DDR (\texttt{pkg/rendezvous\_ddr/})}
+
+
+
+\subsection{Kênh Báo Hiệu Đám Mây Hợp Pháp (Dead Drop Resolver - DDR)}
+
+\begin{itemize}
+  \item Không dựa vào cổng 9009 dễ bị chặn: Bản tin báo hiệu bắt tay ban đầu được mã hóa và lưu trữ tạm thời trên các nền tảng đám mây công cộng quy mô lớn (GitHub Gist, Pastebin, Cloudflare Workers KV, AWS Lambda) thông qua HTTPS cổng 443.
+  \item Tường lửa doanh nghiệp không thể chặn vì các tên miền này là các dịch vụ đám mây hợp pháp được nhân viên sử dụng hàng ngày.
+\end{itemize}
+
+
+\subsection{Công nghệ Chống Kiểm duyệt Đối kháng (WebTunnel \& ECH)}
+
+\begin{itemize}
+  \item Kết nối Relay được bọc trong giao thức WebSocket qua TLS 1.3 với tiêu đề HTTP chuẩn giấu sau máy chủ Web Nginx thật (WebTunnel Architecture).
+  \item Tích hợp tiêu chuẩn \textbf{Encrypted Client Hello (ECH)}, che giấu hoàn toàn tên máy chủ (SNI) đối với các thiết bị giám sát mạng trung gian.
+\end{itemize}
+
+
+
+\section{Sơ đồ tiến hóa kiến trúc đa tầng (Multi-Layer Evolutionary Blueprint)}
+
+
+
+
+\begin{table}[htbp]
+\centering
+\small
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.8cm} X X}
+\toprule
+\textbf{Tầng Kiến Trúc} & \textbf{CROC Nguyên Bản (\texttt{schollz/croc})} & \textbf{\texttt{CROC\_ADVANCED} (Hệ Thống Mới)} \\
+\midrule
+\textbf{1. MẬT MÃ BẢO VỆ}\newline \texttt{pkg/crypto\_gpake/} & \&bull; SPAKE2 trên NIST P-256\newline \&bull; Khóa cặp đôi 1-to-1\newline \&bull; Bị đe dọa bởi máy tính lượng tử\newline \&bull; Mật khẩu yếu 3 từ vựng & \&bull; 1-to-N Group PAKE (Burmester-Desmedt GKE)\newline \&bull; TreeKEM MLS (RFC 9420) nhóm động\newline \&bull; Hybrid Post-Quantum: X25519 + ML-KEM-768\newline \&bull; KDF hằng số thời gian Hash-to-Curve \\
+\textbf{2. HẠ TẦNG CHUYỂN TIẾP}\newline \texttt{pkg/relay\_mesh/} & \&bull; 1 Relay Server đơn lẻ (SPOF)\newline \&bull; Cổng TCP 9009 cố định\newline \&bull; Chết phiên ngay khi Relay gặp sự cố\newline \&bull; Không có kiểm soát tốc độ thích ứng & \&bull; Multi-Relay RON Mesh ($M \ge 2$ nodes)\newline \&bull; Heartbeat RTT \& Seamless Failover (< 1s)\newline \&bull; Datagram-FEC bù lỗi gói không chờ trễ\newline \&bull; Bộ điều phối tắc nghẽn thông minh MARS \\
+\textbf{3. PHÂN PHỐI DỮ LIỆU}\newline \texttt{pkg/p2p\_swarm/} & \&bull; Truyền tuần tự Unicast 1-1\newline \&bull; Máy gửi gánh 100\% băng thông Upload\newline \&bull; 1 SHA-256 kiểm tra ở cuối phiên\newline \&bull; Lỗi 1 byte phải tải lại toàn bộ tệp & \&bull; P2P Swarming bầy đàn đa nút đồng thời\newline \&bull; Tải chéo nội bộ chia sẻ Bitfield Map\newline \&bull; Lập lịch khối hiếm nhất (Rarest-First)\newline \&bull; Cây băm Merkle SHA-256/BLAKE3 khối 1 MB \\
+\textbf{4. VƯỢT TƯỜNG LỬA \& DPI}\newline \texttt{pkg/rendezvous\_ddr/} & \&bull; Thăm dò STUN cổng đơn giản\newline \&bull; Gói tin bắt tay JSON dạng rõ\newline \&bull; Bị NGFW chặn cổng 9009 lạ\newline \&bull; Không chống được phân tích lưu lượng DPI & \&bull; Cloud Rendezvous / Dead Drop Resolver (DDR)\newline \&bull; Serverless FaaS (Cloudflare Workers / Gist)\newline \&bull; WebSocket / TLS 1.3 Cổng 443 tiêu chuẩn\newline \&bull; Encrypted Client Hello (ECH) + WebTunnel \\
+\bottomrule
+\end{tabularx}
+\caption{Ma trận ánh xạ kiến trúc phân tầng từ Croc lên các module lõi CROC\_ADVANCED}
+\label{tab:arch_mapping}
+\end{table}
+
+
+
+\chapter{BẢNG TRA CỨU NHANH VÀ MÔ HÌNH TƯ DUY (ENGINEER'S CHEATSHEET \& FORMULA SUMMARY)}
+
+
+Phần tra cứu nhanh dành cho kỹ sư hệ thống, nhà nghiên cứu mật mã và chuyên viên phát triển dự án.
+
+
+
+\section{Bảng thuật ngữ giao thức chuẩn hóa}
+
+
+
+
+\begin{table}[htbp]
+\centering
+\small
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.6cm} >{\bfseries\raggedright\arraybackslash}p{3.8cm} X}
+\toprule
+\textbf{Thuật ngữ} & \textbf{Tiếng Anh đầy đủ / Viết tắt} & \textbf{Định nghĩa kỹ thuật trong hệ thống} \\
+\midrule
+\textbf{PAKE} & Password-Authenticated Key Exchange & Giao thức thỏa thuận khóa đối xứng bảo mật cao thông qua một mật khẩu ngắn yếu mà không để lộ mật khẩu cho kẻ nghe lén hay trung gian. \\
+\textbf{SPAKE2} & Simple PAKE, Version 2 (RFC 9382) & Biến thể PAKE dựa trên đường cong Elliptic, sử dụng 2 điểm che giấu công khai $M, N$ để bảo vệ khóa trao đổi. \\
+\textbf{NUMS} & Nothing-Up-My-Sleeve & Các điểm hoặc số hằng mật mã được tạo ra từ chuỗi ngẫu nhiên công khai có thể kiểm chứng, chứng minh không có cửa sau (Backdoor). \\
+\textbf{NAT} & Network Address Translation (RFC 3022) & Cơ chế biên dịch dải địa chỉ IP riêng của mạng nội bộ thành địa chỉ IP công khai trên Router biên. \\
+\textbf{STUN} & Session Traversal Utilities for NAT (RFC 5389) & Giao thức cho phép máy khách sau NAT phát hiện địa chỉ IP và số cổng công khai do Router ánh xạ ra ngoài. \\
+\textbf{Simultaneous Open} & TCP Simultaneous Open (RFC 793) & Cơ chế của giao thức TCP cho phép hai máy cùng gửi gói \texttt{SYN} và chuyển thẳng từ trạng thái \texttt{SYN-SENT} sang \texttt{SYN-RECEIVED} để tạo kết nối. \\
+\textbf{AEAD} & Authenticated Encryption with Associated Data & Lớp thuật toán mã hóa đối xứng cung cấp đồng thời cả tính bảo mật và tính toàn vẹn (ví dụ AES-256-GCM, ChaCha20-Poly1305). \\
+\textbf{TreeKEM} & Tree-based Key Encapsulation Mechanism & Cấu trúc cây nhị phân quản lý khóa nhóm theo chuẩn RFC 9420 MLS, giảm chi phí cập nhật khóa từ $O(N)$ xuống $O(\log N)$. \\
+\textbf{Merkle Tree} & Merkle Hash Tree & Cây băm nhị phân cho phép xác minh tính toàn vẹn của từng khối dữ liệu độc lập với bằng chứng kích thước $O(\log N)$. \\
+\bottomrule
+\end{tabularx}
+\caption{Bảng thuật ngữ chuẩn hóa và định nghĩa kỹ thuật trong hệ thống Croc}
+\label{tab:glossary}
+\end{table}
+
+
+
+
+\section{Tóm tắt công thức toán học và tham số mật mã}
+
+
+
+\subsection{1. Không gian tham số đường cong NIST P-256 (secp256r1)}
+
+\begin{itemize}
+  \item \textbf{Phương trình Weierstrass:}
+\end{itemize}
+
+
+\begin{equation}
+y^2 \equiv x^3 - 3x + b \pmod p
+\end{equation}
+
+
+
+\begin{itemize}
+  \item \textbf{Số nguyên tố trường hữu hạn:}
+\end{itemize}
+
+
+\begin{equation}
+p = 2^{256} - 2^{224} + 2^{192} + 2^{96} - 1
+\end{equation}
+
+
+
+\begin{itemize}
+  \item \textbf{Bậc điểm sinh $n$:}
+\end{itemize}
+
+
+\begin{equation}
+n = \text{0xffffffff 00000000 ffffffff ffffffff bce6faad a7179e84 f3b9cac2 fc632551}
+\end{equation}
+
+
+
+\begin{itemize}
+  \item \textbf{Hệ số đồng dư:} Cofactor $h = 1$ (Miễn nhiễm tấn công Small Subgroup).
+\end{itemize}
+
+
+\subsection{2. Thuật toán thỏa thuận khóa SPAKE2 (RFC 9382)}
+
+\begin{itemize}
+  \item \textbf{Ánh xạ mật mã:} $w = \text{KDF}(\text{passphrase}) \pmod n$
+  \item \textbf{Khóa gửi Alice:} $X = x \cdot G + w \cdot M \quad (x \in_R [1, n-1])$
+  \item \textbf{Khóa gửi Bob:} $Y = y \cdot G + w \cdot N \quad (y \in_R [1, n-1])$
+  \item \textbf{Khử mù Alice:} $Y' = Y - w \cdot N \implies K = x \cdot Y' = (x \cdot y) \cdot G$
+  \item \textbf{Khử mù Bob:} $X' = X - w \cdot M \implies K = y \cdot X' = (y \cdot x) \cdot G$
+\end{itemize}
+
+
+\subsection{3. Bộ dẫn xuất khóa HKDF-SHA256 (RFC 5869)}
+
+\begin{itemize}
+  \item \textbf{Trích xuất:} $\text{PRK} = \text{HMAC-SHA256}(\text{salt}=\text{"croc-spake2"}, \text{IKM} = K_x \parallel X \parallel Y)$
+  \item \textbf{Mở rộng:} $K_{\text{session}} \parallel K_{\text{auth}} = \text{HKDF-Expand}(\text{PRK}, \text{info}=\text{"croc-session-keys"}, \text{length}=64)$
+\end{itemize}
+
+
+\subsection{4. Mã hóa khối dữ liệu AEAD AES-256-GCM}
+
+\begin{itemize}
+  \item \textbf{Bản mã \& Thẻ xác thực:}
+\end{itemize}
+
+
+\begin{equation}
+C_i, \text{Tag}_i = \text{AES-GCM-Encrypt}(K_{\text{session}}, \text{Nonce}_i, \text{Snappy}(\text{Chunk}_i))
+\end{equation}
+
+
+
+\begin{itemize}
+  \item \textbf{Cấu trúc Nonce 96-bit:} $\text{Nonce}_i = \text{WorkerID (4B)} \parallel \text{Counter (8B)}$
+\end{itemize}
+
+
+\subsection{5. Cây băm Merkle (Toàn vẹn khối 1 MB)}
+
+\begin{itemize}
+  \item \textbf{Nút lá:} $\text{Leaf}_i = \text{SHA-256}(\text{Chunk}_i)$
+  \item \textbf{Nút cha:} $\text{Node}_{\text{parent}} = \text{SHA-256}(\text{Node}_L \parallel \text{Node}_R)$
+\end{itemize}
+
+
+
+\section{Hướng dẫn xử lý sự cố kết nối (Troubleshooting Playbook)}
+
+
+
+
+\begin{table}[htbp]
+\centering
+\small
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.2cm} X X}
+\toprule
+\textbf{Hiện Tượng Sự Cố} & \textbf{Nguyên Nhân Gốc Rễ (Root Cause)} & \textbf{Giải Pháp Khắc Phục Kỹ Thuật} \\
+\midrule
+\textbf{1. Lỗi "Authentication failed" ngay sau khi kết nối} & Người nhận nhập sai ký tự trong cụm mật mã; khóa đối xứng $K$ không khớp. & Kiểm tra lại từng từ trong cụm mật mã. Đảm bảo đúng số phòng Room ID. \\
+\textbf{2. Quá trình dừng ở "Waiting for peer" không ghép cặp} & Hai bên kết nối tới 2 Relay khác nhau; hoặc nhập sai Room ID. & Sử dụng cờ \texttt{--relay} trỏ chung về một máy chủ Relay: \texttt{--relay myrelay:9009}. \\
+\textbf{3. Báo lỗi "connection refused" khi kết nối tới Relay} & Cổng TCP 9009 bị tường lửa chặn; hoặc máy chủ Relay bị sập. & Mở cổng 9009 trên Firewall; hoặc nâng cấp sang \texttt{CROC\_ADVANCED} (DDR qua HTTPS/WebSocket cổng 443). \\
+\textbf{4. Tốc độ truyền chậm bất thường (< 1 MB/s)} & Đục lỗ NAT thất bại, lưu lượng đang đi qua Relay công khai bị nghẽn băng thông. & Kiểm tra mạng có Symmetric NAT? Đảm bảo hai máy kết nối cùng mạng LAN nội bộ nếu ở gần nhau. \\
+\textbf{5. Lỗi "Hash mismatch" sau khi nhận đủ 100\% dữ liệu} & Ổ đĩa bị lỗi bad sector hoặc tệp tin bị ứng dụng khác can thiệp trên đĩa cứng. & Tải lại tệp tin; kiểm tra ổ cứng. \texttt{CROC\_ADVANCED} tự cô lập và tải lại chính xác khối 1 MB lỗi thay vì tải lại toàn bộ tệp. \\
+\bottomrule
+\end{tabularx}
+\caption{Cẩm nang chẩn đoán sự cố kết nối mạng và giải pháp khắc phục}
+\label{tab:troubleshooting}
+\end{table}
+
+
+
+
+\section{Danh mục tài liệu tham khảo học thuật và tiêu chuẩn kỹ thuật (RFCs \& Papers)}
+
+
+\begin{enumerate}
+  \item \textbf{RFC 9382:} Abdalla, M., \& Pointcheval, D. \textit{"SPAKE2: Simple Password-Authenticated Key Exchange"}, Internet Engineering Task Force (IETF), 2023.
+  \item \textbf{RFC 5389:} Rosenberg, J., Mahy, R., Matthews, P., \& Wing, D. \textit{"Session Traversal Utilities for NAT (STUN)"}, IETF RFC 5389, 2008.
+  \item \textbf{RFC 793 / STD 7:} Postel, J. \textit{"Transmission Control Protocol"}, Defense Advanced Research Projects Agency (DARPA), 1981.
+  \item \textbf{RFC 5869:} Krawczyk, H., \& Eronen, P. \textit{"HMAC-based Extract-and-Expand Key Derivation Function (HKDF)"}, IETF RFC 5869, 2010.
+  \item \textbf{RFC 9420:} Barnes, R., Beurdouche, B., Robert, R., et al. \textit{"The Messaging Layer Security (MLS) Protocol"}, IETF RFC 9420, 2023.
+  \item \textbf{Burmester \& Desmedt (Eurocrypt):} Burmester, M., \& Desmedt, Y. \textit{"A secure and efficient conference key distribution system"}, Advances in Cryptology — EUROCRYPT '94, Springer, 1994.
+  \item \textbf{NIST FIPS 203:} National Institute of Standards and Technology. \textit{"Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)"}, Federal Information Processing Standards Publication, August 2024.
+  \item \textbf{Zack Scholl Repository:} Scholl, Z. \textit{"croc: Easily and securely send things from one computer to another"}, GitHub repository: \texttt{https://github.com/schollz/croc}, 2018–2026.
+\end{enumerate}
+
+
+\textit{Tài liệu đặc tả toàn diện hoàn thành và ban hành chính thức nhằm phục vụ công tác nghiên cứu, đào tạo học thuật, kiểm toán an ninh mật mã và làm nền tảng triển khai hệ thống CROC\_ADVANCED.}
+% ==============================================================================
+% TÀI LIỆU THAM KHẢO CHUẨN IEEE / QUỐC TẾ
+% ==============================================================================
+\begin{thebibliography}{99}
+\bibitem{schollz_croc}
+Z. Scholl, ``Croc: Easily and Securely Send Things from One Computer to Another,'' GitHub Repository, \url{https://github.com/schollz/croc}, 2019--2026.
+
+\bibitem{bellovin1992}
+S. M. Bellovin and M. Merritt, ``Encrypted Key Exchange: Password-Based Protocols Secure Against Dictionary Attacks,'' in \textit{Proceedings of the IEEE Symposium on Security and Privacy}, pp. 72--84, 1992.
+
+\bibitem{abdalla2005}
+M. Abdalla and D. Pointcheval, ``Simple Password-Based Encrypted Key Exchange Protocols,'' in \textit{Topics in Cryptology -- CT-RSA 2005}, Lecture Notes in Computer Science, vol. 3376, Springer, pp. 191--208, 2005.
+
+\bibitem{rfc793}
+Information Sciences Institute, ``Transmission Control Protocol (TCP),'' RFC 793, Internet Engineering Task Force (IETF), Sept. 1981.
+
+\bibitem{rfc1918}
+Y. Rekhter, B. Moskowitz, D. Karrenberg, G. J. de Groot, and E. Lear, ``Address Allocation for Private Internets,'' RFC 1918, IETF, Feb. 1996.
+
+\bibitem{rfc3489}
+J. Rosenberg, J. Weinberger, C. Huitema, and R. Mahy, ``STUN - Simple Traversal of User Datagram Protocol (UDP) Through Network Address Translators (NATs),'' RFC 3489, IETF, Mar. 2003.
+
+\bibitem{rfc4787}
+F. Audet and C. Jennings, ``Network Address Translation (NAT) Behavioral Requirements for Unicast UDP,'' RFC 4787, IETF, Jan. 2007.
+
+\bibitem{rfc5389}
+J. Rosenberg, R. Mahy, P. Matthews, and D. Wing, ``Session Traversal Utilities for NAT (STUN),'' RFC 5389, IETF, Oct. 2008.
+
+\bibitem{rfc5869}
+H. Krawczyk and P. Eronen, ``HMAC-based Extract-and-Expand Key Derivation Function (HKDF),'' RFC 5869, IETF, May 2010.
+
+\bibitem{fips197}
+National Institute of Standards and Technology (NIST), ``Advanced Encryption Standard (AES),'' FIPS PUB 197, Nov. 2001.
+
+\bibitem{nist_sp800_38d}
+M. Dworkin, ``Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,'' NIST Special Publication 800-38D, Nov. 2007.
+
+\bibitem{merkle1987}
+R. C. Merkle, ``A Digital Signature Based on a Conventional Encryption Function,'' in \textit{Advances in Cryptology -- CRYPTO '87}, Lecture Notes in Computer Science, vol. 293, Springer, pp. 369--378, 1987.
+\end{thebibliography}
+
+\end{document}

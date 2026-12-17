@@ -1,0 +1,38 @@
+\section{Các công trình liên quan (Related Work)}
+\label{sec:related_work}
+
+\begin{table*}[t]
+\centering
+\caption{Đối chiếu tính năng giữa CROC\_ADVANCED và các hệ thống truyền tệp / vượt kiểm duyệt tiêu biểu}
+\label{tab:related_work}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{>{\hsize=0.95\hsize}Y >{\hsize=1.05\hsize}Y >{\hsize=1.05\hsize}Y >{\hsize=0.90\hsize}Y >{\hsize=1.05\hsize}Y >{\hsize=1.00\hsize}Y >{\hsize=1.00\hsize}Y}
+\toprule
+\textbf{Hệ thống} & \textbf{Điểm hẹn (Rendezvous)} & \textbf{Đường hầm \& Ngụy trang} & \textbf{Định hình gói / cell} & \textbf{Xác thực \& Hậu lượng tử} & \textbf{Đa đường \& FEC} & \textbf{Phòng vệ Byzantine} \\
+\midrule
+\texttt{schollz/croc}~\cite{scholl2024croc} & Máy chủ tĩnh cổng \texttt{9009} & TCP thô (dễ dò quét) & Không & PAKE cổ điển (chưa PQ) & Đơn Relay, không FEC & Không \\
+\texttt{obfs4}~\cite{angel2015obfs4} & Ngoài băng (BridgeDB) & Ngẫu nhiên hóa byte + IAT & Có (làm nhiễu IAT/cỡ) & Elligator2 + ntor cổ điển & Đơn đường, không FEC & Không \\
+\texttt{meek}~\cite{fifield2015meek} & Domain Fronting CDN & HTTPS qua CDN (phí cao) & Không (theo HTTP) & TLS 1.x cổ điển & Đơn đường, không FEC & Không \\
+\texttt{Tor WebTunnel}~\cite{tor2024webtunnel} & Ngoài băng & HTTPS/WS sau NGINX & Có (qua lớp cell Tor) & Tor ntor cổ điển & Đơn đường, không FEC & Không \\
+\texttt{Snowflake}~\cite{bocovich2024snowflake} & Broker + Fronting & WebRTC qua proxy phù du & Không định hình cứng KCP & DTLS + Tor ntor & Đơn proxy/lượt, dễ liệt kê & Cơ bản tại broker \\
+\texttt{CensorLess}~\cite{kang2026censorless} & Điểm cuối Serverless & HTTPS qua hàm đám mây & Không & Xác thực chặn DoW & Đơn luồng, không FEC & Không \\
+\texttt{MARS}~\cite{li2026mars} & Không đề cập DDR & Đa đường MPQUIC & Không & Không PAKE/PQ & Đa đường + điều tốc & Không (tin cậy $q$) \\
+\textbf{CROC\_ADVANCED} & \textbf{DDR đa kênh (DNS/DoH + KV), \texttt{0xC2}, \texttt{0x000C}} & \textbf{WebTunnel TLS~1.3 khớp NGINX + \texttt{JA3S/JA4S}} & \textbf{Cell $512$~B + làn ưu tiên} & \textbf{CPace-inspired ($5\times 51$b) + \texttt{ML-KEM-768}} & \textbf{Đa Relay + Adaptive-FEC} & \textbf{Kiểm chứng $q$ bằng goodput (EWMA)} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Các công trình liên quan đến kiến trúc CROC\_ADVANCED trải rộng trên bốn hướng nghiên cứu chính, được đối chiếu tổng hợp tại Bảng~\ref{tab:related_work}.
+
+\textbf{Điểm hẹn đám mây (DDR) và phòng vệ bề mặt điểm hẹn:}
+Công cụ truyền tệp ngang hàng \texttt{schollz/croc}~\cite{scholl2024croc} sử dụng máy chủ điểm hẹn tập trung trên cổng \texttt{9009}, dễ bị chặn IP và dò quét banner. \emph{Snowflake}~\cite{bocovich2024snowflake} dùng broker kết hợp Domain Fronting và proxy WebRTC phù du nhưng phụ thuộc vào nhà cung cấp CDN và đối mặt với tấn công liệt kê bể proxy chỉ bằng $0{,}05\%$ lưu lượng thăm dò~\cite{chen2026snowflake}. Ở hướng lợi dụng dịch vụ web làm DDR, \emph{VADER}~\cite{fuller2025vader} và \emph{Marsea}~\cite{yao2023marsea} khảo sát thực nghiệm cho thấy phần lớn mẫu DDR thiếu mã hóa AEAD ngoài băng và dùng token chung dễ truy vết dây chuyền; \emph{CensorLess}~\cite{kang2026censorless} khai thác hàm không trạng thái (Serverless) nhưng nhấn mạnh nguy cơ cạn chi phí (\emph{Denial of Wallet}) từ các yêu cầu chưa xác thực; còn \emph{E-DoH}~\cite{dong2024edoh} chỉ ra khả năng dò dịch vụ ẩn sau cổng 443 bằng cách gom nhiều truy vấn trên một kết nối TLS và đo kích thước bản tin DoH. Khác với các công trình chỉ bảo vệ một kênh đơn lẻ, CROC\_ADVANCED kết hợp đồng thời DNS TXT/DoH (đệm EDNS0 \texttt{0x000C}, thẻ chống tiêm giả \texttt{0xC2}) với nhiều mirror Serverless Worker KV có năng lực thu hồi riêng từng vé, đồng thời chặn SSRF/DNS Rebinding ở lớp nối mạng.
+
+\textbf{Đường hầm ngụy trang và định hình lưu lượng:}
+Các Pluggable Transport của Tor đại diện cho ba trường phái khác nhau: \texttt{obfs4}~\cite{angel2015obfs4} ngụy trang lưu lượng thành chuỗi byte ngẫu nhiên hoàn toàn kết hợp làm nhiễu phân bố độ dài/IAT nhưng không có cấu trúc HTTP/TLS thực; \texttt{meek}~\cite{fifield2015meek} dùng Domain Fronting qua CDN với độ tin cậy cao nhưng chi phí băng thông lớn và ngày càng bị các CDN hạn chế; còn \texttt{Tor WebTunnel}~\cite{tor2024webtunnel} ẩn luồng WebSocket HTTPS phía sau máy chủ web ngược như NGINX để giống lưu lượng web chuẩn. Bên cạnh đó, \emph{MUFFLER}~\cite{seo2025muffler} và \emph{QUICstep}~\cite{lee2025quicstep} chứng minh rằng tái sử dụng định danh kết nối hoặc để lộ kích thước bản ghi TLS trên kết nối đơn làm suy giảm mạnh tính không liên kết, trong khi \emph{Sun và Shmatikov}~\cite{sun2024differential} chỉ ra lỗ hổng hủy gói chọn lọc trên các kênh bọc không đồng nhất. CROC\_ADVANCED kế thừa mô hình WebTunnel của~\cite{tor2024webtunnel}, bổ sung kiểm soát đóng gói bản ghi TLS cố định, lớp định hình ô dữ liệu $512$~B tách làn ưu tiên tránh HoL blocking và đối chiếu hành vi HTTP/TLS trực tiếp với \texttt{nginx} thực tế.
+
+\textbf{Truyền tải đa đường, Adaptive-FEC và phòng vệ Byzantine:}
+Nhiều nghiên cứu gần đây đề xuất dùng QUIC cho truyền tải đa đường hoặc né kiểm duyệt~\cite{liu2025http3proxy,liang2024quicnat}, nhưng các đo kiểm thực tế ghi nhận tỷ lệ chặn QUIC UDP/443 cao tại các NGFW thương mại~\cite{grubl2025quicexfil}, tình trạng CDN chưa hỗ trợ di chuyển kết nối~\cite{buchet2024quicmigration} và rủi ro liên kết qua mã \texttt{O-DCID} tập trung trong \emph{QASM}~\cite{selvam2026qasm}. Trên tầng điều phối đa đường, \emph{MARS}~\cite{li2026mars} sử dụng hồi quy độ dốc hàng đợi trọng số mũ và \emph{PredicTor}~\cite{dopmann2022predictor} dùng điều khiển dự đoán, song đều giả định nút trung gian báo cáo trung thực độ đầy hàng đợi; còn \emph{Tsubaki et al.}~\cite{tsubaki2026adaptivefec} giải quyết bài toán \emph{phantom loss} cho Adaptive-FEC nhưng mới xét trên MPQUIC không đối kháng. CROC\_ADVANCED chuyển sang dùng WebTunnel TCP/TLS~1.3, tích hợp tư tưởng tách đường nhanh/chậm tránh nút chậm từ \emph{MDTP}~\cite{abdollah2025mdtp}, \emph{D-Rex}~\cite{gonthier2025drex} và \emph{FLUID}~\cite{luby2026fluid}, đồng thời khép kín vòng kiểm chứng hàng đợi báo về từ Relay bằng thông lượng đo thực để cách ly nút Byzantine.
+
+\textbf{Mật mã PAKE và kết hợp khóa hậu lượng tử:}
+Giao thức \texttt{CPace}~\cite{haase2019cpace} chuẩn hóa thiết kế PAKE cân bằng nhẹ trên đường cong Curve25519; \emph{De Almeida Braga et al.} (\emph{Dragondoom})~\cite{dealmeida2023dragondoom} chỉ ra rò rỉ kênh phụ định thời khi ánh xạ mật khẩu dùng thư viện số lớn không hằng thời gian; còn \emph{Christian et al.}~\cite{christian2026reverse} phân tích tấn công dò mật khẩu trực tuyến ngược trên PAKE. Đối với kịch bản kết hợp hậu lượng tử, lý thuyết bộ kết hợp KEM (\emph{KEM Combiners})~\cite{giacon2018kem,bindel2019hybrid}, tính bất khả trích xuất lượng tử (\emph{Natural Barriers})~\cite{bartusek2026natural} và ràng buộc bản sao chặt chẽ trong \emph{Drawing the LINE}~\cite{dowling2026line} cung cấp nền tảng để CROC\_ADVANCED lai ghép cơ chế \emph{CPace-inspired} với \texttt{ML-KEM-768}~\cite{nist2024fips203} trực tiếp bên trong đường hầm WebTunnel.

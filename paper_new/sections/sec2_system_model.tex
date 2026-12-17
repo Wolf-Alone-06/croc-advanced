@@ -1,0 +1,112 @@
+\section{Mô hình hệ thống}
+
+\subsection{Mô hình đe dọa và bề mặt lộ diện}
+
+Hệ thống xét bối cảnh truyền tệp giữa hai đầu cuối hợp pháp (\emph{Sender} và \emph{Receiver}) đi qua hạ tầng mạng chịu giám sát tích cực. Theo kế thừa và mở rộng mô hình đe dọa từ các nghiên cứu~\cite{fuller2025vader,yao2023marsea,dong2024edoh,selvam2026qasm,grubl2025quicexfil,li2026mars}, đối thủ được giả định có bốn nhóm năng lực:
+
+\begin{enumerate}
+  \item \textbf{Quan sát trên đường truyền (\emph{On-Path Observer}):} Nắm toàn văn đặc tả giao thức và mã nguồn (\emph{white-box} về thiết kế, \emph{black-box} về bí mật phiên); có thể đọc kích thước gói, khoảng thời gian liên gói (\emph{Time Delta}), địa chỉ IP, tên miền SNI (Server Name Indication), dấu vân tay TLS \texttt{ClientHello}/\texttt{ServerHello} (JA3/JA4/JA3S/JA4S)~\cite{althouse2017ja3,foxio2023ja4}, bản tin DNS rõ trên cổng 53, cũng như liên kết các luồng theo TLS Session Ticket hoặc định danh kết nối liên Relay~\cite{lee2025quicstep,seo2025muffler}.
+  \item \textbf{Tiêm bản ghi DNS (\emph{RRset Poisoner}):} Có khả năng chèn các bản ghi DNS TXT giả hợp lệ về cú pháp phân mảnh --- bao gồm cả trường hợp khác tổng số mảnh (\emph{Multi-tot}) lẫn trùng tổng số mảnh (\emph{Same-tot}, ví dụ chèn giả \texttt{tot=2, idx=0} lên đầu RRset) --- nhằm gây từ chối dịch vụ hoặc khai thác kênh phụ định thời khi bên nhận tìm mảnh thật.
+  \item \textbf{Dò quét chủ động và thích nghi (\emph{Active \& Adaptive Prober}):} Khởi tạo đa truy vấn HTTP tuần tự trên một kết nối TLS đơn (kiểu E-DoH~\cite{dong2024edoh}), chèn thân yêu cầu \texttt{POST} vượt ngưỡng để kích hoạt lỗi mất đồng bộ phân tích HTTP (\emph{HTTP Request Desync}), mở kết nối giữ chậm kiểu \emph{Slowloris}, xoay cổng nguồn liên tiếp nhằm làm cạn nhóm khe giữ sống (\emph{source-port rotation})~\cite{selvam2026qasm}, ép phản hồi chuyển hướng 302 trỏ về dải nội bộ (SSRF/DNS Rebinding), hoặc đo độ lệch chuẩn ngưỡng đóng kết nối qua nhiều phiên để nhận diện máy chủ giả lập.
+  \item \textbf{Trạm chuyển tiếp bán trung thực (\emph{Byzantine Relay}):} Không nắm khóa phiên đầu-cuối (mô hình \emph{Untrusted Messengers}~\cite{bocovich2024snowflake}), nhưng có thể tiêm khung bắt tay giả để DoS hoặc dò mật khẩu trực tuyến ngược (\emph{Reverse Online Guessing}~\cite{christian2026reverse}), tìm cách hạ cấp giao thức hậu lượng tử, làm tràn bộ nhớ hàng đợi, cố ý báo cáo sai độ đầy hàng đợi $q \approx 0$ nhằm thu hút lưu lượng rồi âm thầm hủy gói (\emph{gray-hole/blackhole spoofing}) hoặc làm sai lệch tải trọng mảnh dữ liệu.
+\end{enumerate}
+
+\textbf{Giả định ngoài phạm vi và ranh giới mô hình mật khẩu:} Tương tự các kiến trúc điểm hẹn có xác thực trước đó~\cite{bocovich2024snowflake,kang2026censorless}, CROC\_ADVANCED giả định các bí mật khởi tạo (mật khẩu phiên, khóa bí mật đường hầm 32~byte và ghim khóa công khai SPKI ban đầu của Relay) được trao đổi qua kênh an toàn ngoài băng (\emph{out-of-band bootstrap}). Trên đường hầm WebTunnel nội bộ giữa hai đầu cuối, giao thức PAKE cân bằng \texttt{CPace}~\cite{haase2019cpace} (giới hạn tối đa $4$ lần thử sai trực tuyến theo phân tích của Christian et al.~\cite{christian2026reverse}) giúp \textbf{ngăn oracle vét cạn mật khẩu ngoại tuyến trên bản bắt giữ luồng bắt tay Relay}. Tuy nhiên, ở tầng \textbf{điểm hẹn DDR công cộng bên ngoài}, để bảo toàn tính bất đối xứng khi đầu nhận không đồng bộ trạng thái dò tìm chỉ mục tên miền phụ $\text{Sub}_t$ trên DNS TXT/Worker KV, vé hẹn và thẻ \texttt{0xC2} vẫn dẫn xuất khóa gốc $K_{\text{PRK}}$ bằng PBKDF2-HMAC-SHA256 ($600.000$ vòng, muối ngữ cảnh DDR cố định nhằm bảo toàn khả năng khám phá $\text{Sub}_t$); do đó \textbf{tầng vé DDR ngoài vẫn không chống tấn công từ điển ngoại tuyến trên RRset DNS/KV đã thu thập nếu người dùng chọn mật khẩu tùy biến yếu} (mật khẩu tự sinh mặc định đạt tối thiểu $128$~bit entropy và hệ thống phát cảnh báo rõ khi mật khẩu dưới $80$~bit). Hệ thống cũng không chống trường hợp thiết bị đầu cuối bị mã độc kiểm soát hoặc mạng nội bộ áp đặt chặn theo danh sách trắng (\emph{strict allowlist}).
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=5mm and 18mm,
+  ctrlbox/.style={draw=blue!65!black, thick, rounded corners=2.5pt, align=center, inner sep=4pt, fill=blue!5, minimum height=10.5mm},
+  gatebox/.style={draw=teal!75!black, thick, rounded corners=2.5pt, align=center, inner sep=4.5pt, fill=teal!6, minimum height=9.5mm},
+  relaybox/.style={draw=orange!75!black, thick, rounded corners=2.5pt, align=center, inner sep=4pt, fill=orange!7, minimum height=9mm},
+  databox/.style={draw=black!80, thick, rounded corners=2.5pt, align=center, inner sep=4.5pt, fill=gray!8, minimum height=9.5mm},
+  advbar/.style={draw=red!65!black, dashed, thick, rounded corners=2pt, align=center, inner sep=3.5pt, fill=red!5, text=red!65!black},
+  layerbox/.style={draw=black!45, dashed, rounded corners=3pt, inner sep=6pt},
+  dataarr/.style={-{Stealth[length=2.2mm]}, very thick, draw=teal!75!black},
+  ctrlarr/.style={-{Stealth[length=2.0mm]}, thick, dashed, draw=blue!70!black},
+  fbarr/.style={-{Stealth[length=2.0mm]}, thick, dashed, draw=orange!80!black}
+]
+  % Tang 1: Control / Rendezvous Plane
+  \node[ctrlbox, text width=3.1cm] (sender) {\textbf{Sender}\\PBKDF2 + CPace $Y_a$\\Đệm vé $512\text{--}1384$~B};
+  \node[ctrlbox, right=18mm of sender, text width=4.0cm] (ddr) {\textbf{Cloud DDR Control Plane}\\DNS TXT/DoH (\texttt{0xC2})\\+ Worker KV (FaaS)};
+  \node[ctrlbox, right=18mm of ddr, text width=3.3cm] (receiver) {\textbf{Receiver}\\Lọc MAC $O(N)$, Cache PRK\\Chặn SSRF/302 + Thu hồi};
+
+  % Ranh gioi de doa (Adversary / Censor)
+  \node[advbar, below=4.5mm of ddr, text width=14.6cm] (adv) {\scriptsize\textbf{Ranh giới Đe dọa (Adversary / Censor):} Quan sát \texttt{JA3/Time Delta} \;\textbullet\; Tiêm RRset giả \;\textbullet\; Dò E-DoH/Slowloris \;\textbullet\; Relay Byzantine ($q \approx 0$)};
+
+  % Cong duong ham & Bat tay PQ
+  \node[gatebox, below=4.5mm of adv, text width=13.8cm] (gate) {\textbf{(3) Đường hầm WebTunnel TLS 1.3 (Cổng 443):} PAKE \texttt{CPace + ML-KEM-768} ($\le 4$ thử) \;\textbullet\; Ghim SPKI \;\textbullet\; Ô dữ liệu $512$~B (làn ưu tiên \texttt{0x8000})};
+
+  % Cum da Relay (WebTunnelServer)
+  \node[relaybox, below=5.5mm of gate, xshift=-4.7cm, text width=3.8cm] (r1) {\textbf{Relay 1} (\texttt{AS-A})\\\texttt{nginx/1.30.6} Keep-Alive\\Tách 3 làn: \texttt{PONG} / Prio / Data};
+  \node[relaybox, below=5.5mm of gate, text width=3.8cm] (r2) {\textbf{Relay 2} (\texttt{AS-B})\\Phản hồi $q$ hàng đợi\\Xả tải nhẹ, chờ $\le 15$~s};
+  \node[relaybox, below=5.5mm of gate, xshift=4.7cm, text width=3.8cm] (r3) {\textbf{Relay $M$} (\texttt{AS-C})\\Nhịp thăm dò thưa\\Kiểm chứng EWMA Byzantine};
+
+  % Data Plane Adaptive-FEC
+  \node[databox, below=5.5mm of r2, text width=13.8cm] (data) {\textbf{(5) Data Plane:} AES-256-GCM ($O(1)$~bitset) $\rightarrow$ Cauchy RS \texttt{GF(256)} $\rightarrow$ Định tuyến né nút chậm + \texttt{WaterFill} max-min};
+
+  % Control Plane arrows
+  \draw[ctrlarr] (sender.east) -- node[above, font=\scriptsize] {(1) Phát vé} (ddr.west);
+  \draw[ctrlarr] (ddr.east) -- node[above, font=\scriptsize] {(2) Join} (receiver.west);
+
+  % Data Plane forward flow
+  \draw[dataarr] (sender.south) |- ([yshift=1.5pt]gate.west);
+  \draw[dataarr] (receiver.south) |- ([yshift=1.5pt]gate.east);
+  \draw[dataarr] (gate.south -| r1.north) -- node[left, font=\scriptsize] {(4)} (r1.north);
+  \draw[dataarr] (gate.south) -- (r2.north);
+  \draw[dataarr] (gate.south -| r3.north) -- (r3.north);
+  \draw[dataarr] (r1.south) -- (r1.south |- data.north);
+  \draw[dataarr] (r2.south) -- (data.north);
+  \draw[dataarr] (r3.south) -- (r3.south |- data.north);
+
+  % Feedback Control path (6)
+  \draw[fbarr] (r3.east) -- ++(0.65,0) |- node[pos=0.25, right, font=\scriptsize, align=left] {(6) Phản hồi:\\\texttt{PONG} $q$, ACK khối,\\RTT đo riêng} (data.east);
+
+  % Layer containers & Legend
+  \node[layerbox, fit=(sender)(ddr)(receiver), label={[font=\scriptsize\bfseries, text=blue!65!black]above:Tầng 1: Control Plane --- Điểm hẹn Đám mây Chịu lỗi}] {};
+  \node[font=\scriptsize, anchor=west] at ([yshift=-3.8mm]data.south west) {\textcolor{teal!75!black}{\rule[0.5ex]{1.2em}{1.5pt}} Luồng dữ liệu (Data Plane) \qquad \textcolor{blue!70!black}{\rule[0.5ex]{0.5em}{1pt}\,\rule[0.5ex]{0.5em}{1pt}} Tín hiệu điểm hẹn (DDR Control) \qquad \textcolor{orange!80!black}{\rule[0.5ex]{0.5em}{1pt}\,\rule[0.5ex]{0.5em}{1pt}} Điều khiển/Phản hồi hàng đợi};
+\end{tikzpicture}
+\caption{Kiến trúc hai tầng CROC\_ADVANCED đánh số theo 6 bước giao thức \texttt{(1)--(6)}: tách biệt Control Plane điểm hẹn DDR (nét đứt xanh), Data Plane đa Relay Adaptive-FEC (nét liền đậm), vòng phản hồi hàng đợi \texttt{PONG}/\texttt{BlockAck} (nét đứt cam) và vị trí ranh giới đe dọa của đối thủ.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Kiến trúc tích hợp hai tầng CROC\_ADVANCED}
+
+Hình~\ref{fig:arch} tổng hợp kiến trúc hai tầng theo sáu bước giao thức đánh số \texttt{(1)--(6)}, tách bạch rõ mặt phẳng điều khiển điểm hẹn và mặt phẳng dữ liệu đa đường:
+
+\begin{itemize}
+  \item \textbf{Bước (1)--(2) --- Mặt phẳng Điều khiển DDR, luân chuyển Worker, EDNS0 và phòng vệ SSRF:} Thay cho máy chủ tĩnh cổng \texttt{9009}, Sender tạo cặp khóa tạm CPace trên Curve25519 đặt phần chia sẻ công khai $Y_a = x_s G_{\text{cpace}}$ ($32$~byte) vào trường khóa của vé hẹn (gồm định danh phiên $16$~byte, tối đa 4 Relay, khóa SPKI riêng từng trạm, thời điểm hết hạn và mã băm tệp). Vé được đệm ngẫu nhiên lên bội số $512$~byte tới $1.384$~byte, mã hóa AEAD AES-256-GCM + HMAC rồi phát hành song song qua DNS TXT (gắn thẻ MAC từng mảnh \texttt{0xC2}, dùng RFC~2136 kèm TSIG RFC~8945~\cite{rfc8945}; kênh DNS chỉ đọc DoH/resolver không có máy chủ cập nhật RFC~2136 sẽ từ chối phát hành ảo cục bộ) và nhiều mirror Serverless Worker KV hỗ trợ luân chuyển ưu tiên điểm cuối. Khi gia nhập, Receiver chạy PBKDF2-HMAC-SHA256 $600.000$ vòng \textbf{một lần} (lưu đệm khóa $K_{\text{PRK}}$ dùng chung cho cả 3 chu kỳ liền kề rồi ghi đè xóa khỏi RAM), kiểm tra miền mồi phát hiện nhiễu DNS, đệm mọi truy vấn DoH theo bội số $128$~byte qua phần mở rộng EDNS0 \texttt{0x000C} (RFC~8467 ngăn lộ độ dài truy vấn kiểu E-DoH~\cite{dong2024edoh}), giữ DoH mặc định \emph{fail-closed}, quét 3 chu kỳ quanh ranh giới $300$~giây, lọc mảnh giả theo thẻ MAC trong $O(N)$ trước khi ghép tổ hợp, mặc định chặn địa chỉ nội bộ sau phân giải DNS lẫn chuyển hướng HTTP~302 (SSRF/DNS Rebinding) và tự động thu hồi vé ngay sau khi kết nối (chịu lỗi thu hồi một phần khi $\ge 1$ kênh DDR thu hồi thành công, giữ \emph{fail-closed} nếu mọi kênh đều lỗi).
+  \item \textbf{Bước (3)--(4) --- Đường hầm WebTunnel, PAKE lai hậu lượng tử và tách làn chuyển tiếp:} Cả phía khách lẫn máy chủ WebTunnel áp dụng cấu hình an toàn đồng nhất (đường dẫn xoay vòng theo chu kỳ $300$~s, tắt thẻ phiên TLS ở cả hai chiều, ép kích thước bản ghi TLS cố định khi định hình để tránh chia mảnh bản ghi~\cite{bocovich2024snowflake,seo2025muffler}, gửi tiêu đề \texttt{User-Agent} trung tính đồng bộ với dấu vân tay \texttt{ClientHello} của ngăn xếp Go TLS~1.3, ngụy trang phản hồi \texttt{nginx/1.30.6}, đồng bộ quy tắc định danh phòng không liên kết giữa quay số đơn lẻ và đa đường, và quay số lại có chặn trần thời gian $0{,}6\text{--}1{,}5$~s khi gặp hố đen TCP im lặng). Trong chế độ lai hậu lượng tử mặc định, hai bên thực hiện PAKE \texttt{CPace} kết hợp \texttt{ML-KEM-768} (khung sẵn sàng $1.249$~B, khung chấp nhận $1.121$~B): đầu nhận chỉ giải phóng trạng thái chờ sau khi xác thực thẻ xác nhận thành công hoặc chạm ngưỡng $4$ lần lỗi (ngăn DoS treo phiên bằng một gói giả), còn đầu gửi bỏ qua khung sai khuôn dạng chưa xác thực trong khi vẫn từ chối hạ cấp về nhánh cổ điển. Bộ định hình đóng gói dữ liệu thành ô kích thước cố định ($512$~B mặc định, $\le 32.768$~B) với bộ đệm tiền cấp phát trên cả hai chiều đọc/ghi, hỗ trợ chèn khung giả định kỳ tùy chọn khi nhàn rỗi, nhả khóa luồng trước khi ngủ điều tốc và tách gói ưu tiên (\texttt{0x8000}) cho \texttt{PING}/\texttt{PONG}; tại trạm Relay, bộ chuyển tiếp phòng tách bạch ba hàng đợi đầu ra (khe $1$ khung \texttt{PONG} mới nhất, làn ưu tiên $64$ khung cho xác nhận khối/hoàn tất và làn dữ liệu $128$ khung giới hạn $4$~MiB/peer qua hai luồng ghi tách rời), đo mức đầy hàng đợi $q$ theo cả số khung và dung lượng byte trên kênh đầu ra của đầu nhận, tự động dọn phòng hết hạn định kỳ và đóng sạch các kết nối đã chuyển giao khi dừng Relay ($64$ phòng/IP, chờ tối đa $15$~s).
+  \item \textbf{Bước (5)--(6) --- Mặt phẳng Dữ liệu Adaptive-FEC, định tuyến né nút chậm và phản hồi Byzantine:} Trước khi chia $k$ mảnh gốc và $r$ mảnh parity Cauchy \texttt{GF(256)} qua bảng tra $64$~KiB, mỗi khối dữ liệu (cùng siêu dữ liệu) được niêm phong AEAD AES-256-GCM với cặp cửa sổ trượt $1.024$~bit ($O(1)$ bộ nhớ ở cả chiều mã hóa và giải mã) và xác thực HMAC từng mảnh trước khi giải mã RS (cho phép gom mảnh hợp lệ qua các lần thử lại tăng mức parity $r$ mà không kiểm tra MAC trùng lặp, đồng thời giữ ranh giới thế hệ xác nhận khi thử lại và ghi tệp đích nguyên tử có kiểm soát ghi đè). Bộ lập lịch tách tập Relay nhanh/chậm dựa trên RTT đo riêng từ nhịp tim \texttt{PING/PONG} (không bị nhiễu bởi thời gian đóng gói khối): toàn bộ $k$ mảnh gốc và FEC chính đi qua tập nhanh theo tinh thần \emph{MDTP}/\emph{D-Rex}~\cite{abdollah2025mdtp,gonthier2025drex}, còn tập chậm nhận $r_{\text{backup}}$ mảnh parity dự phòng không chặn luồng theo \emph{FLUID}~\cite{luby2026fluid}, đồng bộ cùng ngưỡng chờ xác nhận BDP trong $[1{,}2;\; 4{,}0]$~s (tối đa $6$ lần thử); các lần quá hạn xác nhận toàn khối chưa có mảnh phản hồi chỉ cập nhật nhẹ mức mất gói và đánh thức vòng thăm dò tức thời thay vì quy kết ngoại tuyến dây chuyền các trạm còn sống. Phía nhận đồng thời phát song song khung điều khiển ưu tiên (ACK và kết thúc phiên) qua các Relay không ngoại tuyến và không bị cách ly với thời hạn $0{,}5\text{--}1{,}0$~s để tránh một trạm hố đen làm nghẽn cả vòng nhận. Cơ chế trì hoãn ghi nhận mất gói theo cửa sổ $\tau_{\text{shadow}} \in [45\text{ ms}, 350\text{ ms}]$ kết hợp suy giảm EWMA ($0{,}75/0{,}25$) giúp loại trừ mất gói giả (\emph{phantom loss}); vòng thăm dò nhịp tim duy trì chu kỳ thưa tối đa $2T_{\text{hb}}$, vẫn tiêu thụ $q$ cõng trên dữ liệu khi bỏ qua nhịp dày, kích hoạt đánh thức thăm dò tức thời có giới hạn tần suất khi có rớt gói hoặc suy giảm thông lượng, và đánh giá tuần tự toàn bộ lô phản hồi trong một pha khóa đồng bộ nhằm giải cứu tất định nút sống khả dụng tốt nhất (tương ứng với cơ chế dự phòng trong chọn đường đa Relay).
+\end{itemize}
+
+\subsection{Chu trình vận hành khép kín}
+
+Bảng~\ref{tab:params} tại Phụ lục~\ref{sec:appendix} liệt kê toàn bộ tham số cài đặt mặc định của hệ thống. Vòng phản hồi dữ liệu tiếp nhận xác nhận từng khối và theo dõi mảnh đến muộn, kết hợp cùng chu kỳ thăm dò nhịp tim thưa để cập nhật liên tục RTT, thông lượng đo thực và điểm tin cậy Byzantine. Hình~\ref{fig:loop} minh họa chu trình khép kín gồm 6 bước tuần tự giữa hai đầu cuối, điểm hẹn DDR và cụm đa Relay:
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=4.5mm,
+  stepbox/.style={draw=black!75, thick, rounded corners=2pt, text width=6.7cm, minimum height=7mm, align=left, inner sep=4.5pt, fill=gray!5},
+  looparr/.style={-{Stealth[length=2.1mm]}, very thick, draw=teal!75!black},
+  fbarr/.style={-{Stealth[length=2.0mm]}, thick, dashed, draw=orange!80!black}
+]
+  \node[stepbox, fill=blue!6, draw=blue!65!black] (s1) {\textbf{(1) Phát hành vé:} Sinh khóa tạm CPace ($x_s, Y_a$), PBKDF2 600k, đệm $512\text{--}1.384$~B, phát hành DNS (\texttt{0xC2}) + KV.};
+  \node[stepbox, below=of s1, fill=blue!6, draw=blue!65!black] (s2) {\textbf{(2) Gia nhập \& Bảo vệ:} Cache PRK 1 lần, DoH + \texttt{0x000C}, lọc $O(N)$, tự thu hồi vé, chặn Dial/302.};
+  \node[stepbox, below=of s2, fill=teal!6, draw=teal!75!black] (s3) {\textbf{(3) Đường hầm \& PQ PAKE:} TLS 1.3 + ô $512$~B; \texttt{CPace+ML-KEM-768} ($\le 4$ thử, chặn hạ cấp).};
+  \node[stepbox, below=of s3, fill=orange!7, draw=orange!75!black] (s4) {\textbf{(4) Tách làn \& Thăm dò:} Tách làn ưu tiên/dữ liệu, phản hồi $q$; thăm dò thưa cập nhật EWMA Byzantine.};
+  \node[stepbox, below=of s4, fill=gray!8] (s5) {\textbf{(5) Truyền tải Đa đường:} AES-GCM ($O(1)$ bitset) $\rightarrow$ RS \texttt{GF(256)}, tách tập nhanh/chậm, MARS $w_i$ + $\tau_{\text{sh}}$.};
+
+  \draw[looparr] (s1.south) -- (s2.north);
+  \draw[looparr] (s2.south) -- (s3.north);
+  \draw[looparr] (s3.south) -- (s4.north);
+  \draw[looparr] (s4.south) -- (s5.north);
+  \draw[fbarr] (s5.west) -- ++(-0.5,0) |- node[pos=0.25, left, font=\scriptsize, align=center] {(6) Cập nhật\\$p_i, q_i, s_i$,\\RTT nhịp tim} (s4.west);
+\end{tikzpicture}
+\caption{Chu trình khép kín 6 bước giữa mặt phẳng điều khiển DDR và mặt phẳng dữ liệu Adaptive-FEC. Nét liền đậm biểu diễn tiến trình thiết lập và truyền tải chính; nét đứt cam là vòng phản hồi đo đạc từ \texttt{PONG} và xác nhận khối cập nhật điều phối MARS và kiểm chứng Byzantine.}
+\label{fig:loop}
+\end{figure}

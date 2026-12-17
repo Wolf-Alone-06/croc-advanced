@@ -1,0 +1,47 @@
+# Local code graph & AI tooling configs
+.gitnexus/
+.agents/
+.claude/
+
+# Secrets, private keys, and credentials
+*.pem
+*.key
+*.p12
+*.kdbx
+.env
+.env.*
+!.env.example
+*ssh_key*
+vmlab_secrets/
+
+# Large third-party reference PDFs (~64 MB)
+docs/papers/
+
+# Build, backup, coverage, VM disk, and packet capture artifacts
+/croc_advanced
+*.bak*
+*.tmp
+*~
+coverage.out
+*.qcow2
+*.img
+*.iso
+*.pcap
+*.pcapng
+
+# Python cache
+__pycache__/
+*.pyc
+
+# LaTeX build intermediates (keep main.tex & main.pdf)
+paper_new/*.aux
+paper_new/*.log
+paper_new/*.out
+paper_new/*.bbl
+paper_new/*.blg
+paper_new/*.toc
+paper_new/*.lof
+paper_new/*.lot
+paper_new/*.fls
+paper_new/*.fdb_latexmk
+paper_new/*.synctex.gz

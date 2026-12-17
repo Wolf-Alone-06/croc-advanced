@@ -1,0 +1,172 @@
+{
+  "shape_on": {
+    "transfer_trial": {
+      "experiment": "VM-E4",
+      "scenario": "wire_audit_shape_on",
+      "tool": "CROC_ADVANCED",
+      "relays_mode": "3R",
+      "shape": true,
+      "file_tag": "e4_2m",
+      "file_bytes": 2097152,
+      "trial": 1,
+      "sha256_match": true,
+      "startup_ms": 583.22,
+      "transfer_ms": 1933.43,
+      "recv_wall_ms": 1822.41,
+      "total_e2e_ms": 2595.77,
+      "goodput_mbps": 8.677,
+      "e2e_mbps": 6.463,
+      "sender_peak_rss_mib": 14.62,
+      "recv_peak_rss_mib": 14.0,
+      "sender_exit": 0,
+      "recv_exit": 0,
+      "revoke_verified": null,
+      "fault": null,
+      "capture": "shape_on"
+    },
+    "tls13_verified_endpoints": [
+      "192.168.122.201:8443",
+      "192.168.122.202:8443",
+      "192.168.122.203:8443",
+      "192.168.122.204:8443"
+    ],
+    "plaintext_filename_leaks": 0,
+    "plaintext_payload16_leaks": 0,
+    "tls_app_record_count": 11050,
+    "tls_record_len_mean": 528.19,
+    "tls_record_len_sd": 18.71,
+    "tls_record_len_median": 529.0,
+    "tls_record_len_p25": 529.0,
+    "tls_record_len_p75": 529.0,
+    "tls_record_len_min": 19,
+    "tls_record_len_max": 529,
+    "modal_record_len": 529,
+    "modal_record_pct": 99.78,
+    "le_550b_pct": 100.0,
+    "top_record_lengths": [
+      [
+        529,
+        11026
+      ],
+      [
+        19,
+        12
+      ],
+      [
+        205,
+        6
+      ],
+      [
+        386,
+        6
+      ]
+    ],
+    "relay_active_windows_s": {
+      "192.168.122.202": {
+        "start_s": 0.057,
+        "end_s": 2.158,
+        "records": 2725
+      },
+      "192.168.122.203": {
+        "start_s": 0.186,
+        "end_s": 2.208,
+        "records": 1503
+      },
+      "192.168.122.204": {
+        "start_s": 0.071,
+        "end_s": 2.163,
+        "records": 2737
+      }
+    },
+    "three_relay_temporal_overlap_ratio": 0.9168
+  },
+  "shape_off": {
+    "transfer_trial": {
+      "experiment": "VM-E4",
+      "scenario": "wire_audit_shape_off",
+      "tool": "CROC_ADVANCED",
+      "relays_mode": "3R",
+      "shape": false,
+      "file_tag": "e4_2m",
+      "file_bytes": 2097152,
+      "trial": 1,
+      "sha256_match": true,
+      "startup_ms": 590.92,
+      "transfer_ms": 1770.81,
+      "recv_wall_ms": 1669.88,
+      "total_e2e_ms": 2434.84,
+      "goodput_mbps": 9.474,
+      "e2e_mbps": 6.89,
+      "sender_peak_rss_mib": 14.34,
+      "recv_peak_rss_mib": 14.0,
+      "sender_exit": 0,
+      "recv_exit": 0,
+      "revoke_verified": null,
+      "fault": null,
+      "capture": "shape_off"
+    },
+    "tls13_verified_endpoints": [
+      "192.168.122.201:8443",
+      "192.168.122.202:8443",
+      "192.168.122.203:8443",
+      "192.168.122.204:8443"
+    ],
+    "plaintext_filename_leaks": 0,
+    "plaintext_payload16_leaks": 0,
+    "tls_app_record_count": 1112,
+    "tls_record_len_mean": 4788.25,
+    "tls_record_len_sd": 7233.28,
+    "tls_record_len_median": 86.0,
+    "tls_record_len_p25": 73.0,
+    "tls_record_len_p75": 16401.0,
+    "tls_record_len_min": 19,
+    "tls_record_len_max": 16401,
+    "modal_record_len": 86,
+    "modal_record_pct": 26.62,
+    "le_550b_pct": 67.45,
+    "top_record_lengths": [
+      [
+        86,
+        296
+      ],
+      [
+        16401,
+        296
+      ],
+      [
+        69,
+        198
+      ],
+      [
+        73,
+        198
+      ],
+      [
+        32,
+        18
+      ],
+      [
+        19,
+        12
+      ]
+    ],
+    "relay_active_windows_s": {
+      "192.168.122.202": {
+        "start_s": 0.057,
+        "end_s": 2.048,
+        "records": 374
+      },
+      "192.168.122.203": {
+        "start_s": 0.187,
+        "end_s": 2.098,
+        "records": 267
+      },
+      "192.168.122.204": {
+        "start_s": 0.07,
+        "end_s": 2.053,
+        "records": 354
+      }
+    },
+    "three_relay_temporal_overlap_ratio": 0.9114
+  }
+}

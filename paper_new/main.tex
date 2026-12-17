@@ -1,0 +1,89 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[utf8]{vietnam}
+\usepackage{tgtermes}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{lemma}{Bổ đề}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[letterpaper,top=0.68in,bottom=0.72in,left=0.60in,right=0.60in]{geometry}
+\setlength{\columnsep}{0.22in}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+% Định dạng tiêu đề mục mô phỏng chuẩn bài báo hội nghị hai cột
+\titleformat{\section}{\normalfont\normalsize\centering\scshape}{\thesection.}{0.45em}{}
+\titlespacing*{\section}{0pt}{9pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\titleformat{\subsection}{\normalfont\normalsize\itshape}{\thesubsection.}{0.45em}{}
+\titlespacing*{\subsection}{0pt}{7pt plus 2pt minus 1pt}{3pt plus 1pt minus 1pt}
+
+\titleformat{\subsubsection}[runin]{\normalfont\normalsize\itshape}{\arabic{subsubsection})}{0.4em}{}[\textnormal{: }]
+\titlespacing*{\subsubsection}{0pt}{5pt plus 1pt minus 1pt}{0.4em}
+
+\captionsetup[table]{
+  labelsep=newline,
+  justification=centering,
+  font={footnotesize,sc},
+  labelfont={footnotesize,rm},
+  skip=4pt
+}
+\captionsetup[figure]{
+  font=footnotesize,
+  labelfont=bf,
+  skip=4pt
+}
+
+\renewcommand{\refname}{Tài liệu tham khảo}
+\AtBeginDocument{\renewcommand{\refname}{Tài liệu tham khảo}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{2pt}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+  {\LARGE\bfseries CROC\_ADVANCED: Kiến trúc Điểm hẹn Đám mây Độc lập và Lưới Đa Relay Chịu lỗi Adaptive-FEC \par}
+  \vspace{6pt}
+  {\normalsize Bản thảo kỹ thuật phục vụ phản biện ẩn danh (Anonymous Peer-Review Manuscript) \par}
+  \vspace{8pt}
+\end{center}
+]
+
+\input{sections/abstract}
+\input{sections/sec1_intro}
+\input{sections/sec_background}
+\input{sections/sec_related_work}
+\input{sections/sec2_system_model}
+\input{sections/sec3_math_model}
+\input{sections/sec4_evaluation}
+\clearpage
+\makeatletter\global\@colroom\@colht\global\vsize\@colht\makeatother
+\input{sections/sec5_conclusion}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\clearpage
+\input{sections/sec_appendix}
+
+\end{document}
